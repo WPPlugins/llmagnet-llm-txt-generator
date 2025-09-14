@@ -11,6 +11,7 @@ This WordPress plugin generates a `llms.txt` file and associated Markdown files 
 - Set time period for content inclusion
 - Option to include full content or excerpts only
 - Automatic regeneration when content is updated
+- **🆕 Premium: LLM Response Images** - Attach images to responses from all Large Language Models (ChatGPT, Claude, Gemini, etc.)
 
 ## Development
 
@@ -67,7 +68,10 @@ This plugin uses a modern React frontend with Vite, TypeScript, and Shadcn UI.
 - `assets/` - CSS, JS, and built React files
 - `src/` - React source code
   - `components/` - React components
+    - `image-selector.tsx` - Premium LLM image attachment component
   - `lib/` - Utility functions
+- `CHATGPT_IMAGES_FEATURE.md` - Documentation for the premium images feature
+- `test-image-feature.php` - Testing utilities for image functionality
 
 ## License
 

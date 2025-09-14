@@ -25,6 +25,12 @@ class Admin {
      */
     public function __construct(Generator $generator) {
         $this->generator = $generator;
+        
+        // Ensure WordPress user functions are available
+        if (!function_exists('wp_get_current_user') || !function_exists('current_user_can')) {
+            require_once(ABSPATH . 'wp-includes/pluggable.php');
+        }
+        
         $this->init();
     }
 
@@ -40,6 +46,9 @@ class Admin {
         // Register settings
         add_action('admin_init', [$this, 'register_settings']);
         
+        // Handle form submissions
+        add_action('admin_init', [$this, 'handle_form_submissions']);
+        
         // Add admin scripts and styles
         add_action('admin_enqueue_scripts', [$this, 'enqueue_assets']);
         
@@ -49,23 +58,115 @@ class Admin {
         // Add AJAX handler for saving settings
         add_action('wp_ajax_llmagnet_ai_seo_save_settings', [$this, 'ajax_save_settings']);
         
+        // Add AJAX handler for media upload
+        add_action('wp_ajax_llmagnet_ai_seo_upload_image', [$this, 'ajax_upload_image']);
+        
         // Add admin notices
         add_action('admin_notices', [$this, 'admin_notices']);
     }
 
     /**
-     * Add settings page
+     * Add main menu page
      *
      * @return void
      */
     public function add_settings_page() {
-        add_options_page(
-            esc_html__('LLMS.txt Settings', 'llmagnet-llm-txt-generator'),
-            esc_html__('LLMS.txt', 'llmagnet-llm-txt-generator'),
-            'manage_options',
-            'llmagnet-ai-seo-optimizer',
-            [$this, 'render_settings_page']
+        // Get SVG icon
+        $icon_svg = $this->get_menu_icon();
+        
+        // Add main menu page
+        add_menu_page(
+            esc_html__('LLMagnet AI SEO', 'llmagnet-llm-txt-generator'), // Page title
+            esc_html__('LLMagnet', 'llmagnet-llm-txt-generator'),        // Menu title
+            'manage_options',                                             // Capability
+            'llmagnet-ai-seo-optimizer',                                 // Menu slug
+            [$this, 'render_main_page'],                                // Callback
+            $icon_svg,                                                   // Icon
+            100                                                          // Position (higher number = lower in menu, after Settings=80)
         );
+        
+        // Add submenu pages
+        add_submenu_page(
+            'llmagnet-ai-seo-optimizer',                                // Parent slug
+            esc_html__('Dashboard', 'llmagnet-llm-txt-generator'),      // Page title
+            esc_html__('Dashboard', 'llmagnet-llm-txt-generator'),      // Menu title
+            'manage_options',                                            // Capability
+            'llmagnet-ai-seo-optimizer',                                // Menu slug (same as parent for main page)
+            [$this, 'render_main_page']                                 // Callback
+        );
+        
+        // Settings page removed - all functionality moved to main dashboard
+        // add_submenu_page(
+        //     'llmagnet-ai-seo-optimizer',                                // Parent slug
+        //     esc_html__('Settings', 'llmagnet-llm-txt-generator'),       // Page title
+        //     esc_html__('Settings', 'llmagnet-llm-txt-generator'),       // Menu title
+        //     'manage_options',                                            // Capability
+        //     'llmagnet-ai-seo-settings',                                 // Menu slug
+        //     [$this, 'render_settings_page']                             // Callback
+        // );
+    }
+
+    /**
+     * Get menu icon SVG
+     *
+     * @return string
+     */
+    private function get_menu_icon() {
+        // Simple, clean target/bullseye icon
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <!-- Outer ring (filled with low opacity) -->
+                  <circle cx="10" cy="10" r="9" fill="currentColor" opacity="0.15"/>
+                  
+                  <!-- Middle ring (filled with medium opacity) -->
+                  <circle cx="10" cy="10" r="6" fill="currentColor" opacity="0.3"/>
+                  
+                  <!-- Inner ring (filled with high opacity) -->
+                  <circle cx="10" cy="10" r="3" fill="currentColor" opacity="0.6"/>
+                  
+                  <!-- Bullseye center (solid fill) -->
+                  <circle cx="10" cy="10" r="1.5" fill="currentColor"/>
+                  
+                  <!-- Simple crosshair -->
+                  <line x1="10" y1="0" x2="10" y2="20" stroke="currentColor" stroke-width="1"/>
+                  <line x1="0" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1"/>
+                </svg>';
+        
+        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+    }
+
+    /**
+     * Handle form submissions
+     *
+     * @return void
+     */
+    public function handle_form_submissions() {
+        // Handle generate now button from dashboard
+        if (isset($_POST['action']) && $_POST['action'] === 'generate_now' && 
+            isset($_POST['llmagnet_nonce']) && 
+            wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['llmagnet_nonce'])), 'llmagnet_generate_now')) {
+            
+            if (current_user_can('manage_options')) {
+                $result = $this->generator->generate_all();
+                
+                if ($result) {
+                    add_action('admin_notices', function() {
+                        echo '<div class="notice notice-success is-dismissible"><p>';
+                        echo esc_html__('LLMS.txt generated successfully!', 'llmagnet-llm-txt-generator');
+                        echo '</p></div>';
+                    });
+                } else {
+                    add_action('admin_notices', function() {
+                        echo '<div class="notice notice-error is-dismissible"><p>';
+                        echo esc_html__('Error generating LLMS.txt. Please check server permissions.', 'llmagnet-llm-txt-generator');
+                        echo '</p></div>';
+                    });
+                }
+                
+                // Redirect to prevent form resubmission
+                wp_redirect(admin_url('admin.php?page=llmagnet-ai-seo-optimizer'));
+                exit;
+            }
+        }
     }
 
     /**
@@ -108,14 +209,130 @@ class Admin {
             ? (bool) $input['delete_on_uninstall'] 
             : false;
         
+        // Sanitize image settings (premium feature)
+        if ($this->is_premium_user()) {
+            // Handle new multiple images format
+            if (isset($input['llm_response_images']) && is_array($input['llm_response_images'])) {
+                $sanitized_images = [];
+                foreach ($input['llm_response_images'] as $image) {
+                    if (is_array($image) && isset($image['id']) && isset($image['position'])) {
+                        $sanitized_images[] = [
+                            'id' => absint($image['id']),
+                            'position' => in_array($image['position'], ['before', 'after']) ? $image['position'] : 'after'
+                        ];
+                    }
+                }
+                $sanitized['llm_response_images'] = $sanitized_images;
+            }
+            
+            // Keep backward compatibility with single image format
+            $sanitized['llm_response_image_id'] = isset($input['llm_response_image_id']) 
+                ? absint($input['llm_response_image_id']) 
+                : 0;
+            $sanitized['llm_response_image_position'] = isset($input['llm_response_image_position']) 
+                ? sanitize_text_field($input['llm_response_image_position']) 
+                : 'after';
+        }
+        
         return $sanitized;
     }
 
     /**
-     * Render settings page
+     * Render main dashboard page
      *
      * @return void
      */
+    public function render_main_page() {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+        
+        // Get current status
+        $is_writable = $this->generator->is_root_writable();
+        $last_generated = $this->generator->get_last_generated_time();
+        $settings = $this->generator->get_settings();
+        $llms_txt_path = $this->generator->get_root_path() . 'llms.txt';
+        $llms_txt_exists = file_exists($llms_txt_path);
+        $llms_txt_url = home_url('/llms.txt');
+        $llms_txt_size = $llms_txt_exists ? size_format(filesize($llms_txt_path)) : null;
+        
+        // Count exported files
+        $posts_count = count($this->generator->get_posts_to_export());
+        $docs_dir = $this->generator->get_root_path() . 'llms-docs';
+        $markdown_files = $llms_txt_exists && is_dir($docs_dir) ? glob($docs_dir . '/*.md') : [];
+        $markdown_count = count($markdown_files);
+        
+        // Get all public post types except attachments
+        $public_post_types = get_post_types(['public' => true], 'objects');
+        unset($public_post_types['attachment']);
+        
+        $post_types_for_js = [];
+        foreach ($public_post_types as $post_type) {
+            $post_types_for_js[] = [
+                'name' => $post_type->name,
+                'label' => $post_type->labels->name,
+            ];
+        }
+        
+        // Get image data if available (legacy single image support)
+        $image_data = null;
+        if (!empty($settings['llm_response_image_id'])) {
+            $image_url = $this->get_absolute_image_url($settings['llm_response_image_id']);
+            $image_src = wp_get_attachment_image_src($settings['llm_response_image_id'], 'medium');
+            if ($image_url) {
+                $image_data = [
+                    'id' => $settings['llm_response_image_id'],
+                    'url' => $image_url,
+                    'preview_url' => $image_src ? $this->fix_image_url($image_src[0]) : $image_url,
+                    'width' => $image_src ? $image_src[1] : null,
+                    'height' => $image_src ? $image_src[2] : null,
+                ];
+            }
+        }
+        
+        ?>
+        <div class="wrap">
+            <div id="llms-txt-dashboard-app" style="min-height: 500px;">
+                <h1><?php echo esc_html__('LLMagnet Dashboard', 'llmagnet-llm-txt-generator'); ?></h1>
+                <p><?php echo esc_html__('Loading dashboard...', 'llmagnet-llm-txt-generator'); ?></p>
+                <p><?php echo esc_html__('If this message persists, there may be an issue with the JavaScript application.', 'llmagnet-llm-txt-generator'); ?></p>
+            </div>
+        </div>
+        
+        <script>
+        console.log('Loading LLMagnet Dashboard...');
+        window.llmagnetDashboardData = <?php echo wp_json_encode([
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+            'rootPath' => esc_html($this->generator->get_root_path()),
+            'isWritable' => $is_writable,
+            'lastGenerated' => $last_generated ? 
+                date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $last_generated) : 
+                null,
+            'llmsTxtExists' => $llms_txt_exists,
+            'llmsTxtUrl' => $llms_txt_url,
+            'llmsTxtSize' => $llms_txt_size,
+            'postsCount' => $posts_count,
+            'markdownCount' => $markdown_count,
+            'settings' => $settings,
+            'postTypes' => $post_types_for_js,
+            'isPremium' => $this->is_premium_user(),
+            'imageData' => $image_data,
+            'pluginVersion' => LLMAGNET_AISEO_VERSION,
+            'wordpressVersion' => get_bloginfo('version'),
+            'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+        ]); ?>;
+        console.log('Dashboard data loaded:', window.llmagnetDashboardData);
+        </script>
+        <?php
+    }
+
+    /**
+     * Render settings page - REMOVED (all functionality moved to main dashboard)
+     *
+     * @return void
+     */
+    /*
     public function render_settings_page() {
         if (!current_user_can('manage_options')) {
             return;
@@ -132,11 +349,15 @@ class Admin {
         
         // Add a simple status box as fallback
         $is_writable = $this->generator->is_root_writable();
+    */
+    /*    
         $last_generated = $this->generator->get_last_generated_time();
         
         echo '<div style="background: white; border: 1px solid #ccd0d4; padding: 15px; margin: 20px 0;">';
         echo '<h2>' . esc_html__('LLMS.txt Status', 'llmagnet-llm-txt-generator') . '</h2>';
         echo '<p><strong>' . esc_html__('Root Directory:', 'llmagnet-llm-txt-generator') . '</strong> ' . esc_html($this->generator->get_root_path());
+    */
+    /*
         if ($is_writable) {
             echo ' <span style=\"color: green; font-weight: bold;\">' . esc_html__('(Writable)', 'llmagnet-llm-txt-generator') . '</span>';
         } else {
@@ -155,6 +376,7 @@ class Admin {
         echo '</div>'; // Close app container
         echo '</div>'; // Close wrap
     }
+    */
 
     /**
      * Enqueue admin assets
@@ -163,14 +385,76 @@ class Admin {
      * @return void
      */
     public function enqueue_assets($hook) {
-        if ('settings_page_llmagnet-ai-seo-optimizer' !== $hook) {
+        // Only load on our plugin pages
+        if (!in_array($hook, [
+            'toplevel_page_llmagnet-ai-seo-optimizer'  // Main dashboard page
+            // 'llmagnet_page_llmagnet-ai-seo-settings'    // Settings page removed
+        ])) {
             return;
         }
         
-        // Check if we're in development mode (using Vite server)
-        $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
+        // Load dashboard React app on main page
+        if ($hook === 'toplevel_page_llmagnet-ai-seo-optimizer') {
+            // Enqueue WordPress media library
+            wp_enqueue_media();
+            
+            $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
+            
+            if ($dev_mode) {
+                // Development mode - load from Vite dev server
+                wp_enqueue_script(
+                    'llmagnet-dashboard',
+                    'http://localhost:5173/src/dashboard-main.tsx',
+                    [],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+            } else {
+                // Production mode - load built assets
+                wp_enqueue_style(
+                    'llmagnet-dashboard-css',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/css/index.css',
+                    [],
+                    LLMAGNET_AISEO_VERSION
+                );
+                
+                // Load the main React chunk first (contains React, ReactDOM, and shared components)
+                wp_enqueue_script(
+                    'llmagnet-dashboard-deps',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-fcf113da.js',
+                    [],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+                
+                // Then load the dashboard app (depends on the main chunk)
+                wp_enqueue_script(
+                    'llmagnet-dashboard',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/dashboard.js',
+                    ['llmagnet-dashboard-deps'],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+                
+                // Add module type for ES6 imports
+                add_filter('script_loader_tag', function($tag, $handle, $src) {
+                    if ($handle === 'llmagnet-dashboard' || $handle === 'llmagnet-dashboard-deps') {
+                        return '<script type="module" src="' . esc_url($src) . '" id="' . $handle . '-js"></script>' . "\n";
+                    }
+                    return $tag;
+                }, 10, 3);
+            }
+        }
         
-        if ($dev_mode) {
+        // Settings page removed - React app no longer needed here
+        if (false && $hook === 'llmagnet_page_llmagnet-ai-seo-settings') {
+            // Enqueue WordPress media library for image selection
+            wp_enqueue_media();
+            
+            // Check if we're in development mode (using Vite server)
+            $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
+            
+            if ($dev_mode) {
             // Development mode - load from Vite dev server
             wp_enqueue_script(
                 'llmagnet-ai-seo-admin',
@@ -187,6 +471,14 @@ class Admin {
                 'llmagnet-ai-seo-admin',
                 LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/css/index.css',
                 [],
+                LLMAGNET_AISEO_VERSION
+            );
+            
+            // Enqueue additional CSS for image selector
+            wp_enqueue_style(
+                'llmagnet-ai-seo-image-selector',
+                LLMAGNET_AISEO_PLUGIN_URL . 'assets/image-selector.css',
+                ['llmagnet-ai-seo-admin'],
                 LLMAGNET_AISEO_VERSION
             );
             
@@ -212,6 +504,23 @@ class Admin {
             ];
         }
         
+        // Get current settings and add image data if available
+        $settings = $this->generator->get_settings();
+        $image_data = null;
+        if (!empty($settings['llm_response_image_id'])) {
+            $image_url = wp_get_attachment_url($settings['llm_response_image_id']);
+            $image_src = wp_get_attachment_image_src($settings['llm_response_image_id'], 'medium');
+            if ($image_url) {
+                $image_data = [
+                    'id' => $settings['llm_response_image_id'],
+                    'url' => $image_url,
+                    'preview_url' => $image_src ? $image_src[0] : $image_url,
+                    'width' => $image_src ? $image_src[1] : null,
+                    'height' => $image_src ? $image_src[2] : null,
+                ];
+            }
+        }
+
         // Pass data to JavaScript
         wp_localize_script('llmagnet-ai-seo-admin', 'llmagnetLlmsTxtAdmin', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -221,10 +530,13 @@ class Admin {
             'lastGenerated' => $this->generator->get_last_generated_time() ? 
                 date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $this->generator->get_last_generated_time()) : 
                 null,
-            'settings' => $this->generator->get_settings(),
+            'settings' => $settings,
             'postTypes' => $post_types_for_js,
             'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+            'isPremium' => $this->is_premium_user(),
+            'imageData' => $image_data,
         ]);
+        }
     }
 
     /**
@@ -324,5 +636,174 @@ class Admin {
             </div>
             <?php
         }
+    }
+
+    /**
+     * Check if user has premium access
+     *
+     * @return bool
+     */
+    private function is_premium_user() {
+        // For now, we'll check if user is admin
+        // In a real implementation, this would check premium status
+        // You could integrate with a licensing system, membership plugin, etc.
+        return current_user_can('manage_options');
+        
+        // Example integrations:
+        // return get_user_meta(get_current_user_id(), 'llmagnet_premium', true);
+        // return class_exists('WooCommerce_Memberships') && wc_memberships_is_user_active_member(get_current_user_id(), 'premium');
+    }
+
+    /**
+     * AJAX handler for image upload
+     *
+     * @return void
+     */
+    public function ajax_upload_image() {
+        // Check nonce
+        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'llmagnet_ai_seo_nonce')) {
+            wp_send_json_error(['message' => esc_html__('Security check failed.', 'llmagnet-llm-txt-generator')]);
+        }
+        
+        // Check permissions
+        if (!current_user_can('upload_files')) {
+            wp_send_json_error(['message' => esc_html__('You do not have permission to upload files.', 'llmagnet-llm-txt-generator')]);
+        }
+        
+        // Check premium status
+        if (!$this->is_premium_user()) {
+            wp_send_json_error(['message' => esc_html__('This feature is available for premium users only.', 'llmagnet-llm-txt-generator')]);
+        }
+        
+        // Check if file was uploaded
+        if (empty($_FILES['image'])) {
+            wp_send_json_error(['message' => esc_html__('No image file uploaded.', 'llmagnet-llm-txt-generator')]);
+        }
+        
+        // Handle the upload
+        $uploaded_file = $_FILES['image'];
+        
+        // Validate file type
+        $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+        if (!in_array($uploaded_file['type'], $allowed_types)) {
+            wp_send_json_error(['message' => esc_html__('Invalid file type. Please upload an image file.', 'llmagnet-llm-txt-generator')]);
+        }
+        
+        // Use WordPress media upload functionality
+        if (!function_exists('wp_handle_upload')) {
+            require_once(ABSPATH . 'wp-admin/includes/file.php');
+        }
+        
+        $upload_overrides = [
+            'test_form' => false,
+        ];
+        
+        $movefile = wp_handle_upload($uploaded_file, $upload_overrides);
+        
+        if ($movefile && !isset($movefile['error'])) {
+            // Create attachment
+            $attachment = [
+                'post_mime_type' => $movefile['type'],
+                'post_title' => sanitize_file_name(pathinfo($movefile['file'], PATHINFO_FILENAME)),
+                'post_content' => '',
+                'post_status' => 'inherit'
+            ];
+            
+            $attachment_id = wp_insert_attachment($attachment, $movefile['file']);
+            
+            if (!is_wp_error($attachment_id)) {
+                // Generate metadata
+                if (!function_exists('wp_generate_attachment_metadata')) {
+                    require_once(ABSPATH . 'wp-admin/includes/image.php');
+                }
+                
+                $attachment_data = wp_generate_attachment_metadata($attachment_id, $movefile['file']);
+                wp_update_attachment_metadata($attachment_id, $attachment_data);
+                
+                // Get image data with absolute URLs
+                $image_url = $this->get_absolute_image_url($attachment_id);
+                $image_data = wp_get_attachment_image_src($attachment_id, 'medium');
+                $preview_url = $image_data ? $this->fix_image_url($image_data[0]) : $image_url;
+                
+                wp_send_json_success([
+                    'message' => esc_html__('Image uploaded successfully.', 'llmagnet-llm-txt-generator'),
+                    'attachment_id' => $attachment_id,
+                    'url' => $image_url,
+                    'preview_url' => $preview_url,
+                    'width' => $image_data ? $image_data[1] : null,
+                    'height' => $image_data ? $image_data[2] : null,
+                ]);
+            } else {
+                wp_send_json_error(['message' => esc_html__('Failed to create attachment.', 'llmagnet-llm-txt-generator')]);
+            }
+        } else {
+            wp_send_json_error(['message' => $movefile['error'] ?? esc_html__('Upload failed.', 'llmagnet-llm-txt-generator')]);
+        }
+    }
+
+    /**
+     * Get absolute URL for attachment with proper domain
+     *
+     * @param int $attachment_id WordPress attachment ID
+     * @return string|false Absolute URL or false if not found
+     */
+    private function get_absolute_image_url($attachment_id) {
+        // Get the attachment URL using WordPress function
+        $image_url = wp_get_attachment_url($attachment_id);
+        
+        if (!$image_url) {
+            return false;
+        }
+        
+        return $this->fix_image_url($image_url);
+    }
+
+    /**
+     * Fix image URL to use proper domain instead of local development URLs
+     *
+     * @param string $image_url Original image URL
+     * @return string Fixed image URL
+     */
+    private function fix_image_url($image_url) {
+        // Get upload directory information for more reliable URL construction
+        $upload_dir = wp_get_upload_dir();
+        $site_url = get_site_url();
+        
+        // If URL is already absolute (starts with http:// or https://), check for local domains
+        if (preg_match('/^https?:\/\//', $image_url)) {
+            // Check if the image URL contains a local development domain
+            if (preg_match('/plugin-driver\.local|localhost|127\.0\.0\.1|\.local/', $image_url)) {
+                // Replace the domain part with the actual site domain
+                $parsed_image = parse_url($image_url);
+                if ($parsed_image && isset($parsed_image['path'])) {
+                    // Check if this is an uploads path
+                    $uploads_path = parse_url($upload_dir['baseurl'], PHP_URL_PATH);
+                    if ($uploads_path && strpos($parsed_image['path'], $uploads_path) === 0) {
+                        // Reconstruct URL using proper baseurl
+                        $relative_path = substr($parsed_image['path'], strlen($uploads_path));
+                        
+                        // Ensure baseurl uses correct domain
+                        if (preg_match('/plugin-driver\.local|localhost|127\.0\.0\.1|\.local/', $upload_dir['baseurl'])) {
+                            $image_url = $site_url . $uploads_path . $relative_path;
+                        } else {
+                            $image_url = $upload_dir['baseurl'] . $relative_path;
+                        }
+                    } else {
+                        // General path replacement
+                        $image_url = $site_url . $parsed_image['path'];
+                    }
+                    
+                    // Add query string if exists
+                    if (isset($parsed_image['query'])) {
+                        $image_url .= '?' . $parsed_image['query'];
+                    }
+                }
+            }
+            
+            return $image_url;
+        }
+        
+        // If URL is relative, make it absolute using site URL
+        return rtrim($site_url, '/') . '/' . ltrim($image_url, '/');
     }
 } 

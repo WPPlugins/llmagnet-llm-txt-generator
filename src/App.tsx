@@ -12,16 +12,29 @@ declare global {
       isWritable: boolean;
       lastGenerated: string | null;
       pluginUrl: string;
+      isPremium: boolean;
       settings: {
         post_types: string[];
         full_content: boolean;
         days_to_include: number;
         delete_on_uninstall: boolean;
+        llm_response_image_id?: number;
+        llm_response_image_position?: 'before' | 'after';
       };
       postTypes: Array<{
         name: string;
         label: string;
       }>;
+      imageData?: {
+        id: number;
+        url: string;
+        preview_url: string;
+        width?: number;
+        height?: number;
+      } | null;
+    };
+    wp?: {
+      media: (options: any) => any;
     };
   }
 }
@@ -35,16 +48,26 @@ export default function App() {
     rootPath: string;
     isWritable: boolean;
     lastGenerated: string | null;
+    isPremium: boolean;
     settings: {
       post_types: string[];
       full_content: boolean;
       days_to_include: number;
       delete_on_uninstall: boolean;
+      llm_response_image_id?: number;
+      llm_response_image_position?: 'before' | 'after';
     };
     postTypes: Array<{
       name: string;
       label: string;
     }>;
+    imageData?: {
+      id: number;
+      url: string;
+      preview_url: string;
+      width?: number;
+      height?: number;
+    } | null;
   } | null>(null);
 
   useEffect(() => {
@@ -60,8 +83,10 @@ export default function App() {
           rootPath: window.llmagnetLlmsTxtAdmin.rootPath,
           isWritable: window.llmagnetLlmsTxtAdmin.isWritable,
           lastGenerated: window.llmagnetLlmsTxtAdmin.lastGenerated,
+          isPremium: window.llmagnetLlmsTxtAdmin.isPremium,
           settings: window.llmagnetLlmsTxtAdmin.settings,
           postTypes: window.llmagnetLlmsTxtAdmin.postTypes,
+          imageData: window.llmagnetLlmsTxtAdmin.imageData,
         });
       } else {
         console.error('llmagnetLlmsTxtAdmin data not found in window object');
@@ -183,6 +208,8 @@ export default function App() {
         <SettingsForm
           settings={data.settings}
           postTypes={data.postTypes}
+          isPremium={data.isPremium}
+          imageData={data.imageData}
           onSubmit={handleSaveSettings}
         />
       </div>

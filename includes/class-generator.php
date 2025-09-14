@@ -35,6 +35,10 @@ class Generator {
         'full_content' => true,
         'days_to_include' => 365,
         'delete_on_uninstall' => false,
+        'llm_response_images' => [], // Array of images: [{'id': 123, 'position': 'after'}, ...]
+        // Keep old fields for backward compatibility
+        'llm_response_image_id' => 0,
+        'llm_response_image_position' => 'after',
     ];
 
     /**
@@ -74,7 +78,57 @@ class Generator {
      * @return array
      */
     public function get_settings() {
-        return get_option(self::OPTION_NAME, $this->default_settings);
+        $settings = get_option(self::OPTION_NAME, $this->default_settings);
+        
+        // Migrate old ChatGPT-specific field names to universal LLM field names
+        $settings = $this->migrate_settings($settings);
+        
+        return $settings;
+    }
+
+    /**
+     * Migrate old ChatGPT-specific settings to universal LLM settings
+     *
+     * @param array $settings Current settings
+     * @return array Migrated settings
+     */
+    private function migrate_settings($settings) {
+        $migrated = false;
+        
+        // Migrate chatgpt_image_id to llm_response_image_id
+        if (isset($settings['chatgpt_image_id']) && !isset($settings['llm_response_image_id'])) {
+            $settings['llm_response_image_id'] = $settings['chatgpt_image_id'];
+            unset($settings['chatgpt_image_id']);
+            $migrated = true;
+        }
+        
+        // Migrate chatgpt_image_position to llm_response_image_position
+        if (isset($settings['chatgpt_image_position']) && !isset($settings['llm_response_image_position'])) {
+            $settings['llm_response_image_position'] = $settings['chatgpt_image_position'];
+            unset($settings['chatgpt_image_position']);
+            $migrated = true;
+        }
+        
+        // Migrate single image to images array format
+        if (!isset($settings['llm_response_images']) || empty($settings['llm_response_images'])) {
+            $settings['llm_response_images'] = [];
+            
+            // If there's an existing single image, migrate it to the array format
+            if (!empty($settings['llm_response_image_id'])) {
+                $settings['llm_response_images'][] = [
+                    'id' => $settings['llm_response_image_id'],
+                    'position' => $settings['llm_response_image_position'] ?? 'after'
+                ];
+                $migrated = true;
+            }
+        }
+        
+        // Save migrated settings
+        if ($migrated) {
+            update_option(self::OPTION_NAME, $settings);
+        }
+        
+        return $settings;
     }
 
     /**
@@ -139,6 +193,15 @@ class Generator {
 
         // Generate llms.txt file
         $llms_txt_content = $this->generate_llms_txt_content();
+        
+        // Ensure content is properly encoded as UTF-8
+        if (!mb_check_encoding($llms_txt_content, 'UTF-8')) {
+            $llms_txt_content = mb_convert_encoding($llms_txt_content, 'UTF-8', mb_detect_encoding($llms_txt_content));
+        }
+        
+        // Add UTF-8 BOM to ensure file is recognized as UTF-8
+        $llms_txt_content = "\xEF\xBB\xBF" . $llms_txt_content;
+        
         $llms_txt_path = $this->get_root_path() . 'llms.txt';
         $result = $wp_filesystem->put_contents($llms_txt_path, $llms_txt_content, FS_CHMOD_FILE);
         
@@ -259,7 +322,7 @@ class Generator {
             }
             
             if ($page->ID != $blog_page_id && $page->post_parent == 0) {
-                $content .= "- " . str_replace(home_url(), '', get_permalink($page->ID)) . "   — " . $page->post_title . "\n";
+                $content .= "- " . str_replace(home_url(), '', get_permalink($page->ID)) . "   - " . $page->post_title . "\n";
                 $added_items++;
             }
         }
@@ -297,7 +360,7 @@ class Generator {
                     break 2; // Break out of both loops if we've reached the limit
                 }
                 
-                $content .= "- " . str_replace(home_url(), '', get_permalink($post->ID)) . "   — " . $post->post_title . "\n";
+                $content .= "- " . str_replace(home_url(), '', get_permalink($post->ID)) . "   - " . $post->post_title . "\n";
                 $added_items++;
             }
         }
@@ -310,7 +373,88 @@ class Generator {
             $content .= "- " . $file . "\n";
         }
         
+        // Add LLM response images if configured (premium feature)
+        $settings = $this->get_settings();
+        $images = $settings['llm_response_images'] ?? [];
+        
+        // Also check for legacy single image format for backward compatibility
+        if (empty($images) && !empty($settings['llm_response_image_id'])) {
+            $images = [[
+                'id' => $settings['llm_response_image_id'],
+                'position' => $settings['llm_response_image_position'] ?? 'after'
+            ]];
+        }
+        
+        if (!empty($images)) {
+            $content .= "\n# LLM Response Images\n";
+            $content .= "# These images will be displayed with responses from all Large Language Models\n";
+            $content .= "# Compatible with: ChatGPT, Claude, Gemini, GPT-4, and other LLMs\n";
+            $content .= "# Position 'before' = show image before text response\n";
+            $content .= "# Position 'after' = show image after text response\n";
+            
+            foreach ($images as $index => $image) {
+                $image_url = $this->get_absolute_image_url($image['id']);
+                if ($image_url) {
+                    $position = isset($image['position']) && in_array($image['position'], ['before', 'after']) 
+                        ? $image['position'] 
+                        : 'after';
+                    
+                    $content .= "\n## Image " . ($index + 1) . "\n";
+                    $content .= "image: " . $image_url . "\n";
+                    $content .= "position: " . $position . "\n";
+                    $content .= "description: LLM response image " . ($index + 1) . " (display " . $position . " text)\n";
+                }
+            }
+        }
+        
         return $content;
+    }
+
+    /**
+     * Get absolute URL for attachment with proper domain
+     *
+     * @param int $attachment_id WordPress attachment ID
+     * @return string|false Absolute URL or false if not found
+     */
+    private function get_absolute_image_url($attachment_id) {
+        // Get the attachment file path and URL using WordPress functions
+        $image_url = wp_get_attachment_url($attachment_id);
+        
+        if (!$image_url) {
+            return false;
+        }
+        
+        // Get upload directory information for more reliable URL construction
+        $upload_dir = wp_get_upload_dir();
+        $site_url = get_site_url();
+        
+        // If URL is already absolute, check if it needs domain replacement
+        if (preg_match('/^https?:\/\//', $image_url)) {
+            // Check if the image URL contains a local development domain
+            if (preg_match('/plugin-driver\.local|localhost|127\.0\.0\.1|\.local/', $image_url)) {
+                // Get the file path relative to uploads directory
+                $file_path = get_attached_file($attachment_id);
+                if ($file_path) {
+                    // Get relative path from uploads directory
+                    $relative_path = str_replace($upload_dir['basedir'], '', $file_path);
+                    // Construct proper URL with real domain
+                    $image_url = $upload_dir['baseurl'] . $relative_path;
+                    
+                    // Ensure we're using the correct site URL for baseurl
+                    if (preg_match('/plugin-driver\.local|localhost|127\.0\.0\.1|\.local/', $upload_dir['baseurl'])) {
+                        $parsed_baseurl = parse_url($upload_dir['baseurl']);
+                        if ($parsed_baseurl && isset($parsed_baseurl['path'])) {
+                            $image_url = $site_url . $parsed_baseurl['path'] . $relative_path;
+                        }
+                    }
+                }
+            }
+            
+            return $image_url;
+        }
+        
+        // If URL is relative, make it absolute using site URL
+        return rtrim($site_url, '/') . '/' . ltrim($image_url, '/');
     }
 
     /**
@@ -405,6 +549,14 @@ class Generator {
             // Convert to Markdown
             $content .= $this->html_to_markdown($post_content);
             
+            // Ensure content is properly encoded as UTF-8
+            if (!mb_check_encoding($content, 'UTF-8')) {
+                $content = mb_convert_encoding($content, 'UTF-8', mb_detect_encoding($content));
+            }
+            
+            // Add UTF-8 BOM to ensure file is recognized as UTF-8
+            $content = "\xEF\xBB\xBF" . $content;
+            
             // Write to file
             $wp_filesystem->put_contents($filename, $content, FS_CHMOD_FILE);
         }
@@ -444,6 +596,36 @@ class Generator {
         // Strip HTML comments
         $content = preg_replace('/<!--(.|\s)*?-->/', '', $content);
         
+        // Fix common special characters issues
+        $character_replacements = [
+            '&mdash;' => '--', // Em dash
+            '&ndash;' => '-', // En dash
+            '&rsquo;' => "'", // Right single quote
+            '&lsquo;' => "'", // Left single quote
+            '&rdquo;' => "\"", // Right double quote
+            '&ldquo;' => "\"", // Left double quote
+            '&hellip;' => '...', // Ellipsis
+            '&bull;' => '*', // Bullet
+            '&amp;' => '&', // Ampersand
+            '&nbsp;' => ' ', // Non-breaking space
+            '&gt;' => '>', // Greater than
+            '&lt;' => '<', // Less than
+            '&copy;' => '(c)', // Copyright
+            '&reg;' => '(r)', // Registered trademark
+            '&trade;' => '(tm)', // Trademark
+            '&euro;' => 'EUR', // Euro
+            '&pound;' => 'GBP', // Pound
+            '&yen;' => 'JPY', // Yen
+            '&cent;' => 'c', // Cent
+            '&#8217;' => "'", // Curly single quote (numeric)
+            '&#8211;' => '-', // En dash (numeric)
+            '&#8212;' => '--', // Em dash (numeric)
+            '&#8230;' => '...', // Ellipsis (numeric)
+        ];
+        
+        // Replace HTML entities with UTF-8 characters
+        $content = str_replace(array_keys($character_replacements), array_values($character_replacements), $content);
+        
         // Convert headings
         $content = preg_replace('/<h1[^>]*>(.*?)<\/h1>/i', '# $1', $content);
         $content = preg_replace('/<h2[^>]*>(.*?)<\/h2>/i', '## $1', $content);
@@ -472,6 +654,9 @@ class Generator {
         
         // Strip remaining HTML tags
         $content = wp_strip_all_tags($content);
+        
+        // Decode any remaining HTML entities
+        $content = html_entity_decode($content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         
         // Clean up whitespace
         $content = preg_replace('/\n\s+\n/', "\n\n", $content);

@@ -3,10 +3,19 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { ImageSelector } from './image-selector';
 
 interface PostType {
   name: string;
   label: string;
+}
+
+interface ImageData {
+  id: number;
+  url: string;
+  preview_url: string;
+  width?: number;
+  height?: number;
 }
 
 interface SettingsFormProps {
@@ -15,18 +24,26 @@ interface SettingsFormProps {
     full_content: boolean;
     days_to_include: number;
     delete_on_uninstall: boolean;
+    llm_response_image_id?: number;
+    llm_response_image_position?: 'before' | 'after';
   };
   postTypes: PostType[];
+  isPremium: boolean;
+  imageData?: ImageData | null;
   onSubmit: (settings: any) => void;
 }
 
-export function SettingsForm({ settings, postTypes, onSubmit }: SettingsFormProps) {
+export function SettingsForm({ settings, postTypes, isPremium, imageData, onSubmit }: SettingsFormProps) {
   const [formState, setFormState] = React.useState({
     post_types: settings.post_types,
     full_content: settings.full_content,
     days_to_include: settings.days_to_include,
     delete_on_uninstall: settings.delete_on_uninstall,
+    llm_response_image_id: settings.llm_response_image_id || 0,
+    llm_response_image_position: settings.llm_response_image_position || 'after',
   });
+
+  const [currentImageData, setCurrentImageData] = React.useState<ImageData | null>(imageData || null);
 
   const handlePostTypeChange = (postType: string, checked: boolean) => {
     setFormState(prev => ({
@@ -49,6 +66,21 @@ export function SettingsForm({ settings, postTypes, onSubmit }: SettingsFormProp
     setFormState(prev => ({
       ...prev,
       days_to_include: isNaN(days) ? 0 : days
+    }));
+  };
+
+  const handleImageSelect = (imageData: ImageData | null) => {
+    setCurrentImageData(imageData);
+    setFormState(prev => ({
+      ...prev,
+      llm_response_image_id: imageData ? imageData.id : 0,
+    }));
+  };
+
+  const handleImagePositionChange = (position: 'before' | 'after') => {
+    setFormState(prev => ({
+      ...prev,
+      llm_response_image_position: position,
     }));
   };
 
@@ -118,6 +150,15 @@ export function SettingsForm({ settings, postTypes, onSubmit }: SettingsFormProp
           </div>
         </div>
       </div>
+      
+      {/* Image Selector Section */}
+      <ImageSelector
+        currentImage={currentImageData}
+        position={formState.llm_response_image_position as 'before' | 'after'}
+        onImageSelect={handleImageSelect}
+        onPositionChange={handleImagePositionChange}
+        isPremium={isPremium}
+      />
       
       <Button type="submit" variant="gradient">Save Changes</Button>
     </form>

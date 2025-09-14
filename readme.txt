@@ -3,7 +3,7 @@ Contributors: navarroido, benwpco
 Tags: llm, ai, crawling, markdown, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 1.0.1
+Stable tag: 1.0.3
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -79,6 +79,17 @@ Yes, you can use the "Generate Now" button on the settings page or the WP-CLI co
 
 == Changelog ==
 
+= 1.0.3 =
+* Removed Settings page - all functionality moved to main dashboard
+* Updated menu icon to target/bullseye design
+* Moved menu position lower in WordPress admin menu
+* Fixed encoding issues in example files
+
+= 1.0.2 =
+* Added support for multiple LLM response images
+* Added position field (before/after) for images
+* Fixed URL generation for images
+
 = 1.0.1 =
 * Add documented source code and build instructions
 * Rename localized JS global to unique prefix
@@ -87,6 +98,12 @@ Yes, you can use the "Generate Now" button on the settings page or the WP-CLI co
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+This release simplifies the admin interface by moving all functionality to the main dashboard, updates the menu icon, and fixes encoding issues.
+
+= 1.0.2 =
+This release adds support for multiple LLM response images with position control (before/after text).
 
 = 1.0.1 =
 This release documents source and build steps and prefixes the localized JS global for improved compatibility.

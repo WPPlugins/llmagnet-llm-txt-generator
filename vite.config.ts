@@ -52,6 +52,10 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: true,
     rollupOptions: {
+      input: {
+        index: path.resolve(__dirname, 'src/main.tsx'),
+        dashboard: path.resolve(__dirname, 'src/dashboard-main.tsx'),
+      },
       output: {
         entryFileNames: 'js/[name].js',
         chunkFileNames: 'js/[name]-[hash].js',
