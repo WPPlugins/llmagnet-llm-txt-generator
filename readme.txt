@@ -3,7 +3,7 @@ Contributors: navarroido, benwpco
 Tags: llm, ai, crawling, markdown, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -79,9 +79,13 @@ Yes, you can use the "Generate Now" button on the settings page or the WP-CLI co
 
 == Changelog ==
 
-= 1.0.4 =
+= 1.0.8 =
 * Add Freemius SDK bootstrap and autoload guard
-* Update admin menu slug in Freemius config
+* Add plan indicator chip in dashboard header
+* Improve dashboard layout with dropdown menu for actions
+
+= 1.0.7 =
+* Add support generate images
 
 = 1.0.3 =
 * Removed Settings page - all functionality moved to main dashboard
@@ -103,8 +107,8 @@ Yes, you can use the "Generate Now" button on the settings page or the WP-CLI co
 
 == Upgrade Notice ==
 
-= 1.0.4 =
-Adds Freemius SDK bootstrap and ensures compatibility with manual/Composer installs. Update recommended before enabling licensing features.
+= 1.0.8 =
+UI improvements, Freemius integration, hides admin notices in dashboard, adds plan indicator chip, and improves layout with dropdown menu. Update recommended for all users.
 
 = 1.0.3 =
 This release simplifies the admin interface by moving all functionality to the main dashboard, updates the menu icon, and fixes encoding issues.

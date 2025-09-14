@@ -290,8 +290,29 @@ class Admin {
             }
         }
         
+        // Add CSS to hide WordPress admin notices within our app
         ?>
-        <div class="wrap">
+        <style type="text/css">
+            /* Hide WordPress admin notices within our dashboard */
+            .llmagnet-dashboard-container .notice,
+            .llmagnet-dashboard-container .updated,
+            .llmagnet-dashboard-container .update-nag,
+            .llmagnet-dashboard-container .error,
+            .llmagnet-dashboard-container .is-dismissible {
+                display: none !important;
+            }
+            
+            /* Hide all admin notices that might appear above our container */
+            .wrap > .notice,
+            .wrap > .updated,
+            .wrap > .update-nag,
+            .wrap > .error,
+            .wrap > .is-dismissible {
+                display: none !important;
+            }
+        </style>
+        
+        <div class="wrap llmagnet-dashboard-container">
             <div id="llms-txt-dashboard-app" style="min-height: 500px;">
                 <h1><?php echo esc_html__('LLMagnet Dashboard', 'llmagnet-llm-txt-generator'); ?></h1>
                 <p><?php echo esc_html__('Loading dashboard...', 'llmagnet-llm-txt-generator'); ?></p>
