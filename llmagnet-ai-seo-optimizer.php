@@ -11,7 +11,7 @@
  * Plugin Name:       LLMagnet AI SEO Optimizer
  * Plugin URI:        https://llmagnet.com
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           1.0.3
+ * Version:           1.0.4
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Ido Navarro
@@ -28,7 +28,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '1.0.3');
+define('LLMAGNET_AISEO_VERSION', '1.0.4');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -42,6 +42,83 @@ if (defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE && file_exists
 }
 
 // Custom error handling removed for production compliance
+
+// Attempt to load Composer autoloader (required for Freemius SDK when installed via Composer)
+$__llmagnet_autoload = __DIR__ . '/vendor/autoload.php';
+if (file_exists($__llmagnet_autoload)) {
+    require_once $__llmagnet_autoload;
+}
+
+// Freemius SDK bootstrap (Composer autoload expected)
+if ( ! function_exists( 'lltg_fs' ) ) {
+    // Ensure Freemius is loaded even without Composer by requiring start.php if available.
+    if ( ! function_exists( 'fs_dynamic_init' ) ) {
+        $fs_paths = array(
+
+            __DIR__ . '/freemius/start.php',
+        );
+        foreach ( $fs_paths as $fs_path ) {
+            if ( file_exists( $fs_path ) ) {
+                require_once $fs_path;
+                break;
+            }
+        }
+    }
+    // Create a helper function for easy SDK access.
+    function lltg_fs() {
+        global $lltg_fs;
+
+        if ( ! isset( $lltg_fs ) ) {
+            // Activate multisite network integration.
+            if ( ! defined( 'WP_FS__PRODUCT_20700_MULTISITE' ) ) {
+                define( 'WP_FS__PRODUCT_20700_MULTISITE', true );
+            }
+
+            // Include Freemius SDK.
+            // SDK is auto-loaded through composer or via the start.php include above.
+            if ( ! function_exists( 'fs_dynamic_init' ) ) {
+                // Prevent fatal error if SDK is still missing.
+                if ( is_admin() ) {
+                    add_action( 'admin_notices', function() {
+                        echo '<div class="notice notice-warning"><p>' . esc_html__( 'LLMagnet AI SEO Optimizer: Freemius SDK not loaded. Install via Composer or add freemius/start.php.', 'llmagnet-llm-txt-generator' ) . '</p></div>';
+                    } );
+                }
+                return null;
+            }
+
+            $lltg_fs = fs_dynamic_init( array(
+                'id'                  => '20700',
+                'slug'                => 'llmagnet-llm-txt-generator',
+                'type'                => 'plugin',
+                'public_key'          => 'pk_5449c5c9bb68da59c85168daf6ebd',
+                'is_premium'          => false,
+                // If your plugin is a serviceware, set this option to false.
+                'has_premium_version' => true,
+                'has_addons'          => false,
+                'has_paid_plans'      => true,
+                'is_org_compliant'    => true,
+                'trial'               => array(
+                    'days'               => 7,
+                    'is_require_payment' => false,
+                ),
+                'has_affiliation'     => 'all',
+                'menu'                => array(
+                    'slug'           => 'llmagnet-ai-seo-optimizer',
+                    'first-path'     => 'admin.php?page=llmagnet-ai-seo-optimizer',
+                    'contact'        => false,
+                    'support'        => false,
+                ),
+            ) );
+        }
+
+        return $lltg_fs;
+    }
+
+    // Init Freemius.
+    lltg_fs();
+    // Signal that SDK was initiated.
+    do_action( 'lltg_fs_loaded' );
+}
 
 /**
  * Simple autoloader for plugin classes to avoid using composer
