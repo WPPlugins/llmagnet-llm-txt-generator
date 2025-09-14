@@ -299,31 +299,7 @@ class Admin {
             </div>
         </div>
         
-        <script>
-        console.log('Loading LLMagnet Dashboard...');
-        window.llmagnetDashboardData = <?php echo wp_json_encode([
-            'ajaxUrl' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
-            'rootPath' => esc_html($this->generator->get_root_path()),
-            'isWritable' => $is_writable,
-            'lastGenerated' => $last_generated ? 
-                date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $last_generated) : 
-                null,
-            'llmsTxtExists' => $llms_txt_exists,
-            'llmsTxtUrl' => $llms_txt_url,
-            'llmsTxtSize' => $llms_txt_size,
-            'postsCount' => $posts_count,
-            'markdownCount' => $markdown_count,
-            'settings' => $settings,
-            'postTypes' => $post_types_for_js,
-            'isPremium' => $this->is_premium_user(),
-            'imageData' => $image_data,
-            'pluginVersion' => LLMAGNET_AISEO_VERSION,
-            'wordpressVersion' => get_bloginfo('version'),
-            'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
-        ]); ?>;
-        console.log('Dashboard data loaded:', window.llmagnetDashboardData);
-        </script>
+        <!-- Dashboard data is now loaded via wp_localize_script in enqueue_assets() -->
         <?php
     }
 
@@ -443,6 +419,101 @@ class Admin {
                     }
                     return $tag;
                 }, 10, 3);
+                
+                // Get dashboard data
+                $plan_data = $this->get_plan_data();
+                $root_path = $this->generator->get_root_path();
+                $is_writable = wp_is_writable($root_path);
+                
+                // Log plan data for debugging
+                error_log('LLMagnet Plan Data: ' . wp_json_encode($plan_data));
+                
+                // Get LLMS.txt status
+                $llms_txt_path = trailingslashit($root_path) . 'llms.txt';
+                $llms_txt_exists = file_exists($llms_txt_path);
+                $llms_txt_url = home_url('/llms.txt');
+                $llms_txt_size = $llms_txt_exists ? $this->format_bytes(filesize($llms_txt_path)) : null;
+                
+                // Get last generated timestamp
+                $last_generated = get_option('llmagnet_last_generated');
+                $last_generated_formatted = $last_generated ? 
+                    date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $last_generated) : 
+                    null;
+                
+                // Get post counts
+                $settings = $this->get_settings();
+                $posts_count = $this->generator->count_posts_for_export($settings);
+                
+                // Get markdown files count
+                $markdown_dir = trailingslashit($root_path) . 'llms-docs';
+                $markdown_count = 0;
+                if (is_dir($markdown_dir)) {
+                    $markdown_files = glob($markdown_dir . '/*.md');
+                    $markdown_count = count($markdown_files);
+                }
+                
+                // Get post types
+                $public_post_types = get_post_types(['public' => true], 'objects');
+                unset($public_post_types['attachment']);
+                
+                $post_types_for_js = [];
+                foreach ($public_post_types as $post_type) {
+                    $post_types_for_js[] = [
+                        'name' => $post_type->name,
+                        'label' => $post_type->label
+                    ];
+                }
+                
+                // Get image data
+                $image_data = null;
+                if (!empty($settings['llm_response_image_id'])) {
+                    $image_data = $this->get_image_data($settings['llm_response_image_id']);
+                }
+                
+                // Debug: Output all dashboard data to PHP error log
+                $dashboard_data = [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'rootPath' => esc_html($root_path),
+                    'isWritable' => $is_writable,
+                    'lastGenerated' => $last_generated_formatted,
+                    'llmsTxtExists' => $llms_txt_exists,
+                    'llmsTxtUrl' => $llms_txt_url,
+                    'llmsTxtSize' => $llms_txt_size,
+                    'postsCount' => $posts_count,
+                    'markdownCount' => $markdown_count,
+                    'settings' => $settings,
+                    'postTypes' => $post_types_for_js,
+                    'isPremium' => $plan_data['is_premium'],
+                    'planData' => $plan_data,
+                    'imageData' => $image_data,
+                    'pluginVersion' => LLMAGNET_AISEO_VERSION,
+                    'wordpressVersion' => get_bloginfo('version'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                ];
+                error_log('LLMagnet Dashboard Data: ' . wp_json_encode($dashboard_data));
+                
+                // Localize the script with dashboard data
+                wp_localize_script('llmagnet-dashboard', 'llmagnetDashboardData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'rootPath' => esc_html($root_path),
+                    'isWritable' => $is_writable,
+                    'lastGenerated' => $last_generated_formatted,
+                    'llmsTxtExists' => $llms_txt_exists,
+                    'llmsTxtUrl' => $llms_txt_url,
+                    'llmsTxtSize' => $llms_txt_size,
+                    'postsCount' => $posts_count,
+                    'markdownCount' => $markdown_count,
+                    'settings' => $settings,
+                    'postTypes' => $post_types_for_js,
+                    'isPremium' => $plan_data['is_premium'],
+                    'planData' => $plan_data,
+                    'imageData' => $image_data,
+                    'pluginVersion' => LLMAGNET_AISEO_VERSION,
+                    'wordpressVersion' => get_bloginfo('version'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                ]);
             }
         }
         
@@ -644,14 +715,64 @@ class Admin {
      * @return bool
      */
     private function is_premium_user() {
-        // For now, we'll check if user is admin
-        // In a real implementation, this would check premium status
-        // You could integrate with a licensing system, membership plugin, etc.
-        return current_user_can('manage_options');
+        // Check if Freemius is available and user has premium access
+        if (function_exists('lltg_fs')) {
+            $fs = lltg_fs();
+            return $fs->can_use_premium_code();
+        }
         
-        // Example integrations:
-        // return get_user_meta(get_current_user_id(), 'llmagnet_premium', true);
-        // return class_exists('WooCommerce_Memberships') && wc_memberships_is_user_active_member(get_current_user_id(), 'premium');
+        // Fallback to admin check if Freemius is not available
+        return current_user_can('manage_options');
+    }
+    
+    /**
+     * Get Freemius plan information
+     * 
+     * @return array Plan data including name, title, and status
+     */
+    private function get_plan_data() {
+        $plan_data = [
+            'is_premium' => false,
+            'plan_name' => 'free',
+            'plan_title' => 'Free Version',
+            'is_paying' => false,
+            'is_trial' => false
+        ];
+        
+        if (function_exists('lltg_fs')) {
+            $fs = lltg_fs();
+            
+            // Determine plan name and title
+            if ($fs->is_plan('enterprise')) {
+                $plan_name = 'enterprise';
+                $plan_title = 'Enterprise Version';
+            } elseif ($fs->is_plan('pro')) {
+                $plan_name = 'pro';
+                $plan_title = 'Pro Version';
+            } else {
+                $plan_name = 'free';
+                $plan_title = 'Free Version';
+            }
+            
+            $plan_data = [
+                'is_premium' => $fs->is_premium(),
+                'plan_name' => $plan_name,
+                'plan_title' => $plan_title,
+                'is_paying' => $fs->is_paying(),
+                'is_trial' => $fs->is_trial()
+            ];
+            
+            // Log detailed plan information for debugging
+            error_log('Freemius Plan Debug: ' . 
+                ' is_free_plan: ' . ($fs->is_free_plan() ? 'true' : 'false') .
+                ' is_paying: ' . ($fs->is_paying() ? 'true' : 'false') .
+                ' is_premium: ' . ($fs->is_premium() ? 'true' : 'false') .
+                ' is_trial: ' . ($fs->is_trial() ? 'true' : 'false') .
+                ' plan: ' . $plan_name
+            );
+        }
+        
+        return $plan_data;
     }
 
     /**
@@ -758,6 +879,55 @@ class Admin {
         return $this->fix_image_url($image_url);
     }
 
+    /**
+     * Get plugin settings
+     *
+     * @return array Settings array
+     */
+    private function get_settings() {
+        return $this->generator->get_settings();
+    }
+    
+    /**
+     * Get image data for attachment
+     *
+     * @param int $attachment_id Attachment ID
+     * @return array|null Image data or null if not found
+     */
+    private function get_image_data($attachment_id) {
+        $url = wp_get_attachment_url($attachment_id);
+        if (!$url) {
+            return null;
+        }
+        
+        $image_data = wp_get_attachment_image_src($attachment_id, 'medium');
+        $preview_url = $image_data ? $this->fix_image_url($image_data[0]) : $url;
+        
+        return [
+            'id' => $attachment_id,
+            'url' => $this->fix_image_url($url),
+            'preview_url' => $preview_url,
+            'width' => $image_data ? $image_data[1] : null,
+            'height' => $image_data ? $image_data[2] : null,
+        ];
+    }
+    
+    /**
+     * Format bytes to human readable format
+     *
+     * @param int $bytes File size in bytes
+     * @return string Formatted file size
+     */
+    private function format_bytes($bytes) {
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 2) . ' MB';
+        } elseif ($bytes >= 1024) {
+            return number_format($bytes / 1024, 2) . ' KB';
+        } else {
+            return $bytes . ' bytes';
+        }
+    }
+    
     /**
      * Fix image URL to use proper domain instead of local development URLs
      *

@@ -688,4 +688,39 @@ class Generator {
     public function get_last_generated_time() {
         return get_transient(self::TRANSIENT_NAME);
     }
+    
+    /**
+     * Count posts that will be exported based on current settings
+     *
+     * @param array $settings Plugin settings
+     * @return int Number of posts to export
+     */
+    public function count_posts_for_export($settings = null) {
+        if (null === $settings) {
+            $settings = $this->get_settings();
+        }
+        
+        // Ensure attachments are not included
+        $post_types = $settings['post_types'];
+        if (is_array($post_types)) {
+            $post_types = array_diff($post_types, ['attachment']);
+        }
+        
+        $args = [
+            'post_type' => $post_types,
+            'post_status' => 'publish',
+            'posts_per_page' => -1,
+            'fields' => 'ids', // Only get post IDs for better performance
+        ];
+        
+        // Add date filter if set
+        if (!empty($settings['days_to_include']) && $settings['days_to_include'] > 0) {
+            $args['date_query'] = [
+                'after' => gmdate('Y-m-d', strtotime('-' . $settings['days_to_include'] . ' days')),
+            ];
+        }
+        
+        $query = new \WP_Query($args);
+        return $query->found_posts;
+    }
 } 
