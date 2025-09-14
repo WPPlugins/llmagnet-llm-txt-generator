@@ -11,7 +11,7 @@
  * Plugin Name:       LLMagnet AI SEO Optimizer
  * Plugin URI:        https://llmagnet.com
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           1.0.4
+ * Version:           1.0.5
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Ido Navarro
@@ -28,7 +28,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '1.0.4');
+define('LLMAGNET_AISEO_VERSION', '1.0.5');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -97,6 +97,11 @@ if ( ! function_exists( 'lltg_fs' ) ) {
                 'has_addons'          => false,
                 'has_paid_plans'      => true,
                 'is_org_compliant'    => true,
+                'navigation'          => 'tabs',
+                'is_live'             => true,
+                'permissions'         => ['notices' => true],
+                'is_premium_only'     => false,
+                'is_activation_mode'  => true,
                 'trial'               => array(
                     'days'               => 7,
                     'is_require_payment' => false,
@@ -222,6 +227,15 @@ add_action('init', 'llmagnet_ai_seo_init');
 // Register activation hook
 register_activation_hook(__FILE__, function() {
     try {
+        // Redirect to the Freemius opt-in screen after activation
+        if (function_exists('lltg_fs')) {
+            lltg_fs()->add_action('after_plugin_activation', function() {
+                if (!is_network_admin()) {
+                    wp_redirect(admin_url('admin.php?page=llmagnet-ai-seo-optimizer'));
+                }
+            });
+        }
+        
         LLMagnet_AI_SEO_Optimizer\Generator::activate();
     } catch (Exception $e) {
         wp_die('Error activating LLMagnet AI SEO Optimizer: ' . esc_html($e->getMessage()));
