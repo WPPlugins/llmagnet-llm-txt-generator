@@ -1,9 +1,9 @@
-=== LLMagnet AI SEO Optimizer ===
+=== LLMagnet - AIO GEO AEO SEO Optimizer for llms.txt ===
 Contributors: navarroido, benwpco
-Tags: llm, ai, crawling, markdown, seo
+Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,42 +12,63 @@ Automatically creates and maintains an llms.txt file and associated Markdown fil
 
 == Description ==
 
-LLMagnet AI SEO Optimizer automatically creates and keeps up-to-date an `llms.txt` file in your site's root directory, along with clean Markdown exports of your content. This helps large language models (LLMs) better understand your website's content structure.
+**LLMagnet** is a zero-friction way to make your WordPress site legible to modern AI systems and answer engines. It automatically generates:
 
-= Key Features =
+- `/llms.txt` in your web root (next to `robots.txt`) that maps your site’s content, taxonomy, and key resources for LLM crawlers.
+- Clean, portable **Markdown** snapshots of your posts, pages, and custom post types in `/llms-docs/`.
 
-* **Automatic File Creation**: Creates `/llms.txt` in your WordPress root (same level as robots.txt)
-* **Markdown Exports**: Generates clean Markdown files of your content in `/llms-docs/`
-* **Configurable Content**: Choose which post types to include and whether to use full content or excerpts
-* **Automatic Updates**: Files are regenerated daily and whenever content is updated
-* **WP-CLI Support**: Manage generation via command line with `wp llms-txt regenerate`
+Whenever you publish or update content, LLMagnet refreshes both the index and the Markdown exports so your site stays AI-ready. This is **AIO** done right—built for **GEO/AEO**: more accurate AI summaries, better answer coverage, and improved content recall across AI assistants, search summaries, and chat results.
 
-= How It Works =
+### Why llms.txt?
+As LLMs become the default discovery layer, relying only on HTML + SEO meta isn’t enough. The emerging **`llms.txt`** convention gives models a **machine-navigable map** of your site and links to canonical Markdown representations. That means less guesswork by crawlers and **more faithful representation** of your brand and expertise.
 
-1. The plugin creates an `llms.txt` file in your site's root directory that provides an overview of your site structure
-2. It exports selected content as clean Markdown files in a `/llms-docs/` directory
-3. The `llms.txt` file links to these Markdown exports for LLM crawlers to access
+https://www.youtube.com/watch?v=TrAVBTFiDQ0
 
-= Why Use This Plugin? =
+### What LLMagnet does
+- Builds `/llms.txt` with structured links to your Markdown exports
+- Exports selected content types to `/llms-docs/` as clean Markdown
+- Keeps everything **auto-updated** daily and on content changes
+- Lets you choose full content vs excerpts, and which post types to include
+- Ships with **WP-CLI** commands for power users and CI workflows
 
-As large language models become more prevalent, having a standardized way for them to understand your site's content becomes increasingly important. This plugin implements the emerging `llms.txt` standard to help these models better represent your content.
+> TL;DR: AIO + GEO + AEO for WordPress—so large language models *understand* your site, not just crawl it.
+
+== Key Features ==
+
+- **Automatic `llms.txt`**: Generated at your site root for easy discovery (same level as `robots.txt`)
+- **Markdown Exports**: Clean `.md` files under `/llms-docs/` for posts, pages, and CPTs
+- **Configurable Coverage**: Pick post types; include full content or excerpts
+- **Smart Updates**: Regenerates on publish/update and via a daily schedule
+- **Fast & Lightweight**: No front-end impact; file generation is off-request where possible
+- **WP-CLI Support**: `wp llms-txt regenerate` for one-off or scripted runs
+- **GEO/AEO Ready**: Structured output designed for LLM ingestion and answer engines
+- **Multisite Friendly**: Works network-wide with per-site configs
+
+== How It Works ==
+
+1. **Scan & Select** – LLMagnet gathers your chosen post types (and optional taxonomies).
+2. **Export to Markdown** – Content is normalized (title, date, author, canonical URL, taxonomy, content) and written to `/llms-docs/{post-type}/{slug}.md`.
+3. **Publish llms.txt** – An index file at `/llms.txt` lists your content categories and links to the Markdown snapshots.
+4. **Keep Fresh** – On content saves and via a daily cron, LLMagnet updates both the index and any changed Markdown files.
+
+== AIO/GEO/AEO Benefits ==
+
+- **AIO**: Provide canonical, structured content to AI crawlers.
+- **GEO**: Improve how generative engines visualize your site graph and topical authority.
+- **AEO**: Increase the chance your content powers direct answers with correct attribution.
 
 == Installation ==
 
-1. Upload the `llmagnet-ai-seo-optimizer` folder to the `/wp-content/plugins/` directory
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Go to Settings > LLMS.txt to configure which content should be included
-
-== Source code and build ==
-
-This plugin ships compiled frontend assets in `assets/react-build/`. The complete, human-readable source is included under `src/` and can be built locally.
-
-Build steps:
-
-1. Navigate to the plugin directory
-2. Install dependencies: `npm install`
-3. Development server: `npm run dev`
-4. Production build: `npm run build`
+1. Upload the plugin folder to `/wp-content/plugins/` or install via Plugins → Add New.
+2. Activate **LLMagnet**.
+3. Go to **Settings → LLMagnet** to choose:
+   - Post types to include
+   - Full content vs excerpts
+   - Whether to include private/draft content (defaults to public only)
+4. Click **Generate Now** (optional) or wait for auto-generation.
+5. Verify:
+   - `https://your-site.com/llms.txt`
+   - `wp-content/uploads/llms-docs/` (or your configured directory)
 
 == Frequently Asked Questions ==
 
