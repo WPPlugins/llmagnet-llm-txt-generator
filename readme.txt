@@ -3,7 +3,7 @@ Contributors: navarroido, benwpco
 Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 1.0.9
+Stable tag: 2.0.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -43,6 +43,9 @@ https://www.youtube.com/watch?v=TrAVBTFiDQ0
 - **WP-CLI Support**: `wp llms-txt regenerate` for one-off or scripted runs
 - **GEO/AEO Ready**: Structured output designed for LLM ingestion and answer engines
 - **Multisite Friendly**: Works network-wide with per-site configs
+- **LLM Bot Analytics**: Track and visualize visits from AI bots like ChatGPT, Claude, Bard, and others
+- **Email Reports**: Configure and send analytics reports to monitor LLM bot engagement
+- **Bot Detection**: Automatically identifies various LLM crawlers visiting your site
 
 == How It Works ==
 
@@ -50,6 +53,9 @@ https://www.youtube.com/watch?v=TrAVBTFiDQ0
 2. **Export to Markdown** – Content is normalized (title, date, author, canonical URL, taxonomy, content) and written to `/llms-docs/{post-type}/{slug}.md`.
 3. **Publish llms.txt** – An index file at `/llms.txt` lists your content categories and links to the Markdown snapshots.
 4. **Keep Fresh** – On content saves and via a daily cron, LLMagnet updates both the index and any changed Markdown files.
+5. **Track Bot Visits** – Automatically detects and logs visits from AI crawlers like ChatGPT, Claude, and other LLMs.
+6. **Visualize Analytics** – View interactive charts showing which AI bots are visiting your site and when.
+7. **Get Reports** – Configure email reports to stay informed about AI bot engagement with your content.
 
 == AIO/GEO/AEO Benefits ==
 

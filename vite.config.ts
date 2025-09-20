@@ -55,6 +55,7 @@ export default defineConfig({
       input: {
         index: path.resolve(__dirname, 'src/main.tsx'),
         dashboard: path.resolve(__dirname, 'src/dashboard-main.tsx'),
+        analytics: path.resolve(__dirname, 'src/analytics-main.tsx'),
       },
       output: {
         entryFileNames: 'js/[name].js',
@@ -66,6 +67,7 @@ export default defineConfig({
           return 'assets/[name]-[hash][extname]';
         },
       },
+      external: ['chart.js', 'chart.js/auto'],
     },
   },
 }); 

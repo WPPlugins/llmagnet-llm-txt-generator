@@ -17,14 +17,23 @@ class Admin {
      * @var Generator
      */
     private $generator;
+    
+    /**
+     * Analytics instance
+     *
+     * @var Analytics
+     */
+    private $analytics;
 
     /**
      * Constructor
      *
      * @param Generator $generator Generator instance
+     * @param Analytics $analytics Analytics instance (optional)
      */
-    public function __construct(Generator $generator) {
+    public function __construct(Generator $generator, Analytics $analytics = null) {
         $this->generator = $generator;
+        $this->analytics = $analytics;
         
         // Ensure WordPress user functions are available
         if (!function_exists('wp_get_current_user') || !function_exists('current_user_can')) {
@@ -94,6 +103,8 @@ class Admin {
             'llmagnet-ai-seo-optimizer',                                // Menu slug (same as parent for main page)
             [$this, 'render_main_page']                                 // Callback
         );
+        
+        // Analytics page removed - functionality integrated into main dashboard
         
         // Settings page removed - all functionality moved to main dashboard
         // add_submenu_page(
@@ -208,6 +219,14 @@ class Admin {
         $sanitized['delete_on_uninstall'] = isset($input['delete_on_uninstall']) 
             ? (bool) $input['delete_on_uninstall'] 
             : false;
+            
+        // Sanitize report email
+        if (isset($input['report_email'])) {
+            $email = sanitize_email($input['report_email']);
+            if (!empty($email)) {
+                $sanitized['report_email'] = $email;
+            }
+        }
         
         // Sanitize image settings (premium feature)
         if ($this->is_premium_user()) {
@@ -996,5 +1015,16 @@ class Admin {
         
         // If URL is relative, make it absolute using site URL
         return rtrim($site_url, '/') . '/' . ltrim($image_url, '/');
+    }
+    
+    /**
+     * Render analytics page - now redirects to main dashboard
+     *
+     * @return void
+     */
+    public function render_analytics_page() {
+        // Redirect to the main dashboard
+        wp_safe_redirect(admin_url('admin.php?page=llmagnet-ai-seo-optimizer'));
+        exit;
     }
 } 

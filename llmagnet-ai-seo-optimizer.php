@@ -11,7 +11,7 @@
  * Plugin Name:       LLMagnet AI SEO Optimizer
  * Plugin URI:        https://llmagnet.com
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           1.0.9
+ * Version:           2.0.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Ido Navarro
@@ -28,7 +28,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '1.0.9');
+define('LLMAGNET_AISEO_VERSION', '2.0.0');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -171,6 +171,8 @@ $required_files = [
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-cron.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-cli.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-analytics.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php',
 ];
 
 $missing_files = [];
@@ -236,11 +238,28 @@ register_activation_hook(__FILE__, function() {
             });
         }
         
+        // Create database table for LLM bot visits
+        LLMagnet_AI_SEO_Optimizer\Analytics::create_db_table();
+        
+        // Activate generator
         LLMagnet_AI_SEO_Optimizer\Generator::activate();
+        
+        // Set up weekly email report cron job
+        if (!wp_next_scheduled('llmagnet_weekly_analytics_report')) {
+            // Schedule for Monday at 2:00 AM
+            $next_monday = strtotime('next monday midnight') + 7200; // +2 hours (2:00 AM)
+            wp_schedule_event($next_monday, 'weekly', 'llmagnet_weekly_analytics_report');
+        }
     } catch (Exception $e) {
         wp_die('Error activating LLMagnet AI SEO Optimizer: ' . esc_html($e->getMessage()));
     }
 });
 
 // Register deactivation hook
-register_deactivation_hook(__FILE__, ['LLMagnet_AI_SEO_Optimizer\Generator', 'deactivate']); 
+register_deactivation_hook(__FILE__, function() {
+    // Clear scheduled cron job
+    wp_clear_scheduled_hook('llmagnet_weekly_analytics_report');
+    
+    // Run generator deactivation
+    LLMagnet_AI_SEO_Optimizer\Generator::deactivate();
+}); 

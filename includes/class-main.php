@@ -7,6 +7,10 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+// Explicitly require classes that might not be autoloaded correctly
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-analytics.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php';
+
 /**
  * Main plugin class
  */
@@ -31,6 +35,20 @@ class Main {
      * @var Cron
      */
     private $cron;
+    
+    /**
+     * Analytics instance
+     *
+     * @var Analytics
+     */
+    private $analytics;
+    
+    /**
+     * Email Reports instance
+     *
+     * @var Email_Reports
+     */
+    private $email_reports;
 
     /**
      * Initialize the plugin
@@ -58,11 +76,26 @@ class Main {
         
         // Initialize admin
         if (is_admin()) {
-            $this->admin = new Admin($this->generator);
+            $this->admin = new Admin($this->generator, $this->analytics);
         }
 
         // Initialize cron
         $this->cron = new Cron($this->generator);
+        
+        // Initialize analytics
+        $this->analytics = new Analytics();
+        $this->analytics->init();
+        
+        // Initialize email reports
+        $this->email_reports = new Email_Reports($this->analytics);
+        
+        // Make the email reports instance globally accessible
+        global $llmagnet_email_reports;
+        $llmagnet_email_reports = $this->email_reports;
+        
+        // Make the main plugin instance globally accessible
+        global $llmagnet_plugin;
+        $llmagnet_plugin = $this;
     }
 
     /**
