@@ -3,7 +3,7 @@ Contributors: navarroido, benwpco
 Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -11,6 +11,8 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Automatically creates and maintains an llms.txt file and associated Markdown files for large language model (LLM) crawlers.
 
 == Description ==
+
+Try now [Free Demo](https://tastewp.com/create/NMS/8.0/6.8.2/llmagnet-llm-txt-generator/twentytwentythree?ni=true&origin=wp)
 
 **LLMagnet** is a zero-friction way to make your WordPress site legible to modern AI systems and answer engines. It automatically generates:
 

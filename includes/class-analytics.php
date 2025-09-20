@@ -94,7 +94,7 @@ class Analytics {
     private function identify_llm_bot($user_agent) {
         // Define patterns for known LLM bots
         $bot_patterns = [
-            'ChatGPT' => '/ChatGPT|GPTBot|OpenAI|GPT-4/i',
+            'ChatGPT' => '/ChatGPT|ChatGPT-User|GPTBot|OpenAI|GPT-4/i',
             'Claude' => '/Claude|Anthropic|ClaudeBot/i',
             'Bard' => '/Bard|Google-Extended|GoogleBot-Extended/i',
             'Bing' => '/BingBot|BingChat|Sydney/i',
@@ -170,6 +170,15 @@ class Analytics {
         register_rest_route('llm-analytics/v1', '/report-email', [
             'methods' => 'POST',
             'callback' => [$this, 'update_report_email'],
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            }
+        ]);
+        
+        // Add endpoint for testing bot detection
+        register_rest_route('llm-analytics/v1', '/test-bot-detection', [
+            'methods' => 'POST',
+            'callback' => [$this, 'rest_test_bot_detection'],
             'permission_callback' => function () {
                 return current_user_can('manage_options');
             }
@@ -315,6 +324,50 @@ class Analytics {
         return rest_ensure_response([
             'success' => $result,
             'message' => $result ? 'Email address updated successfully.' : 'Failed to update email address.'
+        ]);
+    }
+    
+    /**
+     * Test if a user agent is detected as an LLM bot
+     * For debugging and verification purposes
+     *
+     * @param string $user_agent User agent string to test
+     * @return array Result with detection status and bot name if detected
+     */
+    public function test_bot_detection($user_agent) {
+        $bot_name = $this->identify_llm_bot($user_agent);
+        
+        return [
+            'user_agent' => $user_agent,
+            'is_bot' => $bot_name !== false,
+            'bot_name' => $bot_name ?: 'Not detected',
+        ];
+    }
+    
+    /**
+     * REST API handler for testing bot detection
+     *
+     * @param \WP_REST_Request $request REST API request
+     * @return \WP_REST_Response
+     */
+    public function rest_test_bot_detection($request) {
+        $params = $request->get_json_params();
+        
+        if (!isset($params['user_agent']) || empty($params['user_agent'])) {
+            return rest_ensure_response([
+                'success' => false,
+                'message' => 'User agent is required.',
+                'result' => null
+            ]);
+        }
+        
+        $user_agent = sanitize_text_field($params['user_agent']);
+        $result = $this->test_bot_detection($user_agent);
+        
+        return rest_ensure_response([
+            'success' => true,
+            'message' => $result['is_bot'] ? 'Bot detected: ' . $result['bot_name'] : 'No bot detected.',
+            'result' => $result
         ]);
     }
     
