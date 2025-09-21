@@ -554,6 +554,12 @@ class Admin {
                     'wordpressVersion' => get_bloginfo('version'),
                     'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
                 ]);
+                
+                // Add WordPress REST API settings with nonce for REST API calls
+                wp_localize_script('llmagnet-dashboard', 'wpApiSettings', [
+                    'root' => esc_url_raw(rest_url()),
+                    'nonce' => wp_create_nonce('wp_rest')
+                ]);
             }
         }
         

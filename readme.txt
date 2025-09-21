@@ -3,7 +3,7 @@ Contributors: navarroido, benwpco
 Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -107,6 +107,14 @@ Yes, you can use the "Generate Now" button on the settings page or the WP-CLI co
 3. Example of Markdown export
 
 == Changelog ==
+
+= 2.0.2 =
+* Fix analytics dhasboard
+
+= 2.0.0 =
+* Add analytics per llm bot agent
+* Improve detect llms user-agent
+* Add email report 
 
 = 1.0.8 =
 * Add Freemius SDK bootstrap and autoload guard
