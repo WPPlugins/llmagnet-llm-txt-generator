@@ -11,7 +11,7 @@
  * Plugin Name:       LLMagnet AI SEO Optimizer
  * Plugin URI:        https://llmagnet.com
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           2.0.6
+ * Version:           2.0.7
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Ido Navarro
@@ -28,7 +28,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '2.0.6');
+define('LLMAGNET_AISEO_VERSION', '2.0.7');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -122,6 +122,8 @@ if ( ! function_exists( 'lltg_fs' ) ) {
 
     // Init Freemius.
     lltg_fs();
+    // Set basename to enable opt-in on activation
+    lltg_fs()->set_basename(false, __FILE__);
     // Signal that SDK was initiated.
     do_action( 'lltg_fs_loaded' );
 }
@@ -263,4 +265,42 @@ register_deactivation_hook(__FILE__, function() {
     
     // Run generator deactivation
     LLMagnet_AI_SEO_Optimizer\Generator::deactivate();
-}); 
+});
+
+/**
+ * Uninstall cleanup function for Freemius
+ * This function handles the plugin uninstallation cleanup
+ */
+function lltg_fs_uninstall_cleanup() {
+    // Get plugin settings
+    $settings = get_option('llmagnet_ai_seo_optimizer_settings', []);
+
+    // Delete files if setting is enabled
+    if (isset($settings['delete_on_uninstall']) && $settings['delete_on_uninstall']) {
+        // Initialize WordPress filesystem
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        WP_Filesystem();
+        global $wp_filesystem;
+        
+        // Delete llms.txt file
+        $llms_txt_path = trailingslashit(ABSPATH) . 'llms.txt';
+        if ($wp_filesystem->exists($llms_txt_path)) {
+            $wp_filesystem->delete($llms_txt_path);
+        }
+        
+        // Delete llms-docs directory
+        $docs_dir = trailingslashit(ABSPATH) . 'llms-docs';
+        if ($wp_filesystem->exists($docs_dir)) {
+            $wp_filesystem->delete($docs_dir, true);
+        }
+    }
+
+    // Delete plugin options
+    delete_option('llmagnet_ai_seo_optimizer_settings');
+    delete_transient('llmagnet_ai_seo_optimizer_last_run');
+}
+
+// Hook the uninstall function to Freemius after_uninstall action
+if (function_exists('lltg_fs')) {
+    lltg_fs()->add_action('after_uninstall', 'lltg_fs_uninstall_cleanup');
+} 
