@@ -160,11 +160,14 @@ class Analytics {
             'ChatGPT' => '/ChatGPT|ChatGPT-User|GPTBot|OpenAI|GPT-4/i',
             'Claude' => '/Claude|Anthropic|ClaudeBot/i',
             'Bard' => '/Bard|Google-Extended|GoogleBot-Extended/i',
+            'Gemini' => '/Gemini|GeminiBot|Gemini-User/i',
             'Bing' => '/BingBot|BingChat|Sydney/i',
             'Perplexity' => '/Perplexity|PerplexityBot/i',
             'Cohere' => '/Cohere|CohereBot/i',
             'Llama' => '/Llama|Meta-Llama|LlamaBot/i',
             'Mistral' => '/Mistral|MistralAI/i',
+            'Grok' => '/Grok|GrokBot|xAI|X-AI/i',
+            'DeepSeek' => '/DeepSeek|DeepSeekBot|DeepSeekAI/i',
             'Other LLM' => '/LLM|AI Bot|AI-Bot|AIBot|AI Crawler|AICrawler/i',
         ];
 
@@ -308,19 +311,35 @@ class Analytics {
     public function get_bot_stats($request) {
         global $wpdb;
         
-        $stats = $wpdb->get_results(
+        // Get date range parameters
+        $start_date = $request->get_param('start_date');
+        $end_date = $request->get_param('end_date');
+        
+        $where_clause = "";
+        $prepare_args = [];
+        
+        // Add date filtering if parameters are provided
+        if ($start_date && $end_date) {
+            $where_clause = " WHERE DATE(visit_time) >= %s AND DATE(visit_time) <= %s ";
+            $prepare_args = [$start_date, $end_date];
+        }
+        
+        $query = $wpdb->prepare(
             "SELECT 
                 bot_name, 
                 DATE(visit_time) as date, 
                 COUNT(*) as visits 
             FROM 
                 {$this->table_name} 
+            {$where_clause}
             GROUP BY 
                 bot_name, DATE(visit_time) 
             ORDER BY 
                 date DESC, visits DESC",
-            ARRAY_A
+            $prepare_args
         );
+        
+        $stats = $wpdb->get_results($query, ARRAY_A);
 
         return rest_ensure_response($stats);
     }

@@ -373,67 +373,347 @@ class Generator {
             $content .= "- " . $file . "\n";
         }
         
-        // Add LLM response images if configured (premium feature)
+        // Check if we should include post images (premium feature)
         $settings = $this->get_settings();
-        $images = $settings['llm_response_images'] ?? [];
+        $include_images = !empty($settings['include_images']);
         
-        // Also check for legacy single image format for backward compatibility
-        if (empty($images) && !empty($settings['llm_response_image_id'])) {
-            $images = [[
-                'id' => $settings['llm_response_image_id'],
-                'position' => $settings['llm_response_image_position'] ?? 'after'
-            ]];
-        }
-        
-        if (!empty($images)) {
-            $content .= "\n# LLM Response Images\n";
-            $content .= "# These images will be displayed with responses from all Large Language Models\n";
-            $content .= "# Compatible with: ChatGPT, Claude, Gemini, GPT-4, and other LLMs\n";
-            $content .= "# Position 'before' = show image before text response\n";
-            $content .= "# Position 'after' = show image after text response\n";
+        // Only include images if this is a premium user and the setting is enabled
+        if ($include_images && $this->is_premium_user()) {
+            $content .= "\n# Post Images\n";
+            $content .= "# These images are used in the posts on this site\n";
             
-            foreach ($images as $index => $image) {
-                $image_url = $this->get_absolute_image_url($image['id']);
-                if ($image_url) {
-                    $position = isset($image['position']) && in_array($image['position'], ['before', 'after']) 
-                        ? $image['position'] 
-                        : 'after';
+            // Track the number of images we've added and images without alt text
+            $image_count = 0;
+            $images_without_alt = [];
+            
+            // Get all posts from selected post types
+            foreach ($post_types as $post_type) {
+                // First, get posts with featured images
+                $posts_with_featured_images = get_posts([
+                    'post_type' => $post_type,
+                    'posts_per_page' => -1,
+                    'meta_query' => [
+                        [
+                            'key' => '_thumbnail_id', // Featured image
+                            'compare' => 'EXISTS',
+                        ],
+                    ],
+                ]);
+                
+                // Process featured images
+                foreach ($posts_with_featured_images as $post) {
+                    $thumbnail_id = get_post_thumbnail_id($post->ID);
+                    if ($thumbnail_id) {
+                        $image_url = $this->get_absolute_image_url($thumbnail_id);
+                        $image_alt = get_post_meta($thumbnail_id, '_wp_attachment_image_alt', true);
+                        $image_caption = wp_get_attachment_caption($thumbnail_id);
+                        $image_description = !empty($image_caption) ? $image_caption : (!empty($image_alt) ? $image_alt : $post->post_title);
+                        
+                        if ($image_url) {
+                            $content .= "\n## Featured Image: " . $post->post_title . "\n";
+                            $content .= "image: " . $image_url . "\n";
+                            $content .= "post: " . str_replace(home_url(), '', get_permalink($post->ID)) . "\n";
+                            $content .= "description: " . $image_description . "\n";
+                            $image_count++;
+                            
+                            // Track if this image has no alt text
+                            if (empty($image_alt)) {
+                                $images_without_alt[] = [
+                                    'id' => $thumbnail_id,
+                                    'url' => $image_url,
+                                    'type' => 'featured',
+                                    'post_id' => $post->ID,
+                                    'post_title' => $post->post_title,
+                                    'preview_url' => wp_get_attachment_image_url($thumbnail_id, 'thumbnail')
+                                ];
+                            }
+                        }
+                    }
+                }
+                
+                // Now get all posts to extract content images
+                $all_posts = get_posts([
+                    'post_type' => $post_type,
+                    'posts_per_page' => -1,
+                    'post_status' => 'publish',
+                ]);
+                
+                // Process content images
+                foreach ($all_posts as $post) {
+                    $post_content = $post->post_content;
+                    if (!empty($post_content)) {
+                        // Extract image URLs using regex (more compatible than DOMDocument)
+                        if (preg_match_all('/<img[^>]+src=([\'"])(?<src>.+?)\\1[^>]*>/i', $post_content, $matches)) {
+                            foreach ($matches['src'] as $index => $src) {
+                                // Get alt text if available
+                                $alt = '';
+                                if (preg_match('/alt=([\'"])([^\'"]*?)\\1/i', $matches[0][$index], $alt_matches)) {
+                                    $alt = $alt_matches[2];
+                                }
+                                
+                                // Skip data URLs or empty sources
+                                if (empty($src) || strpos($src, 'data:') === 0) {
+                                    continue;
+                                }
+                                
+                                // Make sure URL is absolute
+                                if (strpos($src, 'http') !== 0) {
+                                    if (strpos($src, '//') === 0) {
+                                        $src = 'https:' . $src;
+                                    } else {
+                                        $src = site_url($src);
+                                    }
+                                }
+                                
+                                // Prefer existing alt; if empty, try media-library alt/caption via attachment ID from URL
+                                $attachment_id = $this->get_attachment_id_from_url($src) ?: 0;
+                                $library_alt = '';
+                                if (empty($alt) && $attachment_id) {
+                                    $caption = wp_get_attachment_caption($attachment_id);
+                                    $stored_alt = get_post_meta($attachment_id, '_wp_attachment_image_alt', true);
+                                    $library_alt = !empty($caption) ? $caption : $stored_alt;
+                                }
+
+                                $final_description = !empty($alt) ? $alt : (!empty($library_alt) ? $library_alt : $post->post_title);
+
+                                $content .= "\n## Content Image: " . $post->post_title . "\n";
+                                $content .= "image: " . $src . "\n";
+                                $content .= "post: " . str_replace(home_url(), '', get_permalink($post->ID)) . "\n";
+                                $content .= "description: " . $final_description . "\n";
+                                $image_count++;
+
+                                // Only track as missing alt when both tag alt and media-library alt are empty
+                                if (empty($alt) && empty($library_alt)) {
+                                    $images_without_alt[] = [
+                                        'id' => $attachment_id ?: 0,
+                                        'url' => $src,
+                                        'type' => 'content',
+                                        'post_id' => $post->ID,
+                                        'post_title' => $post->post_title,
+                                        'preview_url' => $attachment_id ? wp_get_attachment_image_url($attachment_id, 'thumbnail') : $src
+                                    ];
+                                }
+                            }
+                        }
+                    }
                     
-                    $content .= "\n## Image " . ($index + 1) . "\n";
-                    $content .= "image: " . $image_url . "\n";
-                    $content .= "position: " . $position . "\n";
-                    $content .= "description: LLM response image " . ($index + 1) . " (display " . $position . " text)\n";
+                    // Check for gallery shortcodes
+                    if (preg_match_all('/\[gallery[^\]]*ids=([\'"])(?<ids>[0-9,]+)\\1[^\]]*\]/i', $post_content, $matches)) {
+                        foreach ($matches['ids'] as $ids_str) {
+                            $ids = explode(',', $ids_str);
+                            foreach ($ids as $attachment_id) {
+                                $image_url = $this->get_absolute_image_url($attachment_id);
+                                $image_alt = get_post_meta($attachment_id, '_wp_attachment_image_alt', true);
+                                $image_caption = wp_get_attachment_caption($attachment_id);
+                                $image_description = !empty($image_caption) ? $image_caption : (!empty($image_alt) ? $image_alt : $post->post_title);
+                                
+                                if ($image_url) {
+                                    $content .= "\n## Gallery Image: " . $post->post_title . "\n";
+                                    $content .= "image: " . $image_url . "\n";
+                                    $content .= "post: " . str_replace(home_url(), '', get_permalink($post->ID)) . "\n";
+                                    $content .= "description: " . $image_description . "\n";
+                                    $image_count++;
+                                    
+                                    // Track if this image has no alt text
+                                    if (empty($image_alt)) {
+                                        $images_without_alt[] = [
+                                            'id' => $attachment_id,
+                                            'url' => $image_url,
+                                            'type' => 'gallery',
+                                            'post_id' => $post->ID,
+                                            'post_title' => $post->post_title,
+                                            'preview_url' => wp_get_attachment_image_url($attachment_id, 'thumbnail')
+                                        ];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Check for Gutenberg blocks if the function exists (WP 5.0+)
+                    if (function_exists('has_blocks') && function_exists('parse_blocks') && has_blocks($post->post_content)) {
+                        $blocks = parse_blocks($post->post_content);
+                        foreach ($blocks as $block) {
+                            if (isset($block['blockName']) && $block['blockName'] === 'core/gallery' && !empty($block['attrs']['ids'])) {
+                                foreach ($block['attrs']['ids'] as $attachment_id) {
+                                    $image_url = $this->get_absolute_image_url($attachment_id);
+                                    $image_alt = get_post_meta($attachment_id, '_wp_attachment_image_alt', true);
+                                    $image_caption = wp_get_attachment_caption($attachment_id);
+                                    $image_description = !empty($image_caption) ? $image_caption : (!empty($image_alt) ? $image_alt : $post->post_title);
+                                    
+                                    if ($image_url) {
+                                        $content .= "\n## Gallery Image: " . $post->post_title . "\n";
+                                        $content .= "image: " . $image_url . "\n";
+                                        $content .= "post: " . str_replace(home_url(), '', get_permalink($post->ID)) . "\n";
+                                        $content .= "description: " . $image_description . "\n";
+                                        $image_count++;
+                                        
+                                        // Track if this image has no alt text
+                                        if (empty($image_alt)) {
+                                            $images_without_alt[] = [
+                                                'id' => $attachment_id,
+                                                'url' => $image_url,
+                                                'type' => 'gutenberg-gallery',
+                                                'post_id' => $post->ID,
+                                                'post_title' => $post->post_title,
+                                                'preview_url' => wp_get_attachment_image_url($attachment_id, 'thumbnail')
+                                            ];
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
+            
+            // Store the image count for display in the dashboard
+            update_option('llmagnet_ai_seo_optimizer_image_count', $image_count);
+            
+            // Store images without alt text
+            update_option('llmagnet_ai_seo_optimizer_images_without_alt', $images_without_alt);
         }
         
         return $content;
     }
 
     /**
+     * Check if current user has premium access
+     * 
+     * @return bool True if premium user, false otherwise
+     */
+    private function is_premium_user() {
+        // Check if Freemius is available and user has premium access
+        if (function_exists('lltg_fs')) {
+            $fs = lltg_fs();
+            return $fs->can_use_premium_code();
+        }
+        
+        // Fallback to admin check if Freemius is not available
+        return current_user_can('manage_options');
+    }
+
+    /**
+     * Get attachment ID from URL
+     *
+     * @param string $url The URL to the image
+     * @return int|false Attachment ID or false if not found
+     */
+    private function get_attachment_id_from_url($url) {
+        global $wpdb;
+        
+        if (empty($url)) {
+            return false;
+        }
+        
+        // Normalize URL: remove query string
+        $original_url = $url;
+        $url = preg_replace('/\?.*/', '', $url);
+        
+        // 1) Try core helper first
+        if (function_exists('attachment_url_to_postid')) {
+            $id = attachment_url_to_postid($url);
+            if (!empty($id)) {
+                return (int) $id;
+            }
+        }
+        
+        // 2) Handle resized filenames like -1024x850.png → .png
+        $url_without_size = preg_replace('/-\d+x\d+(\.[a-zA-Z0-9]+)$/', '$1', $url);
+        if ($url_without_size !== $url && function_exists('attachment_url_to_postid')) {
+            $id = attachment_url_to_postid($url_without_size);
+            if (!empty($id)) {
+                return (int) $id;
+            }
+        }
+        
+        // Extract filename(s)
+        $parsed = parse_url($url);
+        if (!isset($parsed['path'])) {
+            return false;
+        }
+        $filename = basename($parsed['path']);
+        $filename_no_size = basename(parse_url($url_without_size, PHP_URL_PATH));
+        
+        // Helper to query by filename against common locations
+        $query_by_filename = function (string $name) use ($wpdb) {
+            // _wp_attached_file meta
+            $id = (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value LIKE %s LIMIT 1",
+                '%' . $name
+            ));
+            if (!empty($id)) return $id;
+            
+            // posts.guid
+            $id = (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND guid LIKE %s LIMIT 1",
+                '%' . $name
+            ));
+            if (!empty($id)) return $id;
+            
+            // _wp_attachment_metadata scan (expensive but robust)
+            $rows = $wpdb->get_results(
+                "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attachment_metadata'",
+                ARRAY_A
+            );
+            if (!empty($rows)) {
+                foreach ($rows as $row) {
+                    $meta = maybe_unserialize($row['meta_value']);
+                    if (is_array($meta)) {
+                        if (!empty($meta['file']) && strpos($meta['file'], $name) !== false) {
+                            return (int) $row['post_id'];
+                        }
+                        if (!empty($meta['sizes']) && is_array($meta['sizes'])) {
+                            foreach ($meta['sizes'] as $size) {
+                                if (!empty($size['file']) && $size['file'] === $name) {
+                                    return (int) $row['post_id'];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return 0;
+        };
+        
+        // 3) Try by exact filename
+        $id = $query_by_filename($filename);
+        if (!empty($id)) return $id;
+        
+        // 4) Try by filename without size suffix
+        if ($filename_no_size !== $filename) {
+            $id = $query_by_filename($filename_no_size);
+            if (!empty($id)) return $id;
+        }
+        
+        // Not found
+        return false;
+    }
+    
+    /**
      * Get absolute URL for attachment with proper domain
      *
-     * @param int $attachment_id WordPress attachment ID
+     * @param mixed $input WordPress attachment ID or URL string
      * @return string|false Absolute URL or false if not found
      */
-    private function get_absolute_image_url($attachment_id) {
-        // Get the attachment file path and URL using WordPress functions
-        $image_url = wp_get_attachment_url($attachment_id);
+    private function get_absolute_image_url($input) {
+        $image_url = '';
+        $site_url = get_site_url();
+        $upload_dir = wp_get_upload_dir();
+        
+        // Handle different input types
+        if (is_numeric($input)) {
+            // Input is an attachment ID
+            $image_url = wp_get_attachment_url($input);
         
         if (!$image_url) {
             return false;
         }
         
-        // Get upload directory information for more reliable URL construction
-        $upload_dir = wp_get_upload_dir();
-        $site_url = get_site_url();
-        
-        // If URL is already absolute, check if it needs domain replacement
-        if (preg_match('/^https?:\/\//', $image_url)) {
             // Check if the image URL contains a local development domain
-            if (preg_match('/plugin-driver\.local|localhost|127\.0\.0\.1|\.local/', $image_url)) {
+            if (preg_match('/plugin-driver\.local|localhost|127\.0\.0\.1|\.local|test|dev\./', $image_url)) {
                 // Get the file path relative to uploads directory
-                $file_path = get_attached_file($attachment_id);
+                $file_path = get_attached_file($input);
                 if ($file_path) {
                     // Get relative path from uploads directory
                     $relative_path = str_replace($upload_dir['basedir'], '', $file_path);
@@ -441,7 +721,7 @@ class Generator {
                     $image_url = $upload_dir['baseurl'] . $relative_path;
                     
                     // Ensure we're using the correct site URL for baseurl
-                    if (preg_match('/plugin-driver\.local|localhost|127\.0\.0\.1|\.local/', $upload_dir['baseurl'])) {
+                    if (preg_match('/plugin-driver\.local|localhost|127\.0\.0\.1|\.local|test|dev\./', $upload_dir['baseurl'])) {
                         $parsed_baseurl = parse_url($upload_dir['baseurl']);
                         if ($parsed_baseurl && isset($parsed_baseurl['path'])) {
                             $image_url = $site_url . $parsed_baseurl['path'] . $relative_path;
@@ -449,12 +729,53 @@ class Generator {
                     }
                 }
             }
+        } else if (is_string($input)) {
+            // Input is a URL string
+            $image_url = $input;
+        } else {
+            return false;
+        }
+        
+        // Handle protocol-relative URLs (//example.com/image.jpg)
+        if (strpos($image_url, '//') === 0) {
+            $image_url = 'https:' . $image_url;
+        }
+        
+        // Handle absolute URLs
+        if (preg_match('/^https?:\/\//', $image_url)) {
+            // Check for common CDN domains and replace with site URL if needed
+            $cdn_patterns = [
+                '/wp-content\/uploads/',
+                '/wp-includes/',
+                '/wp-content\/themes/',
+                '/wp-content\/plugins/'
+            ];
+            
+            foreach ($cdn_patterns as $pattern) {
+                if (preg_match($pattern, $image_url)) {
+                    $parsed_url = parse_url($image_url);
+                    $path = isset($parsed_url['path']) ? $parsed_url['path'] : '';
+                    
+                    // Extract the path after wp-content
+                    if (preg_match('/(\/wp-content\/.*)/', $path, $matches)) {
+                        $wp_content_path = $matches[1];
+                        // Replace the domain with the site URL
+                        $image_url = rtrim($site_url, '/') . $wp_content_path;
+                    }
+                }
+            }
             
             return $image_url;
         }
         
-        // If URL is relative, make it absolute using site URL
+        // Handle relative URLs
+        if (strpos($image_url, '/') === 0) {
+            // Absolute path relative to domain root
+            return rtrim($site_url, '/') . $image_url;
+        } else {
+            // Relative path
         return rtrim($site_url, '/') . '/' . ltrim($image_url, '/');
+        }
     }
 
     /**

@@ -3,7 +3,7 @@ Contributors: navarroido, benwpco
 Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 2.0.7
+Stable tag: 2.0.8
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -107,6 +107,15 @@ Yes, you can use the "Generate Now" button on the settings page or the WP-CLI co
 3. Example of Markdown export
 
 == Changelog ==
+= 2.0.8 =
+* add alt form images
+* change אלרט שישמר לי
+* Improved plugin activation process
+
+= 2.0.7 =
+* Updated Freemius SDK to version 2.12.2
+* Fixed uninstall process to properly capture user feedback
+* Improved plugin activation process
 
 = 2.0.2 =
 * Fix analytics dhasboard
