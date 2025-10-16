@@ -74,17 +74,17 @@ class Main {
         // Initialize generator
         $this->generator = new Generator();
         
-        // Initialize admin
+        // Initialize analytics first so it can be used by Admin
+        $this->analytics = new Analytics();
+        $this->analytics->init();
+        
+        // Initialize admin with the analytics instance
         if (is_admin()) {
             $this->admin = new Admin($this->generator, $this->analytics);
         }
 
         // Initialize cron
         $this->cron = new Cron($this->generator);
-        
-        // Initialize analytics
-        $this->analytics = new Analytics();
-        $this->analytics->init();
         
         // Initialize email reports
         $this->email_reports = new Email_Reports($this->analytics);

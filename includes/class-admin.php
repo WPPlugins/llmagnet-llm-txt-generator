@@ -515,10 +515,155 @@ class Admin {
                     ];
                 }
                 
+                // Calculate total count of ALL public post types (for AI availability score)
+                $post_types_names = array_keys($public_post_types);
+                $total_all_post_types = 0;
+                if (!empty($post_types_names)) {
+                    $args = [
+                        'post_type' => $post_types_names,
+                        'post_status' => 'publish',
+                        'posts_per_page' => 1,
+                        'fields' => 'ids',
+                    ];
+                    $query = new \WP_Query($args);
+                    $total_all_post_types = $query->found_posts;
+                }
+                
+                // Calculate per-post-type counts for breakdown
+                $post_type_breakdown = [];
+                foreach ($public_post_types as $post_type) {
+                    // Get the post type object to retrieve the correct label
+                    $type_obj = get_post_type_object($post_type->name);
+                    $type_label = $type_obj ? $type_obj->labels->name : $post_type->label;
+                    
+                    // Get total count for this post type
+                    $total_query = new \WP_Query([
+                        'post_type' => $post_type->name,
+                        'post_status' => 'publish',
+                        'posts_per_page' => 1,
+                        'fields' => 'ids',
+                    ]);
+                    $total_count = $total_query->found_posts;
+                    
+                    // Get count for this post type if it's in current settings
+                    $selected_count = 0;
+                    if (in_array($post_type->name, $settings['post_types'], true)) {
+                        $selected_args = [
+                            'post_type' => $post_type->name,
+                            'post_status' => 'publish',
+                            'posts_per_page' => 1,
+                            'fields' => 'ids',
+                        ];
+                        
+                        // Add date filter if set
+                        if (!empty($settings['days_to_include']) && $settings['days_to_include'] > 0) {
+                            $selected_args['date_query'] = [
+                                'after' => gmdate('Y-m-d', strtotime('-' . $settings['days_to_include'] . ' days')),
+                            ];
+                        }
+                        
+                        $selected_query = new \WP_Query($selected_args);
+                        $selected_count = $selected_query->found_posts;
+                    }
+                    
+                    $post_type_breakdown[] = [
+                        'name' => $post_type->name,
+                        'label' => $type_label,  // Use the correct label from post type object
+                        'total' => $total_count,
+                        'selected' => $selected_count,
+                    ];
+                }
+                
+                // Count items actually included in llms.txt by post type
+                $items_in_llms = 0;
+                $llms_breakdown_by_type = [];
+                if ($llms_txt_exists && file_exists($llms_txt_path)) {
+                    $llms_content = file_get_contents($llms_txt_path);
+                    if ($llms_content) {
+                        // Count links that look like internal post links (simple heuristic)
+                        // Using 'm' flag for multiline mode
+                        preg_match_all('/^- \/[^\s]+ /m', $llms_content, $matches);
+                        $items_in_llms = count($matches[0]);
+                        
+                        // Initialize all post types with 0 count
+                        foreach ($public_post_types as $post_type) {
+                            $type_obj = get_post_type_object($post_type->name);
+                            $type_label = $type_obj ? $type_obj->labels->name : $post_type->label;
+                            
+                            // Initialize each post type
+                            $found = false;
+                            foreach ($post_type_breakdown as &$pt) {
+                                if ($pt['name'] === $post_type->name) {
+                                    $pt['in_llms'] = 0;
+                                    $found = true;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        // Parse post type sections to count by type
+                        // Format: ## Post Type Label (e.g., "## Posts", "## Pages", "## Products")
+                        if (preg_match_all('/^## (.+?)$/m', $llms_content, $type_matches)) {
+                            foreach ($type_matches[1] as $section_label) {
+                                // Skip non-post-type sections
+                                if (in_array(strtolower($section_label), ['featured image', 'markdown exports', 'post images'], true)) {
+                                    continue;
+                                }
+                                
+                                // Count items under each section until the next section
+                                $pattern = '/^## ' . preg_quote($section_label) . '$(.*?)(?=^##|$)/ms';
+                                preg_match($pattern, $llms_content, $section_match);
+                                
+                                if (!empty($section_match[1])) {
+                                    // Count list items (lines starting with -)
+                                    preg_match_all('/^- \/[^\s]+ /m', $section_match[1], $items);
+                                    $count = count($items[0]);
+                                    
+                                    if ($count > 0) {
+                                        // Try to match this section label to a post type
+                                        $matched = false;
+                                        foreach ($post_type_breakdown as &$pt) {
+                                            $type_obj = get_post_type_object($pt['name']);
+                                            $type_label = $type_obj ? $type_obj->labels->name : $pt['label'];
+                                            
+                                            // Check if the section label matches the post type name (plural form)
+                                            if (strtolower($section_label) === strtolower($type_label) ||
+                                                strtolower($section_label) === strtolower($pt['label'])) {
+                                                $pt['in_llms'] = $count;
+                                                $matched = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Ensure all post types have the in_llms field set
+                foreach ($post_type_breakdown as &$pt) {
+                    if (!isset($pt['in_llms'])) {
+                        $pt['in_llms'] = 0;
+                    }
+                }
+                
                 // Get image data
                 $image_data = null;
                 if (!empty($settings['llm_response_image_id'])) {
                     $image_data = $this->get_image_data($settings['llm_response_image_id']);
+                }
+                
+                // Get bot visits for the last 30 days
+                $bot_visits_30_days = 0;
+                if ($this->analytics) {
+                    $bot_visits_30_days = $this->analytics->get_total_bot_visits_last_days(30);
+                }
+                
+                // Get bot clicks for the last 30 days
+                $bot_clicks_30_days = 0;
+                if ($this->analytics) {
+                    $bot_clicks_30_days = $this->analytics->get_total_bot_clicks_last_days(30);
                 }
                 
                 // Debug: Output all dashboard data to PHP error log
@@ -533,6 +678,11 @@ class Admin {
                     'llmsTxtSize' => $llms_txt_size,
                     'postsCount' => $posts_count,
                     'markdownCount' => $markdown_count,
+                    'itemsInLlms' => $items_in_llms,
+                    'totalAllPostTypes' => $total_all_post_types,
+                    'botVisits30Days' => $bot_visits_30_days,
+                    'botClicks30Days' => $bot_clicks_30_days,
+                    'postTypeBreakdown' => $post_type_breakdown,
                     'settings' => $settings,
                     'postTypes' => $post_types_for_js,
                     'isPremium' => $plan_data['is_premium'],
@@ -556,6 +706,10 @@ class Admin {
                     'llmsTxtSize' => $llms_txt_size,
                     'postsCount' => $posts_count,
                     'markdownCount' => $markdown_count,
+                    'itemsInLlms' => $items_in_llms,
+                    'totalAllPostTypes' => $total_all_post_types,
+                    'botVisits30Days' => $bot_visits_30_days,
+                    'botClicks30Days' => $bot_clicks_30_days,
                     'imageCount' => get_option('llmagnet_ai_seo_optimizer_image_count', 0),
                     'imagesWithoutAlt' => get_option('llmagnet_ai_seo_optimizer_images_without_alt', []),
                     'settings' => $settings,

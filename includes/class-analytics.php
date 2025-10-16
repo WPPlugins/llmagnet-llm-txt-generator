@@ -19,11 +19,19 @@ class Analytics {
     private $table_name;
 
     /**
+     * Table name for storing LLM bot clicks/referrals
+     *
+     * @var string
+     */
+    private $clicks_table_name;
+
+    /**
      * Constructor
      */
     public function __construct() {
         global $wpdb;
         $this->table_name = $wpdb->prefix . 'llm_bot_visits';
+        $this->clicks_table_name = $wpdb->prefix . 'llm_bot_clicks';
     }
 
     /**
@@ -34,6 +42,12 @@ class Analytics {
     public function init() {
         // Add hook to detect and log LLM bot visits
         add_action('init', [$this, 'detect_and_log_llm_bot'], 1);
+        
+        // Add multiple hooks to ensure bot clicks are detected on frontend
+        // Use wp hook which runs very early
+        add_action('wp', [$this, 'detect_and_log_bot_clicks'], 1);
+        // Also use init hook as backup
+        add_action('init', [$this, 'detect_and_log_bot_clicks'], 1);
         
         // Add a test function to verify hooks are working
         add_action('wp_footer', function() {
@@ -84,8 +98,10 @@ class Analytics {
     public static function create_db_table() {
         global $wpdb;
         $table_name = $wpdb->prefix . 'llm_bot_visits';
+        $clicks_table_name = $wpdb->prefix . 'llm_bot_clicks';
         $charset_collate = $wpdb->get_charset_collate();
 
+        // Create bot visits table
         $sql = "CREATE TABLE $table_name (
             id bigint(20) NOT NULL AUTO_INCREMENT,
             bot_name varchar(100) NOT NULL,
@@ -96,6 +112,74 @@ class Analytics {
 
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         dbDelta($sql);
+        
+        // Create bot clicks summary table - tracks total clicks per bot
+        $sql_clicks = "CREATE TABLE $clicks_table_name (
+            id bigint(20) NOT NULL AUTO_INCREMENT,
+            bot_name varchar(100) NOT NULL UNIQUE,
+            clicks_30_days int DEFAULT 0,
+            total_clicks int DEFAULT 0,
+            last_click_time datetime,
+            PRIMARY KEY  (id),
+            UNIQUE KEY bot_name (bot_name)
+        ) $charset_collate;";
+        
+        dbDelta($sql_clicks);
+        
+        // Pre-populate with known bot names
+        self::populate_bot_names_table();
+    }
+
+    /**
+     * Populate the bot clicks table with known bot names
+     *
+     * @return void
+     */
+    public static function populate_bot_names_table() {
+        global $wpdb;
+        $clicks_table_name = $wpdb->prefix . 'llm_bot_clicks';
+        
+        $bot_names = [
+            'ChatGPT',
+            'OpenAI',
+            'Gemini',
+            'Bard',
+            'Copilot',
+            'Perplexity',
+            'Claude',
+            'Writesonic',
+            'Copy.ai',
+            'DeepSeek',
+            'Nimble',
+            'iAsk',
+            'Aitastic',
+            'BNNgpt',
+            'Chat-GPT.org',
+            'Hugging Face',
+        ];
+        
+        foreach ($bot_names as $bot_name) {
+            // Check if bot already exists
+            $existing = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT id FROM $clicks_table_name WHERE bot_name = %s",
+                    $bot_name
+                )
+            );
+            
+            // If not exists, insert it
+            if (!$existing) {
+                $wpdb->insert(
+                    $clicks_table_name,
+                    [
+                        'bot_name' => $bot_name,
+                        'clicks_30_days' => 0,
+                        'total_clicks' => 0,
+                    ],
+                    ['%s', '%d', '%d']
+                );
+            }
+        }
     }
 
     /**
@@ -255,6 +339,25 @@ class Analytics {
                 return current_user_can('manage_options');
             }
         ]);
+        
+        // Add endpoint for getting bot stats table data
+        register_rest_route('llm-analytics/v1', '/bot-stats-table', [
+            'methods' => 'GET',
+            'callback' => [$this, 'get_bot_stats_table_response'],
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            }
+        ]);
+    }
+    
+    /**
+     * REST endpoint response for bot stats table
+     *
+     * @return \WP_REST_Response
+     */
+    public function get_bot_stats_table_response() {
+        $bot_stats = $this->get_bot_stats_for_table();
+        return rest_ensure_response($bot_stats);
     }
     
     /**
@@ -488,5 +591,225 @@ class Analytics {
         );
 
         return $stats;
+    }
+
+    /**
+     * Get total bot visits for the last X days (all bots combined)
+     *
+     * @param int $days Number of days
+     * @return int Total number of bot visits
+     */
+    public function get_total_bot_visits_last_days($days = 30) {
+        global $wpdb;
+        
+        $result = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) 
+                FROM {$this->table_name} 
+                WHERE visit_time >= DATE_SUB(NOW(), INTERVAL %d DAY)",
+                $days
+            )
+        );
+
+        return intval($result);
+    }
+
+    /**
+     * Map of known LLM bot sources and their regex patterns
+     *
+     * @return array
+     */
+    private function get_llm_bot_patterns() {
+        return [
+            'ChatGPT' => '.*chatgpt\.com.*',
+            'OpenAI' => '.*openai\.com.*',
+            'Gemini' => '.*gemini\.google\.com.*',
+            'Bard' => '.*bard\.google\.com.*',
+            'Copilot' => '.*copilot\.microsoft\.com.*|.*edgepilot.*|.*edgeservices.*',
+            'Perplexity' => '.*perplexity.*',
+            'Claude' => '.*claude\.ai.*',
+            'Writesonic' => '.*writesonic\.com.*',
+            'Copy.ai' => '.*copy\.ai.*',
+            'DeepSeek' => '.*deepseek\.com.*',
+            'Nimble' => '.*nimble\.ai.*',
+            'iAsk' => '.*iask\.ai.*',
+            'Aitastic' => '.*aitastic\.app.*',
+            'BNNgpt' => '.*bnngpt\.com.*',
+            'Chat-GPT.org' => '.*chat-gpt\.org.*',
+            'Hugging Face' => '.*huggingface\.co.*',
+        ];
+    }
+
+    /**
+     * Detect and log bot clicks from UTM parameters
+     *
+     * @return void
+     */
+    public function detect_and_log_bot_clicks() {
+        // Allow both frontend and admin - we want to track all clicks
+        // Only skip AJAX requests to avoid logging bot checks
+        if (defined('DOING_AJAX') && DOING_AJAX) {
+            return;
+        }
+
+        // Get UTM parameters
+        $utm_source = isset($_GET['utm_source']) ? sanitize_text_field($_GET['utm_source']) : '';
+        
+        // Log all requests with utm_source for debugging
+        if (!empty($utm_source)) {
+            error_log('LLM Bot Click Detected - UTM Source: ' . $utm_source);
+        }
+
+        // If no utm_source, don't log
+        if (empty($utm_source)) {
+            return;
+        }
+
+        // Get other UTM parameters
+        $utm_medium = isset($_GET['utm_medium']) ? sanitize_text_field($_GET['utm_medium']) : '';
+        $utm_campaign = isset($_GET['utm_campaign']) ? sanitize_text_field($_GET['utm_campaign']) : '';
+        $utm_content = isset($_GET['utm_content']) ? sanitize_text_field($_GET['utm_content']) : '';
+
+        // Check if this utm_source matches any of our known LLM bot sources
+        $llm_bot_patterns = $this->get_llm_bot_patterns();
+        $matched_bot = null;
+
+        foreach ($llm_bot_patterns as $bot_name => $pattern) {
+            if (preg_match('/' . $pattern . '/i', $utm_source)) {
+                $matched_bot = $bot_name;
+                error_log('LLM Bot Matched: ' . $bot_name . ' for UTM: ' . $utm_source);
+                break;
+            }
+        }
+
+        // If matched, log the click
+        if ($matched_bot) {
+            error_log('Logging bot click for: ' . $matched_bot);
+            $this->log_bot_click($matched_bot, $utm_source, $utm_medium, $utm_campaign, $utm_content);
+        } else {
+            error_log('No bot match found for UTM: ' . $utm_source);
+        }
+    }
+
+    /**
+     * Log bot click to database
+     *
+     * @param string $bot_source Matched bot source
+     * @param string $utm_source UTM source parameter
+     * @param string $utm_medium UTM medium parameter
+     * @param string $utm_campaign UTM campaign parameter
+     * @param string $utm_content UTM content parameter
+     * @return bool True if successful, false otherwise
+     */
+    private function log_bot_click($bot_source, $utm_source, $utm_medium = '', $utm_campaign = '', $utm_content = '') {
+        global $wpdb;
+        
+        error_log('Database Update - Bot: ' . $bot_source . ', Table: ' . $this->clicks_table_name);
+        
+        // Update the summary table - increment clicks_30_days and total_clicks
+        $result = $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE {$this->clicks_table_name} 
+                SET clicks_30_days = clicks_30_days + 1, 
+                    total_clicks = total_clicks + 1,
+                    last_click_time = NOW()
+                WHERE bot_name = %s",
+                $bot_source
+            )
+        );
+        
+        error_log('Update Result: ' . ($result !== false ? 'Success' : 'Failed'));
+        
+        if ($result === false) {
+            error_log('LLM Bot Click Database Update Failed: ' . $wpdb->last_error);
+            error_log('Attempted to update bot: ' . $bot_source);
+        } elseif ($result === 0) {
+            error_log('Warning: Update affected 0 rows. Bot name might not exist: ' . $bot_source);
+            // Try to show what's in the table
+            $existing = $wpdb->get_results("SELECT bot_name FROM {$this->clicks_table_name} LIMIT 5");
+            error_log('Existing bots in table: ' . print_r($existing, true));
+        }
+        
+        return $result !== false;
+    }
+
+    /**
+     * Get total bot clicks for the last X days (all bots combined)
+     *
+     * @param int $days Number of days
+     * @return int Total number of bot clicks
+     */
+    public function get_total_bot_clicks_last_days($days = 30) {
+        global $wpdb;
+        
+        // For now, we're tracking clicks_30_days, so just sum all bots' 30-day clicks
+        $result = $wpdb->get_var(
+            "SELECT SUM(clicks_30_days) FROM {$this->clicks_table_name}"
+        );
+
+        return intval($result);
+    }
+
+    /**
+     * Get bot statistics for table view - visits, clicks, CTR, and trend data
+     *
+     * @return array Array of bot stats with impressions, clicks, CTR, and trend
+     */
+    public function get_bot_stats_for_table() {
+        global $wpdb;
+        
+        $bot_stats = [];
+        
+        // Get all bots from clicks table
+        $bots = $wpdb->get_results(
+            "SELECT bot_name, clicks_30_days FROM {$this->clicks_table_name} ORDER BY clicks_30_days DESC"
+        );
+        
+        foreach ($bots as $bot) {
+            // Get visits for this bot (last 30 days)
+            $visits_30 = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$this->table_name} 
+                    WHERE bot_name = %s AND visit_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
+                    $bot->bot_name
+                )
+            );
+            
+            // Get visits for previous 30 days (60-30 days ago)
+            $visits_previous = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$this->table_name} 
+                    WHERE bot_name = %s AND visit_time >= DATE_SUB(NOW(), INTERVAL 60 DAY) 
+                    AND visit_time < DATE_SUB(NOW(), INTERVAL 30 DAY)",
+                    $bot->bot_name
+                )
+            );
+            
+            // Calculate trend percentage
+            $trend = 0;
+            if ($visits_previous > 0) {
+                $trend = (($visits_30 - $visits_previous) / $visits_previous) * 100;
+            } elseif ($visits_30 > 0) {
+                $trend = 100; // New bot with visits
+            }
+            
+            // Calculate CTR
+            $ctr = $visits_30 > 0 ? ($bot->clicks_30_days / $visits_30) * 100 : 0;
+            
+            $bot_stats[] = [
+                'bot_name' => $bot->bot_name,
+                'impressions' => intval($visits_30),
+                'clicks' => intval($bot->clicks_30_days),
+                'ctr' => round($ctr, 2),
+                'trend' => round($trend, 1),
+            ];
+        }
+        
+        // Sort by impressions descending
+        usort($bot_stats, function($a, $b) {
+            return $b['impressions'] - $a['impressions'];
+        });
+        
+        return $bot_stats;
     }
 }

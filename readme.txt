@@ -3,7 +3,7 @@ Contributors: navarroido, benwpco
 Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 2.0.9
+Stable tag: 3.0.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -48,6 +48,7 @@ https://www.youtube.com/watch?v=TrAVBTFiDQ0
 - **LLM Bot Analytics**: Track and visualize visits from AI bots like ChatGPT, Claude, Bard, and others
 - **Email Reports**: Configure and send analytics reports to monitor LLM bot engagement
 - **Bot Detection**: Automatically identifies various LLM crawlers visiting your site
+- **Clicks Analytics**: Track clicks from LLM bots via UTM parameters to measure engagement
 
 == How It Works ==
 
@@ -55,8 +56,8 @@ https://www.youtube.com/watch?v=TrAVBTFiDQ0
 2. **Export to Markdown** – Content is normalized (title, date, author, canonical URL, taxonomy, content) and written to `/llms-docs/{post-type}/{slug}.md`.
 3. **Publish llms.txt** – An index file at `/llms.txt` lists your content categories and links to the Markdown snapshots.
 4. **Keep Fresh** – On content saves and via a daily cron, LLMagnet updates both the index and any changed Markdown files.
-5. **Track Bot Visits** – Automatically detects and logs visits from AI crawlers like ChatGPT, Claude, and other LLMs.
-6. **Visualize Analytics** – View interactive charts showing which AI bots are visiting your site and when.
+5. **Track Bot Visits & Clicks** – Automatically detects and logs visits and clicks from AI crawlers like ChatGPT, Claude, and other LLMs using UTM tracking.
+6. **Visualize Analytics** – View interactive charts showing which AI bots are visiting your site, when, and engagement metrics.
 7. **Get Reports** – Configure email reports to stay informed about AI bot engagement with your content.
 
 == AIO/GEO/AEO Benefits ==
@@ -107,6 +108,13 @@ Yes, you can use the "Generate Now" button on the settings page or the WP-CLI co
 3. Example of Markdown export
 
 == Changelog ==
+
+= 3.0.0 =
+* Add clicks analytics from LLM bots via UTM tracking
+* Add table view for analytics with impressions, clicks, CTR, and trend data
+* Add toggle between card and table views for bot analytics
+* Improve analytics dashboard with detailed bot performance metrics
+
 = 2.0.8 =
 * add alt form images
 * change אלרט שישמר לי
