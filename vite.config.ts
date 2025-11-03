@@ -32,8 +32,8 @@ export default defineConfig({
         // Copy banner image
         try {
           copyFileSync(
-            path.resolve(__dirname, 'src/assets/images/banner_upgrade.jpg'),
-            path.resolve(__dirname, 'assets/react-build/assets/banner_upgrade.jpg')
+            path.resolve(__dirname, 'src/assets/images/banner_upgrade.png'),
+            path.resolve(__dirname, 'assets/react-build/assets/banner_upgrade.png')
           );
           console.log('Banner image copied successfully');
         } catch (err) {
@@ -56,11 +56,6 @@ export default defineConfig({
         index: path.resolve(__dirname, 'src/main.tsx'),
         dashboard: path.resolve(__dirname, 'src/dashboard-main.tsx'),
         analytics: path.resolve(__dirname, 'src/analytics-main.tsx'),
-        pages: path.resolve(__dirname, 'src/pages-main.tsx'),
-        'bot-analytics': path.resolve(__dirname, 'src/bot-analytics-main.tsx'),
-        reports: path.resolve(__dirname, 'src/reports-main.tsx'),
-        'content-settings': path.resolve(__dirname, 'src/content-settings-main.tsx'),
-        'system-information': path.resolve(__dirname, 'src/system-information-main.tsx'),
       },
       output: {
         entryFileNames: 'js/[name].js',
