@@ -1,9 +1,9 @@
 === LLMagnet - AIO GEO AEO SEO Optimizer for llms.txt ===
-Contributors: llmagnet, navarroido, benwpco
+Contributors: llmagnet
 Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.0.2
+Stable tag: 3.0.3
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -108,6 +108,12 @@ Yes, you can use the "Generate Now" button on the settings page or the WP-CLI co
 3. Example of Markdown export
 
 == Changelog ==
+
+= 3.0.3 =
+* fix count visit in table and cards
+
+= 3.0.2 =
+* Change owner to our company profile
 
 = 3.0.0 =
 * Add clicks analytics from LLM bots via UTM tracking
