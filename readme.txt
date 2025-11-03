@@ -1,9 +1,9 @@
 === LLMagnet - AIO GEO AEO SEO Optimizer for llms.txt ===
-Contributors: navarroido, benwpco
+Contributors: llmagnet, navarroido, benwpco
 Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html

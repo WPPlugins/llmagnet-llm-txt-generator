@@ -3,19 +3,19 @@
  * LLMagnet AI SEO Optimizer
  *
  * @package           LLMagnet_AI_SEO_Optimizer
- * @author            Ido Navarro
+ * @author            llmagnet
  * @copyright         2025
  * @license           GPL-2.0-or-later
  *
  * @wordpress-plugin
  * Plugin Name:       LLMagnet AI SEO Optimizer
- * Plugin URI:        https://llmagnet.com
+ * Plugin URI:        https://llmagnet.com/wordpress
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           3.0.1
+ * Version:           3.0.2
  * Requires at least: 6.0
  * Requires PHP:      5.6
- * Author:            Ido Navarro
- * Author URI:        https://spank.co.il
+ * Author:            llmagnet
+ * Author URI:        https://llmagnet.com/wordpress
  * Text Domain:       llmagnet-llm-txt-generator
  * Domain Path:       /languages
  * License:           GPL v2 or later
@@ -28,7 +28,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '3.0.1');
+define('LLMAGNET_AISEO_VERSION', '3.0.2');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
