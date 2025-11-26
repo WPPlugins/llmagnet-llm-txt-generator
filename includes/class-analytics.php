@@ -24,6 +24,13 @@ class Analytics {
      * @var string
      */
     private $clicks_table_name;
+    
+    /**
+     * Table name for storing LLM bot page clicks
+     *
+     * @var string
+     */
+    private $page_clicks_table_name;
 
     /**
      * Constructor
@@ -32,6 +39,7 @@ class Analytics {
         global $wpdb;
         $this->table_name = $wpdb->prefix . 'llm_bot_visits';
         $this->clicks_table_name = $wpdb->prefix . 'llm_bot_clicks';
+        $this->page_clicks_table_name = $wpdb->prefix . 'llm_bot_page_clicks';
     }
 
     /**
@@ -106,12 +114,18 @@ class Analytics {
             id bigint(20) NOT NULL AUTO_INCREMENT,
             bot_name varchar(100) NOT NULL,
             user_agent longtext NOT NULL,
+            page_path varchar(500) DEFAULT NULL,
+            page_title varchar(500) DEFAULT NULL,
             visit_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-            PRIMARY KEY  (id)
+            PRIMARY KEY  (id),
+            KEY page_path (page_path(191))
         ) $charset_collate;";
 
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         dbDelta($sql);
+        
+        // Migrate existing table to add new columns if they don't exist
+        self::migrate_db_table();
         
         // Create bot clicks summary table - tracks total clicks per bot
         $sql_clicks = "CREATE TABLE $clicks_table_name (
@@ -126,8 +140,90 @@ class Analytics {
         
         dbDelta($sql_clicks);
         
+        // Create page clicks table - tracks clicks per page
+        $page_clicks_table_name = $wpdb->prefix . 'llm_bot_page_clicks';
+        $sql_page_clicks = "CREATE TABLE $page_clicks_table_name (
+            id bigint(20) NOT NULL AUTO_INCREMENT,
+            page_path varchar(500) NOT NULL,
+            bot_name varchar(100) NOT NULL,
+            click_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
+            PRIMARY KEY  (id),
+            KEY page_path (page_path(191)),
+            KEY bot_name (bot_name)
+        ) $charset_collate;";
+        
+        dbDelta($sql_page_clicks);
+        
         // Pre-populate with known bot names
         self::populate_bot_names_table();
+    }
+
+    /**
+     * Migrate database table to add new columns if they don't exist
+     *
+     * @return void
+     */
+    public static function migrate_db_table() {
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'llm_bot_visits';
+        $page_clicks_table_name = $wpdb->prefix . 'llm_bot_page_clicks';
+        
+        // Check if page_path column exists
+        $column_exists = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = 'page_path'",
+                DB_NAME,
+                $table_name
+            )
+        );
+        
+        if (empty($column_exists)) {
+            // Add page_path column
+            $wpdb->query("ALTER TABLE $table_name ADD COLUMN page_path varchar(500) DEFAULT NULL AFTER user_agent");
+            $wpdb->query("ALTER TABLE $table_name ADD INDEX page_path (page_path(191))");
+        }
+        
+        // Check if page_title column exists
+        $title_column_exists = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = 'page_title'",
+                DB_NAME,
+                $table_name
+            )
+        );
+        
+        if (empty($title_column_exists)) {
+            // Add page_title column
+            $wpdb->query("ALTER TABLE $table_name ADD COLUMN page_title varchar(500) DEFAULT NULL AFTER page_path");
+        }
+        
+        // Create page clicks table if it doesn't exist
+        $page_clicks_exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s",
+                DB_NAME,
+                $page_clicks_table_name
+            )
+        );
+        
+        if (!$page_clicks_exists) {
+            $charset_collate = $wpdb->get_charset_collate();
+            $sql_page_clicks = "CREATE TABLE $page_clicks_table_name (
+                id bigint(20) NOT NULL AUTO_INCREMENT,
+                page_path varchar(500) NOT NULL,
+                bot_name varchar(100) NOT NULL,
+                click_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                PRIMARY KEY  (id),
+                KEY page_path (page_path(191)),
+                KEY bot_name (bot_name)
+            ) $charset_collate;";
+            
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql_page_clicks);
+        }
     }
 
     /**
@@ -227,7 +323,19 @@ class Analytics {
         error_log('LLM Bot Detection Function Called: ' . ($bot_name ? 'Bot detected: ' . $bot_name : 'No bot detected') . ' | User Agent: ' . $user_agent);
 
         if ($bot_name) {
-            $result = $this->log_bot_visit($bot_name, $user_agent);
+            // Get current page path
+            $page_path = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field($_SERVER['REQUEST_URI']) : '';
+            
+            // Get page title if available
+            $page_title = '';
+            if (function_exists('get_the_title') && !is_admin()) {
+                global $post;
+                if (isset($post) && $post instanceof \WP_Post) {
+                    $page_title = get_the_title($post->ID);
+                }
+            }
+            
+            $result = $this->log_bot_visit($bot_name, $user_agent, $page_path, $page_title);
             echo '<!-- DATABASE INSERT: ' . ($result ? 'SUCCESS' : 'FAILED') . ' -->';
         }
     }
@@ -269,18 +377,34 @@ class Analytics {
      *
      * @param string $bot_name Bot name
      * @param string $user_agent User agent string
+     * @param string $page_path Page path/URL
+     * @param string $page_title Page title
      * @return bool True if successful, false otherwise
      */
-    private function log_bot_visit($bot_name, $user_agent) {
+    private function log_bot_visit($bot_name, $user_agent, $page_path = '', $page_title = '') {
         global $wpdb;
+        
+        // Sanitize page path and title
+        $page_path = sanitize_text_field($page_path);
+        $page_title = sanitize_text_field($page_title);
+        
+        // Limit length to fit database column
+        if (strlen($page_path) > 500) {
+            $page_path = substr($page_path, 0, 500);
+        }
+        if (strlen($page_title) > 500) {
+            $page_title = substr($page_title, 0, 500);
+        }
         
         $result = $wpdb->insert(
             $this->table_name,
             [
                 'bot_name' => $bot_name,
                 'user_agent' => $user_agent,
+                'page_path' => $page_path,
+                'page_title' => $page_title,
             ],
-            ['%s', '%s']
+            ['%s', '%s', '%s', '%s']
         );
         
         if ($result === false) {
@@ -344,6 +468,15 @@ class Analytics {
         register_rest_route('llm-analytics/v1', '/bot-stats-table', [
             'methods' => 'GET',
             'callback' => [$this, 'get_bot_stats_table_response'],
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            }
+        ]);
+        
+        // Add endpoint for getting page stats
+        register_rest_route('llm-analytics/v1', '/page-stats', [
+            'methods' => 'GET',
+            'callback' => [$this, 'get_page_stats_response'],
             'permission_callback' => function () {
                 return current_user_can('manage_options');
             }
@@ -684,8 +817,10 @@ class Analytics {
 
         // If matched, log the click
         if ($matched_bot) {
-            error_log('Logging bot click for: ' . $matched_bot);
-            $this->log_bot_click($matched_bot, $utm_source, $utm_medium, $utm_campaign, $utm_content);
+            // Get current page path for click tracking
+            $page_path = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field($_SERVER['REQUEST_URI']) : '';
+            error_log('Logging bot click for: ' . $matched_bot . ' on page: ' . $page_path);
+            $this->log_bot_click($matched_bot, $utm_source, $utm_medium, $utm_campaign, $utm_content, $page_path);
         } else {
             error_log('No bot match found for UTM: ' . $utm_source);
         }
@@ -699,9 +834,10 @@ class Analytics {
      * @param string $utm_medium UTM medium parameter
      * @param string $utm_campaign UTM campaign parameter
      * @param string $utm_content UTM content parameter
+     * @param string $page_path Page path where click occurred
      * @return bool True if successful, false otherwise
      */
-    private function log_bot_click($bot_source, $utm_source, $utm_medium = '', $utm_campaign = '', $utm_content = '') {
+    private function log_bot_click($bot_source, $utm_source, $utm_medium = '', $utm_campaign = '', $utm_content = '', $page_path = '') {
         global $wpdb;
         
         error_log('Database Update - Bot: ' . $bot_source . ', Table: ' . $this->clicks_table_name);
@@ -728,6 +864,34 @@ class Analytics {
             // Try to show what's in the table
             $existing = $wpdb->get_results("SELECT bot_name FROM {$this->clicks_table_name} LIMIT 5");
             error_log('Existing bots in table: ' . print_r($existing, true));
+        }
+        
+        // Also log page-level click if page_path is provided
+        if (!empty($page_path)) {
+            $page_path = sanitize_text_field($page_path);
+            
+            // Normalize page_path by removing query parameters (utm_source, utm_medium, etc.)
+            // This ensures clicks are matched correctly to pages regardless of UTM parameters
+            $normalized_click_path = strtok($page_path, '?');
+            
+            // Remove common UTM and tracking parameters from the path
+            // But keep the base path intact
+            if (strlen($normalized_click_path) > 500) {
+                $normalized_click_path = substr($normalized_click_path, 0, 500);
+            }
+            
+            $page_click_result = $wpdb->insert(
+                $this->page_clicks_table_name,
+                [
+                    'page_path' => $normalized_click_path,
+                    'bot_name' => $bot_source,
+                ],
+                ['%s', '%s']
+            );
+            
+            if ($page_click_result === false) {
+                error_log('LLM Bot Page Click Database Insert Failed: ' . $wpdb->last_error);
+            }
         }
         
         return $result !== false;
@@ -811,5 +975,132 @@ class Analytics {
         });
         
         return $bot_stats;
+    }
+    
+    /**
+     * REST endpoint response for page stats
+     *
+     * @return \WP_REST_Response
+     */
+    public function get_page_stats_response() {
+        try {
+            $page_stats = $this->get_page_stats();
+            return rest_ensure_response($page_stats);
+        } catch (\Exception $e) {
+            error_log('Error in get_page_stats_response: ' . $e->getMessage());
+            return rest_ensure_response([
+                'error' => true,
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ], 500);
+        }
+    }
+    
+    /**
+     * Get page statistics - pages that received bot traffic
+     *
+     * @return array Array of page stats with path, title, URL, visits, clicks, CTR, and bots
+     */
+    public function get_page_stats() {
+        global $wpdb;
+        
+        // Ensure table exists (run migration if needed)
+        self::migrate_db_table();
+        
+        // Check if page_clicks_table exists, if not create it
+        $page_clicks_table_name = $wpdb->prefix . 'llm_bot_page_clicks';
+        $page_clicks_exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s",
+                DB_NAME,
+                $page_clicks_table_name
+            )
+        );
+        
+        if (!$page_clicks_exists) {
+            // Table doesn't exist, try to create it
+            error_log('Page clicks table does not exist, attempting to create: ' . $page_clicks_table_name);
+            $charset_collate = $wpdb->get_charset_collate();
+            $sql_page_clicks = "CREATE TABLE $page_clicks_table_name (
+                id bigint(20) NOT NULL AUTO_INCREMENT,
+                page_path varchar(500) NOT NULL,
+                bot_name varchar(100) NOT NULL,
+                click_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                PRIMARY KEY  (id),
+                KEY page_path (page_path(191)),
+                KEY bot_name (bot_name)
+            ) $charset_collate;";
+            
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql_page_clicks);
+        }
+        
+        // Get all unique pages that have received bot visits
+        // Normalize page_path by removing query parameters for grouping
+        $pages = $wpdb->get_results(
+            "SELECT 
+                TRIM(SUBSTRING_INDEX(page_path, '?', 1)) as normalized_path,
+                page_path as original_path,
+                MAX(page_title) as page_title,
+                COUNT(*) as bot_visits,
+                GROUP_CONCAT(DISTINCT bot_name) as bots
+            FROM {$this->table_name}
+            WHERE page_path IS NOT NULL AND page_path != ''
+            GROUP BY normalized_path
+            ORDER BY bot_visits DESC",
+            ARRAY_A
+        );
+        
+        if ($wpdb->last_error) {
+            error_log('Database error in get_page_stats: ' . $wpdb->last_error);
+            throw new \Exception('Database error: ' . $wpdb->last_error);
+        }
+        
+        $page_stats = [];
+        $site_url = home_url();
+        
+        foreach ($pages as $page) {
+            $normalized_path = $page['normalized_path'];
+            $original_path = $page['original_path'];
+            $page_title = $page['page_title'] ?: basename($normalized_path);
+            $bot_visits = intval($page['bot_visits']);
+            
+            // Get full URL using normalized path
+            $page_url = $site_url . $normalized_path;
+            
+            // Parse bots list
+            $bots_list = !empty($page['bots']) ? explode(',', $page['bots']) : [];
+            $bots_list = array_unique($bots_list);
+            
+            // Get clicks for this specific normalized page path only
+            // Match both normalized paths (new format) and paths with query params (old format)
+            // This ensures backward compatibility with existing data
+            $clicks = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT COUNT(*) FROM {$this->page_clicks_table_name} 
+                    WHERE page_path = %s 
+                    OR TRIM(SUBSTRING_INDEX(page_path, '?', 1)) = %s",
+                    $normalized_path,
+                    $normalized_path
+                )
+            );
+            $clicks = intval($clicks);
+            
+            // Calculate CTR
+            $ctr = $bot_visits > 0 ? ($clicks / $bot_visits) * 100 : 0;
+            
+            $page_stats[] = [
+                'page_path' => $normalized_path,
+                'page_title' => $page_title,
+                'page_url' => $page_url,
+                'bot_visits' => $bot_visits,
+                'clicks' => $clicks,
+                'ctr' => round($ctr, 2),
+                'bots' => $bots_list,
+            ];
+        }
+        
+        return $page_stats;
     }
 }
