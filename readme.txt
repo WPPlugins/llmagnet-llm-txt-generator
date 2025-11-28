@@ -3,7 +3,7 @@ Contributors: llmagnet
 Tags: llm, ai, llms.txt, aio, geo, aeo, seo
 Requires at least: 6.0
 Tested up to: 6.8
-Stable tag: 3.0.5
+Stable tag: 3.0.6
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -11,6 +11,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Automatically creates and maintains an llms.txt file and associated Markdown files for large language model (LLM) crawlers.
 
 == Description ==
+
+**BLACK FRIDAY 50%**
+Promo code: FRIDAY50
 
 Try now [Free Demo](https://tastewp.com/create/NMS/8.0/6.8.2/llmagnet-llm-txt-generator/twentytwentythree?ni=true&origin=wp)
 

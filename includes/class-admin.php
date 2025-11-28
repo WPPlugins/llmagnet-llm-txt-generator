@@ -852,6 +852,9 @@ class Admin {
         if ($hook === 'llmagnet_page_llmagnet-ai-seo-bot-analytics') {
             $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
             
+            // Get plan data to determine premium status
+            $plan_data = $this->get_plan_data();
+            
             if ($dev_mode) {
                 // Development mode - load from Vite dev server
                 wp_enqueue_script(
@@ -861,6 +864,20 @@ class Admin {
                     LLMAGNET_AISEO_VERSION,
                     true
                 );
+                
+                // Localize script with data for dev mode
+                wp_localize_script('llmagnet-bot-analytics', 'llmagnetBotAnalyticsData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
+                ]);
+                
+                // Add WordPress REST API settings for dev mode
+                wp_localize_script('llmagnet-bot-analytics', 'wpApiSettings', [
+                    'root' => esc_url_raw(rest_url()),
+                    'nonce' => wp_create_nonce('wp_rest')
+                ]);
             } else {
                 // Production mode - load built assets
                 wp_enqueue_style(
@@ -901,6 +918,7 @@ class Admin {
                     'ajaxUrl' => admin_url('admin-ajax.php'),
                     'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
                     'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
                 ]);
                 
                 // Add WordPress REST API settings
