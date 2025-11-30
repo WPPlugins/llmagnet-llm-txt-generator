@@ -612,9 +612,11 @@ class Analytics {
      */
     public function get_report_email($request) {
         $email = get_option('llmagnet_report_email', get_bloginfo('admin_email'));
+        $template = get_option('llmagnet_report_template', 'classic');
         
         return rest_ensure_response([
-            'email' => $email
+            'email' => $email,
+            'template' => $template
         ]);
     }
     
@@ -645,9 +647,18 @@ class Analytics {
         
         $result = update_option('llmagnet_report_email', $email);
         
+        // Save template if provided
+        if (isset($params['template'])) {
+            $template = sanitize_text_field($params['template']);
+            $allowed_templates = ['classic', 'modern', 'minimal', 'professional', 'colorful'];
+            if (in_array($template, $allowed_templates)) {
+                update_option('llmagnet_report_template', $template);
+            }
+        }
+        
         return rest_ensure_response([
             'success' => $result,
-            'message' => $result ? 'Email address updated successfully.' : 'Failed to update email address.'
+            'message' => $result ? 'Settings updated successfully.' : 'Failed to update settings.'
         ]);
     }
     

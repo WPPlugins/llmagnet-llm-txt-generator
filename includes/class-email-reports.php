@@ -42,6 +42,9 @@ class Email_Reports {
         // Get report data
         $report_data = $this->get_report_data();
         
+        // Get selected template
+        $template = get_option('llmagnet_report_template', 'classic');
+        
         // Generate email content
         $subject = sprintf(
             __('[%s] LLM Bot Analytics Report - %s', 'llmagnet-llm-txt-generator'),
@@ -49,7 +52,7 @@ class Email_Reports {
             date_i18n('M j, Y')
         );
         
-        $content = $this->generate_email_content($report_data);
+        $content = $this->generate_email_content($report_data, $template);
         
         // Send email
         $headers = ['Content-Type: text/html; charset=UTF-8'];
@@ -57,7 +60,7 @@ class Email_Reports {
         
         // Log the attempt
         if ($sent) {
-            error_log('LLMagnet analytics report sent to ' . $recipient);
+            error_log('LLMagnet analytics report sent to ' . $recipient . ' using template: ' . $template);
         } else {
             error_log('Failed to send LLMagnet analytics report to ' . $recipient);
         }
@@ -165,9 +168,10 @@ class Email_Reports {
      * Generate email content
      *
      * @param array $data Report data
+     * @param string $template Template name
      * @return string
      */
-    private function generate_email_content($data) {
+    private function generate_email_content($data, $template = 'classic') {
         // Check if custom template exists
         $template_path = LLMAGNET_AISEO_PLUGIN_DIR . 'templates/email-template.php';
         
