@@ -10,6 +10,7 @@ namespace LLMagnet_AI_SEO_Optimizer;
 // Explicitly require classes that might not be autoloaded correctly
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-analytics.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-visibility-score.php';
 
 /**
  * Main plugin class
@@ -51,6 +52,13 @@ class Main {
     private $email_reports;
 
     /**
+     * Visibility Score instance
+     *
+     * @var Visibility_Score
+     */
+    private $visibility_score;
+
+    /**
      * Initialize the plugin
      *
      * @return void
@@ -83,8 +91,12 @@ class Main {
             $this->admin = new Admin($this->generator, $this->analytics);
         }
 
-        // Initialize cron
-        $this->cron = new Cron($this->generator);
+        // Initialize cron with visibility score instance
+        $this->visibility_score = new Visibility_Score();
+        $this->visibility_score->init();
+        
+        // Initialize cron with generator and visibility score
+        $this->cron = new Cron($this->generator, $this->visibility_score);
         
         // Initialize email reports
         $this->email_reports = new Email_Reports($this->analytics);
@@ -96,6 +108,10 @@ class Main {
         // Make the main plugin instance globally accessible
         global $llmagnet_plugin;
         $llmagnet_plugin = $this;
+        
+        // Make the visibility score instance globally accessible
+        global $llmagnet_visibility_score;
+        $llmagnet_visibility_score = $this->visibility_score;
     }
 
     /**

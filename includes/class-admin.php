@@ -152,6 +152,16 @@ class Admin {
             [$this, 'render_content_settings_page']                     // Callback
         );
         
+        // Overview page removed - now integrated as main dashboard
+        // add_submenu_page(
+        //     'llmagnet-ai-seo-optimizer',                                // Parent slug
+        //     esc_html__('Overview', 'llmagnet-llm-txt-generator'),      // Page title
+        //     esc_html__('Overview', 'llmagnet-llm-txt-generator'),      // Menu title
+        //     'manage_options',                                            // Capability
+        //     'llmagnet-ai-seo-overview',                                // Menu slug
+        //     [$this, 'render_overview_page']                             // Callback
+        // );
+        
         // System Information page
         add_submenu_page(
             'llmagnet-ai-seo-optimizer',                                // Parent slug
@@ -179,23 +189,20 @@ class Admin {
      * @return string
      */
     private function get_menu_icon() {
-        // Simple, clean target/bullseye icon
+        // Read SVG from llmagnet-icon.svg file
+        $icon_path = LLMAGNET_AISEO_PLUGIN_DIR . 'assets/llmagnet-icon.svg';
+        
+        if (file_exists($icon_path)) {
+            $svg = file_get_contents($icon_path);
+            // Replace fill="white" with fill="currentColor" for WordPress admin menu compatibility
+            $svg = str_replace('fill="white"', 'fill="currentColor"', $svg);
+            return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        }
+        
+        // Fallback to a simple icon if file doesn't exist
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                  <!-- Outer ring (filled with low opacity) -->
-                  <circle cx="10" cy="10" r="9" fill="currentColor" opacity="0.15"/>
-                  
-                  <!-- Middle ring (filled with medium opacity) -->
-                  <circle cx="10" cy="10" r="6" fill="currentColor" opacity="0.3"/>
-                  
-                  <!-- Inner ring (filled with high opacity) -->
-                  <circle cx="10" cy="10" r="3" fill="currentColor" opacity="0.6"/>
-                  
-                  <!-- Bullseye center (solid fill) -->
-                  <circle cx="10" cy="10" r="1.5" fill="currentColor"/>
-                  
-                  <!-- Simple crosshair -->
-                  <line x1="10" y1="0" x2="10" y2="20" stroke="currentColor" stroke-width="1"/>
-                  <line x1="0" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1"/>
+                  <circle cx="10" cy="10" r="8" fill="currentColor" opacity="0.3"/>
+                  <circle cx="10" cy="10" r="4" fill="currentColor"/>
                 </svg>';
         
         return 'data:image/svg+xml;base64,' . base64_encode($svg);
@@ -392,7 +399,7 @@ class Admin {
             }
         </style>
         
-        <div class="wrap llmagnet-dashboard-container">
+        <div class="llmagnet-dashboard-container">
             <div id="llms-txt-dashboard-app" style="min-height: 500px;">
                 <h1><?php echo esc_html__('LLMagnet Dashboard', 'llmagnet-llm-txt-generator'); ?></h1>
                 <p><?php echo esc_html__('Loading dashboard...', 'llmagnet-llm-txt-generator'); ?></p>
@@ -401,6 +408,50 @@ class Admin {
         </div>
         
         <!-- Dashboard data is now loaded via wp_localize_script in enqueue_assets() -->
+        <?php
+    }
+
+    /**
+     * Render overview page (for development/testing)
+     *
+     * @return void
+     */
+    public function render_overview_page() {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+        
+        // Add CSS to hide WordPress admin notices within our app
+        ?>
+        <style type="text/css">
+            /* Hide WordPress admin notices within our overview */
+            .llmagnet-overview-container .notice,
+            .llmagnet-overview-container .updated,
+            .llmagnet-overview-container .update-nag,
+            .llmagnet-overview-container .error,
+            .llmagnet-overview-container .is-dismissible {
+                display: none !important;
+            }
+            
+            /* Hide all admin notices that might appear above our container */
+            .wrap > .notice,
+            .wrap > .updated,
+            .wrap > .update-nag,
+            .wrap > .error,
+            .wrap > .is-dismissible {
+                display: none !important;
+            }
+        </style>
+        
+        <div class="wrap llmagnet-overview-container">
+            <div id="llms-txt-overview-app" style="min-height: 500px;">
+                <h1><?php echo esc_html__('LLMagnet Overview', 'llmagnet-llm-txt-generator'); ?></h1>
+                <p><?php echo esc_html__('Loading overview...', 'llmagnet-llm-txt-generator'); ?></p>
+                <p><?php echo esc_html__('If this message persists, there may be an issue with the JavaScript application.', 'llmagnet-llm-txt-generator'); ?></p>
+            </div>
+        </div>
+        
+        <!-- Overview data is now loaded via wp_localize_script in enqueue_assets() -->
         <?php
     }
 
@@ -465,6 +516,7 @@ class Admin {
         // Only load on our plugin pages
         if (!in_array($hook, [
             'toplevel_page_llmagnet-ai-seo-optimizer',          // Main dashboard page
+            'llmagnet_page_llmagnet-ai-seo-overview',           // Overview page
             'llmagnet_page_llmagnet-ai-seo-pages',              // Pages analytics page
             'llmagnet_page_llmagnet-ai-seo-bot-analytics',      // Bot Analytics page
             'llmagnet_page_llmagnet-ai-seo-reports',            // Reports page
@@ -503,7 +555,7 @@ class Admin {
                 // Load the main React chunk first (contains React, ReactDOM, and shared components)
                 wp_enqueue_script(
                     'llmagnet-dashboard-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-fcf113da.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -721,6 +773,17 @@ class Admin {
                     $bot_clicks_30_days = $this->analytics->get_total_bot_clicks_last_days(30);
                 }
                 
+                // Get visibility score data
+                $visibility_score_data = null;
+                global $llmagnet_visibility_score;
+                if ($llmagnet_visibility_score) {
+                    $visibility_score_data = $llmagnet_visibility_score->get_score_breakdown(30);
+                } else {
+                    // Create instance if not available globally
+                    $visibility_score = new Visibility_Score();
+                    $visibility_score_data = $visibility_score->get_score_breakdown(30);
+                }
+                
                 // Debug: Output all dashboard data to PHP error log
                 $dashboard_data = [
                     'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -737,6 +800,7 @@ class Admin {
                     'totalAllPostTypes' => $total_all_post_types,
                     'botVisits30Days' => $bot_visits_30_days,
                     'botClicks30Days' => $bot_clicks_30_days,
+                    'visibilityScore' => $visibility_score_data,
                     'postTypeBreakdown' => $post_type_breakdown,
                     'settings' => $settings,
                     'postTypes' => $post_types_for_js,
@@ -765,6 +829,7 @@ class Admin {
                     'totalAllPostTypes' => $total_all_post_types,
                     'botVisits30Days' => $bot_visits_30_days,
                     'botClicks30Days' => $bot_clicks_30_days,
+                    'visibilityScore' => $visibility_score_data,
                     'imageCount' => get_option('llmagnet_ai_seo_optimizer_image_count', 0),
                     'imagesWithoutAlt' => get_option('llmagnet_ai_seo_optimizer_images_without_alt', []),
                     'settings' => $settings,
@@ -785,9 +850,317 @@ class Admin {
             }
         }
         
+        // Load Overview React app (for development/testing)
+        if ($hook === 'llmagnet_page_llmagnet-ai-seo-overview') {
+            // Enqueue WordPress media library
+            wp_enqueue_media();
+            
+            $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
+            
+            if ($dev_mode) {
+                // Development mode - load from Vite dev server
+                wp_enqueue_script(
+                    'llmagnet-overview',
+                    'http://localhost:5173/src/overview-main.tsx',
+                    [],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+            } else {
+                // Production mode - load built assets
+                wp_enqueue_style(
+                    'llmagnet-overview-css',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/css/index.css',
+                    [],
+                    LLMAGNET_AISEO_VERSION
+                );
+                
+                // Load the main React chunk first (contains React, ReactDOM, and shared components)
+                wp_enqueue_script(
+                    'llmagnet-overview-deps',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    [],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+                
+                // Then load the overview app (depends on the main chunk)
+                wp_enqueue_script(
+                    'llmagnet-overview',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/overview.js',
+                    ['llmagnet-overview-deps'],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+                
+                // Add module type for ES6 imports
+                add_filter('script_loader_tag', function($tag, $handle, $src) {
+                    if ($handle === 'llmagnet-overview' || $handle === 'llmagnet-overview-deps') {
+                        return '<script type="module" src="' . esc_url($src) . '" id="' . $handle . '-js"></script>' . "\n";
+                    }
+                    return $tag;
+                }, 10, 3);
+            }
+            
+            // Get overview data (same as dashboard)
+            $plan_data = $this->get_plan_data();
+            $root_path = $this->generator->get_root_path();
+            $is_writable = wp_is_writable($root_path);
+            
+            // Get LLMS.txt status
+            $llms_txt_path = trailingslashit($root_path) . 'llms.txt';
+            $llms_txt_exists = file_exists($llms_txt_path);
+            $llms_txt_url = home_url('/llms.txt');
+            $llms_txt_size = $llms_txt_exists ? $this->format_bytes(filesize($llms_txt_path)) : null;
+            
+            // Get last generated timestamp
+            $last_generated = get_option('llmagnet_last_generated');
+            $last_generated_formatted = $last_generated ? 
+                date_i18n(get_option('date_format') . ' ' . get_option('time_format'), $last_generated) : 
+                null;
+            
+            // Get post counts
+            $settings = $this->get_settings();
+            $posts_count = $this->generator->count_posts_for_export($settings);
+            
+            // Get markdown files count
+            $markdown_dir = trailingslashit($root_path) . 'llms-docs';
+            $markdown_count = 0;
+            if (is_dir($markdown_dir)) {
+                $markdown_files = glob($markdown_dir . '/*.md');
+                $markdown_count = count($markdown_files);
+            }
+            
+            // Get post types
+            $public_post_types = get_post_types(['public' => true], 'objects');
+            unset($public_post_types['attachment']);
+            
+            $post_types_for_js = [];
+            foreach ($public_post_types as $post_type) {
+                $post_types_for_js[] = [
+                    'name' => $post_type->name,
+                    'label' => $post_type->label
+                ];
+            }
+            
+            // Calculate total count of ALL public post types (for AI availability score)
+            $post_types_names = array_keys($public_post_types);
+            $total_all_post_types = 0;
+            if (!empty($post_types_names)) {
+                $args = [
+                    'post_type' => $post_types_names,
+                    'post_status' => 'publish',
+                    'posts_per_page' => 1,
+                    'fields' => 'ids',
+                ];
+                $query = new \WP_Query($args);
+                $total_all_post_types = $query->found_posts;
+            }
+            
+            // Calculate per-post-type counts for breakdown
+            $post_type_breakdown = [];
+            foreach ($public_post_types as $post_type) {
+                $type_obj = get_post_type_object($post_type->name);
+                $type_label = $type_obj ? $type_obj->labels->name : $post_type->label;
+                
+                $total_query = new \WP_Query([
+                    'post_type' => $post_type->name,
+                    'post_status' => 'publish',
+                    'posts_per_page' => 1,
+                    'fields' => 'ids',
+                ]);
+                $total_count = $total_query->found_posts;
+                
+                $selected_count = 0;
+                if (in_array($post_type->name, $settings['post_types'], true)) {
+                    $selected_args = [
+                        'post_type' => $post_type->name,
+                        'post_status' => 'publish',
+                        'posts_per_page' => 1,
+                        'fields' => 'ids',
+                    ];
+                    
+                    if (!empty($settings['days_to_include']) && $settings['days_to_include'] > 0) {
+                        $selected_args['date_query'] = [
+                            'after' => gmdate('Y-m-d', strtotime('-' . $settings['days_to_include'] . ' days')),
+                        ];
+                    }
+                    
+                    $selected_query = new \WP_Query($selected_args);
+                    $selected_count = $selected_query->found_posts;
+                }
+                
+                $post_type_breakdown[] = [
+                    'name' => $post_type->name,
+                    'label' => $type_label,
+                    'total' => $total_count,
+                    'selected' => $selected_count,
+                ];
+            }
+            
+            // Count items actually included in llms.txt by post type
+            $items_in_llms = 0;
+            if ($llms_txt_exists && file_exists($llms_txt_path)) {
+                $llms_content = file_get_contents($llms_txt_path);
+                if ($llms_content) {
+                    preg_match_all('/^- \/[^\s]+ /m', $llms_content, $matches);
+                    $items_in_llms = count($matches[0]);
+                    
+                    foreach ($public_post_types as $post_type) {
+                        foreach ($post_type_breakdown as &$pt) {
+                            if ($pt['name'] === $post_type->name) {
+                                $pt['in_llms'] = 0;
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (preg_match_all('/^## (.+?)$/m', $llms_content, $type_matches)) {
+                        foreach ($type_matches[1] as $section_label) {
+                            if (in_array(strtolower($section_label), ['featured image', 'markdown exports', 'post images'], true)) {
+                                continue;
+                            }
+                            
+                            $pattern = '/^## ' . preg_quote($section_label) . '$(.*?)(?=^##|$)/ms';
+                            preg_match($pattern, $llms_content, $section_match);
+                            
+                            if (!empty($section_match[1])) {
+                                preg_match_all('/^- \/[^\s]+ /m', $section_match[1], $items);
+                                $count = count($items[0]);
+                                
+                                if ($count > 0) {
+                                    foreach ($post_type_breakdown as &$pt) {
+                                        $type_obj = get_post_type_object($pt['name']);
+                                        $type_label = $type_obj ? $type_obj->labels->name : $pt['label'];
+                                        
+                                        if (strtolower($section_label) === strtolower($type_label) ||
+                                            strtolower($section_label) === strtolower($pt['label'])) {
+                                            $pt['in_llms'] = $count;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            foreach ($post_type_breakdown as &$pt) {
+                if (!isset($pt['in_llms'])) {
+                    $pt['in_llms'] = 0;
+                }
+            }
+            
+            // Get image data
+            $image_data = null;
+            if (!empty($settings['llm_response_image_id'])) {
+                $image_data = $this->get_image_data($settings['llm_response_image_id']);
+            }
+            
+            // Get bot visits for the last 30 days
+            $bot_visits_30_days = 0;
+            if ($this->analytics) {
+                $bot_visits_30_days = $this->analytics->get_total_bot_visits_last_days(30);
+            }
+            
+            // Get bot clicks for the last 30 days
+            $bot_clicks_30_days = 0;
+            if ($this->analytics) {
+                $bot_clicks_30_days = $this->analytics->get_total_bot_clicks_last_days(30);
+            }
+            
+            // Get visibility score data for overview
+            $visibility_score_data = null;
+            global $llmagnet_visibility_score;
+            if ($llmagnet_visibility_score) {
+                $visibility_score_data = $llmagnet_visibility_score->get_score_breakdown(30);
+            } else {
+                // Create instance if not available globally
+                $visibility_score = new Visibility_Score();
+                $visibility_score_data = $visibility_score->get_score_breakdown(30);
+            }
+            
+            // Localize the script with overview data (same structure as dashboard)
+            if (!$dev_mode) {
+                wp_localize_script('llmagnet-overview', 'llmagnetDashboardData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'rootPath' => esc_html($root_path),
+                    'isWritable' => $is_writable,
+                    'lastGenerated' => $last_generated_formatted,
+                    'llmsTxtExists' => $llms_txt_exists,
+                    'llmsTxtUrl' => $llms_txt_url,
+                    'llmsTxtSize' => $llms_txt_size,
+                    'postsCount' => $posts_count,
+                    'markdownCount' => $markdown_count,
+                    'itemsInLlms' => $items_in_llms,
+                    'totalAllPostTypes' => $total_all_post_types,
+                    'botVisits30Days' => $bot_visits_30_days,
+                    'botClicks30Days' => $bot_clicks_30_days,
+                    'visibilityScore' => $visibility_score_data,
+                    'imageCount' => get_option('llmagnet_ai_seo_optimizer_image_count', 0),
+                    'imagesWithoutAlt' => get_option('llmagnet_ai_seo_optimizer_images_without_alt', []),
+                    'postTypeBreakdown' => $post_type_breakdown,
+                    'settings' => $settings,
+                    'postTypes' => $post_types_for_js,
+                    'isPremium' => $plan_data['is_premium'],
+                    'planData' => $plan_data,
+                    'imageData' => $image_data,
+                    'pluginVersion' => LLMAGNET_AISEO_VERSION,
+                    'wordpressVersion' => get_bloginfo('version'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                ]);
+                
+                // Add WordPress REST API settings
+                wp_localize_script('llmagnet-overview', 'wpApiSettings', [
+                    'root' => esc_url_raw(rest_url()),
+                    'nonce' => wp_create_nonce('wp_rest')
+                ]);
+            } else {
+                // Dev mode - localize script
+                wp_localize_script('llmagnet-overview', 'llmagnetDashboardData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'rootPath' => esc_html($root_path),
+                    'isWritable' => $is_writable,
+                    'lastGenerated' => $last_generated_formatted,
+                    'llmsTxtExists' => $llms_txt_exists,
+                    'llmsTxtUrl' => $llms_txt_url,
+                    'llmsTxtSize' => $llms_txt_size,
+                    'postsCount' => $posts_count,
+                    'markdownCount' => $markdown_count,
+                    'itemsInLlms' => $items_in_llms,
+                    'totalAllPostTypes' => $total_all_post_types,
+                    'botVisits30Days' => $bot_visits_30_days,
+                    'botClicks30Days' => $bot_clicks_30_days,
+                    'visibilityScore' => $visibility_score_data,
+                    'imageCount' => get_option('llmagnet_ai_seo_optimizer_image_count', 0),
+                    'imagesWithoutAlt' => get_option('llmagnet_ai_seo_optimizer_images_without_alt', []),
+                    'postTypeBreakdown' => $post_type_breakdown,
+                    'settings' => $settings,
+                    'postTypes' => $post_types_for_js,
+                    'isPremium' => $plan_data['is_premium'],
+                    'planData' => $plan_data,
+                    'imageData' => $image_data,
+                    'pluginVersion' => LLMAGNET_AISEO_VERSION,
+                    'wordpressVersion' => get_bloginfo('version'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                ]);
+                
+                wp_localize_script('llmagnet-overview', 'wpApiSettings', [
+                    'root' => esc_url_raw(rest_url()),
+                    'nonce' => wp_create_nonce('wp_rest')
+                ]);
+            }
+        }
+        
         // Load Pages analytics React app
         if ($hook === 'llmagnet_page_llmagnet-ai-seo-pages') {
             $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
+            
+            // Get plan data to determine premium status
+            $plan_data = $this->get_plan_data();
             
             if ($dev_mode) {
                 // Development mode - load from Vite dev server
@@ -798,6 +1171,20 @@ class Admin {
                     LLMAGNET_AISEO_VERSION,
                     true
                 );
+                
+                // Localize script with data for dev mode
+                wp_localize_script('llmagnet-pages', 'llmagnetPagesData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
+                ]);
+                
+                // Add WordPress REST API settings for dev mode
+                wp_localize_script('llmagnet-pages', 'wpApiSettings', [
+                    'root' => esc_url_raw(rest_url()),
+                    'nonce' => wp_create_nonce('wp_rest')
+                ]);
             } else {
                 // Production mode - load built assets
                 wp_enqueue_style(
@@ -810,7 +1197,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-pages-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-fcf113da.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -838,6 +1225,7 @@ class Admin {
                     'ajaxUrl' => admin_url('admin-ajax.php'),
                     'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
                     'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
                 ]);
                 
                 // Add WordPress REST API settings
@@ -852,6 +1240,9 @@ class Admin {
         if ($hook === 'llmagnet_page_llmagnet-ai-seo-bot-analytics') {
             $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
             
+            // Get plan data to determine premium status
+            $plan_data = $this->get_plan_data();
+            
             if ($dev_mode) {
                 // Development mode - load from Vite dev server
                 wp_enqueue_script(
@@ -861,6 +1252,20 @@ class Admin {
                     LLMAGNET_AISEO_VERSION,
                     true
                 );
+                
+                // Localize script with data for dev mode
+                wp_localize_script('llmagnet-bot-analytics', 'llmagnetBotAnalyticsData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
+                ]);
+                
+                // Add WordPress REST API settings for dev mode
+                wp_localize_script('llmagnet-bot-analytics', 'wpApiSettings', [
+                    'root' => esc_url_raw(rest_url()),
+                    'nonce' => wp_create_nonce('wp_rest')
+                ]);
             } else {
                 // Production mode - load built assets
                 wp_enqueue_style(
@@ -873,7 +1278,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-bot-analytics-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-fcf113da.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -901,6 +1306,7 @@ class Admin {
                     'ajaxUrl' => admin_url('admin-ajax.php'),
                     'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
                     'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
                 ]);
                 
                 // Add WordPress REST API settings
@@ -939,7 +1345,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-reports-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-fcf113da.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1026,7 +1432,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-content-settings-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-fcf113da.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1053,6 +1459,7 @@ class Admin {
                 wp_localize_script('llmagnet-content-settings', 'llmagnetContentSettingsData', [
                     'ajaxUrl' => admin_url('admin-ajax.php'),
                     'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
                     'settings' => $settings,
                     'postTypes' => $post_types_for_js,
                     'planData' => $plan_data,
@@ -1110,7 +1517,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-system-information-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-fcf113da.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1133,10 +1540,15 @@ class Admin {
                     return $tag;
                 }, 10, 3);
                 
+                // Get plan data for system information page
+                $plan_data = $this->get_plan_data();
+                
                 // Localize script with data
                 wp_localize_script('llmagnet-system-information', 'llmagnetSystemInfoData', [
                     'wordpressVersion' => get_bloginfo('version'),
                     'pluginVersion' => LLMAGNET_AISEO_VERSION,
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
                     'rootPath' => esc_html($root_path),
                     'llmsTxtExists' => $llms_txt_exists,
                     'llmsTxtSize' => $llms_txt_size,
@@ -1379,9 +1791,13 @@ class Admin {
             $fs = lltg_fs();
             
             // Determine plan name and title
+            // Check plans in order: enterprise (highest) -> plus -> pro -> free (default)
             if ($fs->is_plan('enterprise')) {
                 $plan_name = 'enterprise';
                 $plan_title = 'Enterprise Version';
+            } elseif ($fs->is_plan('plus')) {
+                $plan_name = 'plus';
+                $plan_title = 'Plus Version';
             } elseif ($fs->is_plan('pro')) {
                 $plan_name = 'pro';
                 $plan_title = 'Pro Version';
@@ -1389,6 +1805,10 @@ class Admin {
                 $plan_name = 'free';
                 $plan_title = 'Free Version';
             }
+
+        
+
+
             
             $plan_data = [
                 'is_premium' => $fs->is_premium(),
@@ -1635,8 +2055,8 @@ class Admin {
         }
         
         ?>
-        <div class="wrap llmagnet-pages-container">
-            <div id="llms-pages-app" style="min-height: 500px;">
+        <div class="llmagnet-pages-container">
+            <div id="llms-pages-app" style="height: 100vh;background-color: #F0F0F1;">
                 <h1><?php echo esc_html__('Pages Analytics', 'llmagnet-llm-txt-generator'); ?></h1>
                 <p><?php echo esc_html__('Loading pages analytics...', 'llmagnet-llm-txt-generator'); ?></p>
                 <p><?php echo esc_html__('If this message persists, there may be an issue with the JavaScript application.', 'llmagnet-llm-txt-generator'); ?></p>
@@ -1656,7 +2076,7 @@ class Admin {
         }
         
         ?>
-        <div class="wrap llmagnet-bot-analytics-container">
+        <div class="llmagnet-bot-analytics-container">
             <div id="llms-bot-analytics-app" style="min-height: 500px;">
                 <h1><?php echo esc_html__('Bot Analytics', 'llmagnet-llm-txt-generator'); ?></h1>
                 <p><?php echo esc_html__('Loading bot analytics...', 'llmagnet-llm-txt-generator'); ?></p>
@@ -1677,7 +2097,7 @@ class Admin {
         }
         
         ?>
-        <div class="wrap llmagnet-reports-container">
+        <div class="llmagnet-reports-container">
             <div id="llms-reports-app" style="min-height: 500px;">
                 <h1><?php echo esc_html__('Analytics Reports', 'llmagnet-llm-txt-generator'); ?></h1>
                 <p><?php echo esc_html__('Loading reports...', 'llmagnet-llm-txt-generator'); ?></p>
@@ -1698,7 +2118,7 @@ class Admin {
         }
         
         ?>
-        <div class="wrap llmagnet-content-settings-container">
+        <div class="llmagnet-content-settings-container">
             <div id="llms-content-settings-app" style="min-height: 500px;">
                 <h1><?php echo esc_html__('Content Settings', 'llmagnet-llm-txt-generator'); ?></h1>
                 <p><?php echo esc_html__('Loading content settings...', 'llmagnet-llm-txt-generator'); ?></p>
@@ -1719,7 +2139,7 @@ class Admin {
         }
         
         ?>
-        <div class="wrap llmagnet-system-information-container">
+        <div class="llmagnet-system-information-container">
             <div id="llms-system-information-app" style="min-height: 500px;">
                 <h1><?php echo esc_html__('System Information', 'llmagnet-llm-txt-generator'); ?></h1>
                 <p><?php echo esc_html__('Loading system information...', 'llmagnet-llm-txt-generator'); ?></p>

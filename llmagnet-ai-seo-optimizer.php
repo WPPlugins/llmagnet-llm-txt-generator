@@ -11,7 +11,7 @@
  * Plugin Name:       LLMagnet AI SEO Optimizer
  * Plugin URI:        https://llmagnet.com/wordpress
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           3.0.51
+ * Version:           3.1.0
  * Requires at least: 6.0
  * Requires PHP:      5.6
  * Author:            llmagnet
@@ -28,7 +28,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '3.0.51');
+define('LLMAGNET_AISEO_VERSION', '3.1.0');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -176,6 +176,7 @@ $required_files = [
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-cli.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-analytics.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-visibility-score.php',
 ];
 
 $missing_files = [];
@@ -247,6 +248,9 @@ register_activation_hook(__FILE__, function() {
         // Run migration to add new columns if needed
         LLMagnet_AI_SEO_Optimizer\Analytics::migrate_db_table();
         
+        // Create database table for visibility scores
+        LLMagnet_AI_SEO_Optimizer\Visibility_Score::create_db_table();
+        
         // Activate generator
         LLMagnet_AI_SEO_Optimizer\Generator::activate();
         
@@ -256,6 +260,9 @@ register_activation_hook(__FILE__, function() {
             $next_monday = strtotime('next monday midnight') + 7200; // +2 hours (2:00 AM)
             wp_schedule_event($next_monday, 'weekly', 'llmagnet_weekly_analytics_report');
         }
+        
+        // Schedule daily visibility score calculation
+        LLMagnet_AI_SEO_Optimizer\Cron::schedule_event();
     } catch (Exception $e) {
         wp_die('Error activating LLMagnet AI SEO Optimizer: ' . esc_html($e->getMessage()));
     }
@@ -263,8 +270,11 @@ register_activation_hook(__FILE__, function() {
 
 // Register deactivation hook
 register_deactivation_hook(__FILE__, function() {
-    // Clear scheduled cron job
+    // Clear scheduled cron jobs
     wp_clear_scheduled_hook('llmagnet_weekly_analytics_report');
+    
+    // Clear all scheduled events from Cron class
+    LLMagnet_AI_SEO_Optimizer\Cron::clear_scheduled_event();
     
     // Run generator deactivation
     LLMagnet_AI_SEO_Optimizer\Generator::deactivate();

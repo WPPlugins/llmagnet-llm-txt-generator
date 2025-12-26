@@ -24,9 +24,13 @@ export default defineConfig({
             path.resolve(__dirname, 'src/assets/images/fkjogo.svg'),
             path.resolve(__dirname, 'assets/react-build/assets/fkjogo.svg')
           );
-          console.log('SVG file copied successfully');
+          copyFileSync(
+            path.resolve(__dirname, 'src/assets/images/llmmagnetlogo.svg'),
+            path.resolve(__dirname, 'assets/react-build/assets/llmmagnetlogo.svg')
+          );
+          console.log('SVG files copied successfully');
         } catch (err) {
-          console.error('Error copying SVG file:', err);
+          console.error('Error copying SVG files:', err);
         }
         
         // Copy banner image
@@ -55,6 +59,7 @@ export default defineConfig({
       input: {
         index: path.resolve(__dirname, 'src/main.tsx'),
         dashboard: path.resolve(__dirname, 'src/dashboard-main.tsx'),
+        overview: path.resolve(__dirname, 'src/overview-main.tsx'),
         analytics: path.resolve(__dirname, 'src/analytics-main.tsx'),
         pages: path.resolve(__dirname, 'src/pages-main.tsx'),
         'bot-analytics': path.resolve(__dirname, 'src/bot-analytics-main.tsx'),
