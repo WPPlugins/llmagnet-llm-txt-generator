@@ -1805,8 +1805,7 @@ class Admin {
                 $plan_name = 'free';
                 $plan_title = 'Free Version';
             }
-            $plan_name = 'enterprise';
-            $plan_title = 'Enterprise Version';
+
         
 
 
