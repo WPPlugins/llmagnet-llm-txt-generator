@@ -323,8 +323,16 @@ class Analytics {
         error_log('LLM Bot Detection Function Called: ' . ($bot_name ? 'Bot detected: ' . $bot_name : 'No bot detected') . ' | User Agent: ' . $user_agent);
 
         if ($bot_name) {
-            // Get current page path
-            $page_path = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field($_SERVER['REQUEST_URI']) : '';
+            // Get current page path - preserve Hebrew characters by URL decoding first
+            $page_path = '';
+            if (isset($_SERVER['REQUEST_URI'])) {
+                // URL decode to convert %XX encoded characters (including Hebrew) to actual characters
+                $page_path = urldecode($_SERVER['REQUEST_URI']);
+                // Remove any script tags or dangerous HTML but preserve Hebrew
+                $page_path = wp_strip_all_tags($page_path);
+                // Escape special SQL characters
+                $page_path = esc_sql($page_path);
+            }
             
             // Get page title if available
             $page_title = '';
@@ -384,16 +392,29 @@ class Analytics {
     private function log_bot_visit($bot_name, $user_agent, $page_path = '', $page_title = '') {
         global $wpdb;
         
-        // Sanitize page path and title
-        $page_path = sanitize_text_field($page_path);
-        $page_title = sanitize_text_field($page_title);
+        // Sanitize page path - use wp_strip_all_tags to preserve Hebrew/Unicode characters
+        // Don't use sanitize_text_field as it can corrupt non-ASCII characters
+        $page_path = wp_strip_all_tags($page_path);
         
-        // Limit length to fit database column
-        if (strlen($page_path) > 500) {
-            $page_path = substr($page_path, 0, 500);
-        }
-        if (strlen($page_title) > 500) {
-            $page_title = substr($page_title, 0, 500);
+        // Sanitize page title - preserve Hebrew/Unicode characters
+        $page_title = wp_strip_all_tags($page_title);
+        
+        // Limit length to fit database column using multibyte-safe functions
+        if (function_exists('mb_strlen') && function_exists('mb_substr')) {
+            if (mb_strlen($page_path, 'UTF-8') > 500) {
+                $page_path = mb_substr($page_path, 0, 500, 'UTF-8');
+            }
+            if (mb_strlen($page_title, 'UTF-8') > 500) {
+                $page_title = mb_substr($page_title, 0, 500, 'UTF-8');
+            }
+        } else {
+            // Fallback for systems without mbstring
+            if (strlen($page_path) > 500) {
+                $page_path = substr($page_path, 0, 500);
+            }
+            if (strlen($page_title) > 500) {
+                $page_title = substr($page_title, 0, 500);
+            }
         }
         
         $result = $wpdb->insert(
@@ -828,8 +849,12 @@ class Analytics {
 
         // If matched, log the click
         if ($matched_bot) {
-            // Get current page path for click tracking
-            $page_path = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field($_SERVER['REQUEST_URI']) : '';
+            // Get current page path for click tracking - preserve Hebrew/Unicode characters
+            $page_path = '';
+            if (isset($_SERVER['REQUEST_URI'])) {
+                $page_path = urldecode($_SERVER['REQUEST_URI']);
+                $page_path = wp_strip_all_tags($page_path);
+            }
             error_log('Logging bot click for: ' . $matched_bot . ' on page: ' . $page_path);
             $this->log_bot_click($matched_bot, $utm_source, $utm_medium, $utm_campaign, $utm_content, $page_path);
         } else {
@@ -879,15 +904,18 @@ class Analytics {
         
         // Also log page-level click if page_path is provided
         if (!empty($page_path)) {
-            $page_path = sanitize_text_field($page_path);
+            // Use wp_strip_all_tags instead of sanitize_text_field to preserve Hebrew/Unicode
+            $page_path = wp_strip_all_tags($page_path);
             
             // Normalize page_path by removing query parameters (utm_source, utm_medium, etc.)
             // This ensures clicks are matched correctly to pages regardless of UTM parameters
             $normalized_click_path = strtok($page_path, '?');
             
             // Remove common UTM and tracking parameters from the path
-            // But keep the base path intact
-            if (strlen($normalized_click_path) > 500) {
+            // But keep the base path intact - use multibyte-safe functions
+            if (function_exists('mb_strlen') && mb_strlen($normalized_click_path, 'UTF-8') > 500) {
+                $normalized_click_path = mb_substr($normalized_click_path, 0, 500, 'UTF-8');
+            } elseif (strlen($normalized_click_path) > 500) {
                 $normalized_click_path = substr($normalized_click_path, 0, 500);
             }
             
