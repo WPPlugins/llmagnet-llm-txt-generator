@@ -97,7 +97,7 @@ class Admin {
             'llmagnet-ai-seo-optimizer',                                 // Menu slug
             [$this, 'render_main_page'],                                // Callback
             $icon_svg,                                                   // Icon
-            100                                                          // Position (higher number = lower in menu, after Settings=80)
+            26                                                           // Position (below Comments=25)
         );
         
         // Add submenu pages
@@ -142,11 +142,11 @@ class Admin {
             [$this, 'render_reports_page']                              // Callback
         );
         
-        // Content Settings page
+        // LLMs.txt page
         add_submenu_page(
             'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__('Content Settings', 'llmagnet-llm-txt-generator'), // Page title
-            esc_html__('Content Settings', 'llmagnet-llm-txt-generator'), // Menu title
+            esc_html__('LLMs.txt', 'llmagnet-llm-txt-generator'),       // Page title
+            esc_html__('LLMs.txt', 'llmagnet-llm-txt-generator'),       // Menu title
             'manage_options',                                            // Capability
             'llmagnet-ai-seo-content-settings',                        // Menu slug
             [$this, 'render_content_settings_page']                     // Callback
@@ -162,11 +162,11 @@ class Admin {
         //     [$this, 'render_overview_page']                             // Callback
         // );
         
-        // System Information page
+        // Settings page
         add_submenu_page(
             'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__('System Information', 'llmagnet-llm-txt-generator'), // Page title
-            esc_html__('System Information', 'llmagnet-llm-txt-generator'), // Menu title
+            esc_html__('Settings', 'llmagnet-llm-txt-generator'), // Page title
+            esc_html__('Settings', 'llmagnet-llm-txt-generator'), // Menu title
             'manage_options',                                            // Capability
             'llmagnet-ai-seo-system-information',                      // Menu slug
             [$this, 'render_system_information_page']                    // Callback
@@ -1319,6 +1319,9 @@ class Admin {
         
         // Load Reports React app
         if ($hook === 'llmagnet_page_llmagnet-ai-seo-reports') {
+            // Enqueue WordPress media library for logo selection
+            wp_enqueue_media();
+            
             $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
             
             // Get plan data using the same method as dashboard
@@ -1805,10 +1808,6 @@ class Admin {
                 $plan_name = 'free';
                 $plan_title = 'Free Version';
             }
-
-        
-
-
             
             $plan_data = [
                 'is_premium' => $fs->is_premium(),
@@ -2120,8 +2119,8 @@ class Admin {
         ?>
         <div class="llmagnet-content-settings-container">
             <div id="llms-content-settings-app" style="min-height: 500px;">
-                <h1><?php echo esc_html__('Content Settings', 'llmagnet-llm-txt-generator'); ?></h1>
-                <p><?php echo esc_html__('Loading content settings...', 'llmagnet-llm-txt-generator'); ?></p>
+                <h1><?php echo esc_html__('LLMs.txt', 'llmagnet-llm-txt-generator'); ?></h1>
+                <p><?php echo esc_html__('Loading LLMs.txt manager...', 'llmagnet-llm-txt-generator'); ?></p>
                 <p><?php echo esc_html__('If this message persists, there may be an issue with the JavaScript application.', 'llmagnet-llm-txt-generator'); ?></p>
             </div>
         </div>
@@ -2141,8 +2140,8 @@ class Admin {
         ?>
         <div class="llmagnet-system-information-container">
             <div id="llms-system-information-app" style="min-height: 500px;">
-                <h1><?php echo esc_html__('System Information', 'llmagnet-llm-txt-generator'); ?></h1>
-                <p><?php echo esc_html__('Loading system information...', 'llmagnet-llm-txt-generator'); ?></p>
+                <h1><?php echo esc_html__('Settings', 'llmagnet-llm-txt-generator'); ?></h1>
+                <p><?php echo esc_html__('Loading settings...', 'llmagnet-llm-txt-generator'); ?></p>
                 <p><?php echo esc_html__('If this message persists, there may be an issue with the JavaScript application.', 'llmagnet-llm-txt-generator'); ?></p>
             </div>
         </div>

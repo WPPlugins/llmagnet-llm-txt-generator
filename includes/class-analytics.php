@@ -634,10 +634,16 @@ class Analytics {
     public function get_report_email($request) {
         $email = get_option('llmagnet_report_email', get_bloginfo('admin_email'));
         $template = get_option('llmagnet_report_template', 'classic');
+        $frequency = get_option('llmagnet_report_frequency', 'weekly');
+        $send_time = get_option('llmagnet_report_send_time', '09:00');
+        $company_logo = get_option('llmagnet_report_company_logo', null);
         
         return rest_ensure_response([
             'email' => $email,
-            'template' => $template
+            'template' => $template,
+            'frequency' => $frequency,
+            'send_time' => $send_time,
+            'company_logo' => $company_logo
         ]);
     }
     
@@ -657,29 +663,80 @@ class Analytics {
             ]);
         }
         
-        $email = sanitize_email($params['email']);
+        // Handle multiple emails separated by commas
+        $email_input = sanitize_text_field($params['email']);
+        $emails = array_map('trim', explode(',', $email_input));
+        $valid_emails = [];
         
-        if (!is_email($email)) {
+        foreach ($emails as $email) {
+            $sanitized = sanitize_email($email);
+            if (is_email($sanitized)) {
+                $valid_emails[] = $sanitized;
+            }
+        }
+        
+        if (empty($valid_emails)) {
             return rest_ensure_response([
                 'success' => false,
-                'message' => 'Invalid email address.'
+                'message' => 'At least one valid email address is required.'
             ]);
         }
         
-        $result = update_option('llmagnet_report_email', $email);
+        // Store emails as comma-separated string
+        $result = update_option('llmagnet_report_email', implode(', ', $valid_emails));
         
         // Save template if provided
         if (isset($params['template'])) {
             $template = sanitize_text_field($params['template']);
-            $allowed_templates = ['classic', 'modern', 'minimal', 'professional', 'colorful'];
+            $allowed_templates = ['classic', 'minimal', 'professional'];
             if (in_array($template, $allowed_templates)) {
                 update_option('llmagnet_report_template', $template);
             }
         }
         
+        // Save frequency if provided
+        if (isset($params['frequency'])) {
+            $frequency = sanitize_text_field($params['frequency']);
+            $allowed_frequencies = ['daily', 'weekly', 'monthly', 'quarterly'];
+            if (in_array($frequency, $allowed_frequencies)) {
+                update_option('llmagnet_report_frequency', $frequency);
+            }
+        }
+        
+        // Save send time if provided
+        if (isset($params['send_time'])) {
+            $send_time = sanitize_text_field($params['send_time']);
+            // Validate time format (HH:MM)
+            if (preg_match('/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/', $send_time)) {
+                update_option('llmagnet_report_send_time', $send_time);
+            }
+        }
+        
+        // Save company logo if provided (Enterprise only)
+        if (isset($params['company_logo'])) {
+            if ($params['company_logo'] === null) {
+                delete_option('llmagnet_report_company_logo');
+            } else {
+                $logo_data = [
+                    'id' => absint($params['company_logo']['id'] ?? 0),
+                    'url' => esc_url_raw($params['company_logo']['url'] ?? '')
+                ];
+                if ($logo_data['id'] > 0 && !empty($logo_data['url'])) {
+                    update_option('llmagnet_report_company_logo', $logo_data);
+                }
+            }
+        }
+        
+        // Reschedule email reports if frequency or time changed
+        if (isset($params['frequency']) || isset($params['send_time'])) {
+            if (class_exists('\\LLMagnet_AI_SEO_Optimizer\\Cron')) {
+                \LLMagnet_AI_SEO_Optimizer\Cron::reschedule_email_reports();
+            }
+        }
+        
         return rest_ensure_response([
-            'success' => $result,
-            'message' => $result ? 'Settings updated successfully.' : 'Failed to update settings.'
+            'success' => true,
+            'message' => 'Settings updated successfully.'
         ]);
     }
     

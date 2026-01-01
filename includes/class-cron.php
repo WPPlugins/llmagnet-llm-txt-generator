@@ -26,14 +26,23 @@ class Cron {
     private $visibility_score;
 
     /**
+     * Email Reports instance
+     *
+     * @var Email_Reports|null
+     */
+    private $email_reports;
+
+    /**
      * Constructor
      *
      * @param Generator $generator Generator instance
      * @param Visibility_Score|null $visibility_score Visibility Score instance (optional)
+     * @param Email_Reports|null $email_reports Email Reports instance (optional)
      */
-    public function __construct(Generator $generator, Visibility_Score $visibility_score = null) {
+    public function __construct(Generator $generator, Visibility_Score $visibility_score = null, Email_Reports $email_reports = null) {
         $this->generator = $generator;
         $this->visibility_score = $visibility_score;
+        $this->email_reports = $email_reports;
         $this->init();
     }
 
@@ -48,6 +57,30 @@ class Cron {
         
         // Add cron hook for daily visibility score calculation
         add_action('llmagnet_visibility_score_daily', [$this, 'calculate_visibility_score']);
+        
+        // Add cron hook for scheduled email reports
+        add_action('llmagnet_scheduled_email_report', [$this, 'send_scheduled_email_report']);
+        
+        // Add custom cron schedules
+        add_filter('cron_schedules', [$this, 'add_custom_schedules']);
+    }
+
+    /**
+     * Add custom cron schedules
+     *
+     * @param array $schedules Existing schedules
+     * @return array Modified schedules
+     */
+    public function add_custom_schedules($schedules) {
+        $schedules['monthly'] = [
+            'interval' => 30 * DAY_IN_SECONDS,
+            'display' => __('Once Monthly', 'llmagnet-ai-seo-optimizer')
+        ];
+        $schedules['quarterly'] = [
+            'interval' => 90 * DAY_IN_SECONDS,
+            'display' => __('Once Quarterly', 'llmagnet-ai-seo-optimizer')
+        ];
+        return $schedules;
     }
 
     /**
@@ -62,6 +95,28 @@ class Cron {
             // Fallback: create new instance if not provided
             $visibility_score = new Visibility_Score();
             $visibility_score->calculate_and_save_if_changed(30);
+        }
+    }
+
+    /**
+     * Send scheduled email report (called by cron)
+     *
+     * @return void
+     */
+    public function send_scheduled_email_report() {
+        // Check if email reports is configured
+        $emails = get_option('llmagnet_report_email', '');
+        if (empty($emails)) {
+            return;
+        }
+
+        // Use the email reports class if available
+        if ($this->email_reports) {
+            $this->email_reports->send_scheduled_report();
+        } else {
+            // Fallback: create new instance
+            $email_reports = new Email_Reports();
+            $email_reports->send_scheduled_report();
         }
     }
 
@@ -82,6 +137,73 @@ class Cron {
             $next_run = strtotime('tomorrow 03:00:00');
             wp_schedule_event($next_run, 'daily', 'llmagnet_visibility_score_daily');
         }
+        
+        // Schedule email reports based on frequency setting
+        self::reschedule_email_reports();
+    }
+
+    /**
+     * Reschedule email reports based on current settings
+     *
+     * @return void
+     */
+    public static function reschedule_email_reports() {
+        // Clear existing scheduled email report
+        wp_clear_scheduled_hook('llmagnet_scheduled_email_report');
+        
+        // Get frequency setting
+        $frequency = get_option('llmagnet_report_frequency', 'weekly');
+        $send_time = get_option('llmagnet_report_send_time', '09:00');
+        
+        // Parse send time
+        list($hour, $minute) = explode(':', $send_time);
+        $hour = intval($hour);
+        $minute = intval($minute);
+        
+        // Calculate next run time based on frequency
+        $now = current_time('timestamp');
+        $today_send_time = strtotime(current_time('Y-m-d') . " {$hour}:{$minute}:00");
+        
+        switch ($frequency) {
+            case 'daily':
+                // If today's send time has passed, schedule for tomorrow
+                if ($now > $today_send_time) {
+                    $next_run = strtotime('+1 day', $today_send_time);
+                } else {
+                    $next_run = $today_send_time;
+                }
+                $recurrence = 'daily';
+                break;
+                
+            case 'weekly':
+                // Schedule for next Monday at the specified time
+                $next_monday = strtotime('next monday', $now);
+                $next_run = strtotime(date('Y-m-d', $next_monday) . " {$hour}:{$minute}:00");
+                $recurrence = 'weekly';
+                break;
+                
+            case 'monthly':
+                // Schedule for the 1st of next month
+                $next_month = strtotime('first day of next month', $now);
+                $next_run = strtotime(date('Y-m-d', $next_month) . " {$hour}:{$minute}:00");
+                $recurrence = 'monthly';
+                break;
+                
+            case 'quarterly':
+                // Schedule for 3 months from now
+                $next_quarter = strtotime('+3 months', $now);
+                $next_run = strtotime(date('Y-m-01', $next_quarter) . " {$hour}:{$minute}:00");
+                $recurrence = 'quarterly';
+                break;
+                
+            default:
+                $next_run = strtotime('next monday', $now);
+                $next_run = strtotime(date('Y-m-d', $next_run) . " {$hour}:{$minute}:00");
+                $recurrence = 'weekly';
+        }
+        
+        // Schedule the event
+        wp_schedule_event($next_run, $recurrence, 'llmagnet_scheduled_email_report');
     }
 
     /**
@@ -92,5 +214,6 @@ class Cron {
     public static function clear_scheduled_event() {
         wp_clear_scheduled_hook('llmagnet_ai_seo_daily_event');
         wp_clear_scheduled_hook('llmagnet_visibility_score_daily');
+        wp_clear_scheduled_hook('llmagnet_scheduled_email_report');
     }
 } 
