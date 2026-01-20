@@ -7,6 +7,9 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+// Require WooCommerce class for is_active() check
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
+
 /**
  * Admin class for settings page and admin functionality
  */
@@ -131,6 +134,21 @@ class Admin {
             'llmagnet-ai-seo-bot-analytics',                           // Menu slug
             [$this, 'render_bot_analytics_page']                       // Callback
         );
+        
+        // Products page (WooCommerce only)
+        // Use direct plugin check since admin_menu runs early
+        $active_plugins = get_option('active_plugins', []);
+        $is_woo_active = in_array('woocommerce/woocommerce.php', $active_plugins) || class_exists('WooCommerce');
+        if ($is_woo_active) {
+            add_submenu_page(
+                'llmagnet-ai-seo-optimizer',                                // Parent slug
+                esc_html__('Products', 'llmagnet-llm-txt-generator'),       // Page title
+                esc_html__('Products', 'llmagnet-llm-txt-generator'),       // Menu title
+                'manage_options',                                            // Capability
+                'llmagnet-ai-seo-products',                                 // Menu slug
+                [$this, 'render_products_page']                             // Callback
+            );
+        }
         
         // Reports page
         add_submenu_page(
@@ -518,6 +536,7 @@ class Admin {
             'toplevel_page_llmagnet-ai-seo-optimizer',          // Main dashboard page
             'llmagnet_page_llmagnet-ai-seo-overview',           // Overview page
             'llmagnet_page_llmagnet-ai-seo-pages',              // Pages analytics page
+            'llmagnet_page_llmagnet-ai-seo-products',           // Products analytics page (WooCommerce)
             'llmagnet_page_llmagnet-ai-seo-bot-analytics',      // Bot Analytics page
             'llmagnet_page_llmagnet-ai-seo-reports',            // Reports page
             'llmagnet_page_llmagnet-ai-seo-content-settings',   // Content Settings page
@@ -840,6 +859,7 @@ class Admin {
                     'pluginVersion' => LLMAGNET_AISEO_VERSION,
                     'wordpressVersion' => get_bloginfo('version'),
                     'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'woocommerce' => WooCommerce::get_localized_data(),
                 ]);
                 
                 // Add WordPress REST API settings with nonce for REST API calls
@@ -1110,6 +1130,7 @@ class Admin {
                     'pluginVersion' => LLMAGNET_AISEO_VERSION,
                     'wordpressVersion' => get_bloginfo('version'),
                     'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'woocommerce' => WooCommerce::get_localized_data(),
                 ]);
                 
                 // Add WordPress REST API settings
@@ -1146,6 +1167,7 @@ class Admin {
                     'pluginVersion' => LLMAGNET_AISEO_VERSION,
                     'wordpressVersion' => get_bloginfo('version'),
                     'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'woocommerce' => WooCommerce::get_localized_data(),
                 ]);
                 
                 wp_localize_script('llmagnet-overview', 'wpApiSettings', [
@@ -1230,6 +1252,89 @@ class Admin {
                 
                 // Add WordPress REST API settings
                 wp_localize_script('llmagnet-pages', 'wpApiSettings', [
+                    'root' => esc_url_raw(rest_url()),
+                    'nonce' => wp_create_nonce('wp_rest')
+                ]);
+            }
+        }
+        
+        // Load Products analytics React app (WooCommerce only)
+        if ($hook === 'llmagnet_page_llmagnet-ai-seo-products') {
+            $dev_mode = defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE;
+            
+            // Get plan data to determine premium status
+            $plan_data = $this->get_plan_data();
+            
+            if ($dev_mode) {
+                // Development mode - load from Vite dev server
+                wp_enqueue_script(
+                    'llmagnet-products',
+                    'http://localhost:5173/src/products-main.tsx',
+                    [],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+                
+                // Localize script with data for dev mode
+                wp_localize_script('llmagnet-products', 'llmagnetProductsData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
+                    'woocommerce' => WooCommerce::get_localized_data(),
+                ]);
+                
+                // Add WordPress REST API settings for dev mode
+                wp_localize_script('llmagnet-products', 'wpApiSettings', [
+                    'root' => esc_url_raw(rest_url()),
+                    'nonce' => wp_create_nonce('wp_rest')
+                ]);
+            } else {
+                // Production mode - load built assets
+                wp_enqueue_style(
+                    'llmagnet-products-css',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/css/index.css',
+                    [],
+                    LLMAGNET_AISEO_VERSION
+                );
+                
+                // Load the main React chunk first
+                wp_enqueue_script(
+                    'llmagnet-products-deps',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    [],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+                
+                // Then load the products app
+                wp_enqueue_script(
+                    'llmagnet-products',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/products.js',
+                    ['llmagnet-products-deps'],
+                    LLMAGNET_AISEO_VERSION,
+                    true
+                );
+                
+                // Add module type for ES6 imports
+                add_filter('script_loader_tag', function($tag, $handle, $src) {
+                    if ($handle === 'llmagnet-products' || $handle === 'llmagnet-products-deps') {
+                        return '<script type="module" src="' . esc_url($src) . '" id="' . $handle . '-js"></script>' . "\n";
+                    }
+                    return $tag;
+                }, 10, 3);
+                
+                // Localize script with data
+                wp_localize_script('llmagnet-products', 'llmagnetProductsData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'planData' => $plan_data,
+                    'woocommerce' => WooCommerce::get_localized_data(),
+                ]);
+                
+                // Add WordPress REST API settings
+                wp_localize_script('llmagnet-products', 'wpApiSettings', [
                     'root' => esc_url_raw(rest_url()),
                     'nonce' => wp_create_nonce('wp_rest')
                 ]);
@@ -1808,6 +1913,8 @@ class Admin {
                 $plan_name = 'free';
                 $plan_title = 'Free Version';
             }
+
+
             
             $plan_data = [
                 'is_premium' => $fs->is_premium(),
@@ -2079,6 +2186,40 @@ class Admin {
             <div id="llms-bot-analytics-app" style="min-height: 500px;">
                 <h1><?php echo esc_html__('Bot Analytics', 'llmagnet-llm-txt-generator'); ?></h1>
                 <p><?php echo esc_html__('Loading bot analytics...', 'llmagnet-llm-txt-generator'); ?></p>
+                <p><?php echo esc_html__('If this message persists, there may be an issue with the JavaScript application.', 'llmagnet-llm-txt-generator'); ?></p>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Render products analytics page (WooCommerce only)
+     *
+     * @return void
+     */
+    public function render_products_page() {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+        
+        // Double-check WooCommerce is active
+        if (!WooCommerce::is_active()) {
+            ?>
+            <div class="wrap">
+                <h1><?php echo esc_html__('Products Analytics', 'llmagnet-llm-txt-generator'); ?></h1>
+                <div class="notice notice-warning">
+                    <p><?php echo esc_html__('WooCommerce is required for Products Analytics. Please install and activate WooCommerce.', 'llmagnet-llm-txt-generator'); ?></p>
+                </div>
+            </div>
+            <?php
+            return;
+        }
+        
+        ?>
+        <div class="llmagnet-products-container">
+            <div id="llms-products-app" style="background-color: #F0F0F1;">
+                <h1><?php echo esc_html__('Products Analytics', 'llmagnet-llm-txt-generator'); ?></h1>
+                <p><?php echo esc_html__('Loading products analytics...', 'llmagnet-llm-txt-generator'); ?></p>
                 <p><?php echo esc_html__('If this message persists, there may be an issue with the JavaScript application.', 'llmagnet-llm-txt-generator'); ?></p>
             </div>
         </div>

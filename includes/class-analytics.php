@@ -577,24 +577,40 @@ class Analytics {
         
         // Add date filtering if parameters are provided
         if ($start_date && $end_date) {
+            // Add 1 day buffer to end_date to account for timezone differences
+            $end_date_adjusted = date('Y-m-d', strtotime($end_date . ' +1 day'));
             $where_clause = " WHERE DATE(visit_time) >= %s AND DATE(visit_time) <= %s ";
-            $prepare_args = [$start_date, $end_date];
+            $prepare_args = [$start_date, $end_date_adjusted];
         }
         
-        $query = $wpdb->prepare(
-            "SELECT 
+        // If no args, query without WHERE clause
+        if (empty($prepare_args)) {
+            $query = "SELECT 
                 bot_name, 
                 DATE(visit_time) as date, 
                 COUNT(*) as visits 
             FROM 
                 {$this->table_name} 
-            {$where_clause}
             GROUP BY 
                 bot_name, DATE(visit_time) 
             ORDER BY 
-                date DESC, visits DESC",
-            $prepare_args
-        );
+                date DESC, visits DESC";
+        } else {
+            $query = $wpdb->prepare(
+                "SELECT 
+                    bot_name, 
+                    DATE(visit_time) as date, 
+                    COUNT(*) as visits 
+                FROM 
+                    {$this->table_name} 
+                {$where_clause}
+                GROUP BY 
+                    bot_name, DATE(visit_time) 
+                ORDER BY 
+                    date DESC, visits DESC",
+                $prepare_args
+            );
+        }
         
         $stats = $wpdb->get_results($query, ARRAY_A);
 
@@ -1156,11 +1172,22 @@ class Analytics {
         $page_stats = [];
         $site_url = home_url();
         
+        // Get product paths to exclude when WooCommerce is active
+        $product_paths = [];
+        if (class_exists('LLMagnet_AI_SEO_Optimizer\\WooCommerce') && WooCommerce::is_active()) {
+            $product_paths = WooCommerce::get_product_paths();
+        }
+        
         foreach ($pages as $page) {
             $normalized_path = $page['normalized_path'];
             $original_path = $page['original_path'];
             $page_title = $page['page_title'] ?: basename($normalized_path);
             $bot_visits = intval($page['bot_visits']);
+            
+            // Skip product pages when WooCommerce is active
+            if (!empty($product_paths) && in_array($normalized_path, $product_paths)) {
+                continue;
+            }
             
             // Get full URL using normalized path
             $page_url = $site_url . $normalized_path;

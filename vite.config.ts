@@ -62,6 +62,7 @@ export default defineConfig({
         overview: path.resolve(__dirname, 'src/overview-main.tsx'),
         analytics: path.resolve(__dirname, 'src/analytics-main.tsx'),
         pages: path.resolve(__dirname, 'src/pages-main.tsx'),
+        products: path.resolve(__dirname, 'src/products-main.tsx'),
         'bot-analytics': path.resolve(__dirname, 'src/bot-analytics-main.tsx'),
         reports: path.resolve(__dirname, 'src/reports-main.tsx'),
         'content-settings': path.resolve(__dirname, 'src/content-settings-main.tsx'),

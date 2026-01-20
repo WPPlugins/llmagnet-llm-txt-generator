@@ -1,198 +1,145 @@
 === LLMagnet - AIO GEO AEO SEO Optimizer for llms.txt ===
 Contributors: llmagnet
-Tags: llm, ai, llms.txt, aio, geo, aeo, seo
+Tags: llm, ai, aio, seo, analytics
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 3.1.3
+Stable tag: 3.1.4
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Automatically creates and maintains an llms.txt file and associated Markdown files for large language model (LLM) crawlers.
+Make your WordPress site visible to AI. Auto-generate llms.txt, track AI bot traffic, and optimize your content for answer engines.
 
 == Description ==
 
-
 Try now [Free Demo](https://tastewp.com/create/NMS/8.0/6.8.2/llmagnet-llm-txt-generator/twentytwentythree?ni=true&origin=wp)
 
-**LLMagnet** is a zero-friction way to make your WordPress site legible to modern AI systems and answer engines. It automatically generates:
+**LLMagnet** is the complete AI visibility solution for WordPress. As AI assistants like ChatGPT, Claude, and Perplexity become the new discovery layer, your site needs to be optimized for them—not just Google.
 
-- `/llms.txt` in your web root (next to `robots.txt`) that maps your site’s content, taxonomy, and key resources for LLM crawlers.
-- Clean, portable **Markdown** snapshots of your posts, pages, and custom post types in `/llms-docs/`.
-
-Whenever you publish or update content, LLMagnet refreshes both the index and the Markdown exports so your site stays AI-ready. This is **AIO** done right—built for **GEO/AEO**: more accurate AI summaries, better answer coverage, and improved content recall across AI assistants, search summaries, and chat results.
-
-### Why llms.txt?
-As LLMs become the default discovery layer, relying only on HTML + SEO meta isn’t enough. The emerging **`llms.txt`** convention gives models a **machine-navigable map** of your site and links to canonical Markdown representations. That means less guesswork by crawlers and **more faithful representation** of your brand and expertise.
 
 https://www.youtube.com/watch?v=TrAVBTFiDQ0
 
-### What LLMagnet does
-- Builds `/llms.txt` with structured links to your Markdown exports
-- Exports selected content types to `/llms-docs/` as clean Markdown
-- Keeps everything **auto-updated** daily and on content changes
-- Lets you choose full content vs excerpts, and which post types to include
-- Ships with **WP-CLI** commands for power users and CI workflows
+== Why You Need LLMagnet ==
 
-> TL;DR: AIO + GEO + AEO for WordPress—so large language models *understand* your site, not just crawl it.
+AI bots are already visiting your site. The question is: are they understanding your content? LLMagnet ensures your WordPress site speaks the language of AI crawlers through:
+
+- **llms.txt Protocol** – The emerging standard for AI-readable site maps
+- **Real-time Bot Analytics** – See which AI models visit your content
+- **WooCommerce Integration** – Track AI-driven product discovery and revenue
 
 == Key Features ==
 
-- **Automatic `llms.txt`**: Generated at your site root for easy discovery (same level as `robots.txt`)
-- **Markdown Exports**: Clean `.md` files under `/llms-docs/` for posts, pages, and CPTs
-- **Configurable Coverage**: Pick post types; include full content or excerpts
-- **Smart Updates**: Regenerates on publish/update and via a daily schedule
-- **Fast & Lightweight**: No front-end impact; file generation is off-request where possible
-- **WP-CLI Support**: `wp llms-txt regenerate` for one-off or scripted runs
-- **GEO/AEO Ready**: Structured output designed for LLM ingestion and answer engines
-- **Multisite Friendly**: Works network-wide with per-site configs
-- **LLM Bot Analytics**: Track and visualize visits from AI bots like ChatGPT, Claude, Bard, and others
-- **Email Reports**: Configure and send analytics reports to monitor LLM bot engagement
-- **Bot Detection**: Automatically identifies various LLM crawlers visiting your site
-- **Clicks Analytics**: Track clicks from LLM bots via UTM parameters to measure engagement
+= AI-Ready Content =
+* Auto-generates `/llms.txt` at your site root for AI crawler discovery
+* Creates clean Markdown exports of your content in `/llms-docs/`
+* Supports posts, pages, products, and custom post types
+* Smart auto-updates on content changes + daily sync
+
+= Powerful Analytics Dashboard =
+* Track visits from ChatGPT, Claude, Perplexity, Gemini, Grok, and more
+* Interactive charts showing bot activity over time
+* Click tracking via UTM parameters to measure real engagement
+* Site-wide Visibility Score with actionable insights
+
+= WooCommerce Commerce Analytics (PRO) =
+* **Product Visibility Scores** – AI-readiness rating for each product
+* **AI Revenue Funnel** – Track bot visits → add-to-cart → purchases
+* **Product of the Week** – Highlight top AI-discovered products
+* **Content Quality Analysis** – Descriptions, tags, categories, image ALT coverage
+* **Product Optimization Drawer** – Edit and improve products without leaving the dashboard
+
+= AI-Powered Commerce =
+For WooCommerce stores, LLMagnet brings the future of AI commerce today. Aligned with Google's emerging **UCP (Universal Commerce Protocol)** vision, we help your products get discovered, recommended, and purchased through AI assistants. Track how AI bots browse your catalog, measure the AI-to-revenue funnel, and optimize product content for maximum visibility in conversational commerce.
+
+
+= Email Reports =
+* Automated weekly/monthly reports delivered to your inbox
+* Track AI engagement trends over time
+* Share insights with your team
+
 
 == How It Works ==
 
-1. **Scan & Select** – LLMagnet gathers your chosen post types (and optional taxonomies).
-2. **Export to Markdown** – Content is normalized (title, date, author, canonical URL, taxonomy, content) and written to `/llms-docs/{post-type}/{slug}.md`.
-3. **Publish llms.txt** – An index file at `/llms.txt` lists your content categories and links to the Markdown snapshots.
-4. **Keep Fresh** – On content saves and via a daily cron, LLMagnet updates both the index and any changed Markdown files.
-5. **Track Bot Visits & Clicks** – Automatically detects and logs visits and clicks from AI crawlers like ChatGPT, Claude, and other LLMs using UTM tracking.
-6. **Visualize Analytics** – View interactive charts showing which AI bots are visiting your site, when, and engagement metrics.
-7. **Get Reports** – Configure email reports to stay informed about AI bot engagement with your content.
+1. **Install & Activate** – LLMagnet starts working immediately
+2. **Configure Content** – Choose which post types to include
+3. **Auto-Generation** – llms.txt and Markdown files are created and maintained
+4. **Track AI Visits** – See which bots discover your content
+5. **Optimize Products** – Improve visibility scores for better AI recommendations
+6. **Measure Revenue** – Connect AI traffic to actual conversions (WooCommerce)
 
-== AIO/GEO/AEO Benefits ==
+== AIO / GEO / AEO Benefits ==
 
-- **AIO**: Provide canonical, structured content to AI crawlers.
-- **GEO**: Improve how generative engines visualize your site graph and topical authority.
-- **AEO**: Increase the chance your content powers direct answers with correct attribution.
+* **AIO (AI Optimization)** – Structured content that AI models can parse accurately
+* **GEO (Generative Engine Optimization)** – Better representation in AI-generated answers
+* **AEO (Answer Engine Optimization)** – Increased chances of being cited as a source
 
 == Installation ==
 
-1. Upload the plugin folder to `/wp-content/plugins/` or install via Plugins → Add New.
-2. Activate **LLMagnet**.
-3. Go to **Settings → LLMagnet** to choose:
-   - Post types to include
-   - Full content vs excerpts
-   - Whether to include private/draft content (defaults to public only)
-4. Click **Generate Now** (optional) or wait for auto-generation.
-5. Verify:
-   - `https://your-site.com/llms.txt`
-   - `wp-content/uploads/llms-docs/` (or your configured directory)
+1. Upload to `/wp-content/plugins/` or install via Plugins → Add New
+2. Activate **LLMagnet**
+3. Go to **LLMagnet** in your admin menu
+4. Configure your content settings and click **Generate Now**
+5. Verify at `https://your-site.com/llms.txt`
 
 == Frequently Asked Questions ==
 
 = What is llms.txt? =
+`llms.txt` is an emerging standard (like robots.txt for search engines) that helps AI models understand your site structure and content.
 
-`llms.txt` is an emerging standard for helping large language models (LLMs) better understand website content. Similar to `robots.txt` for search engines, it provides guidance to LLM crawlers about your site's structure and content.
+= Will this slow down my site? =
+No. All file generation happens in the background with zero front-end impact.
 
-= Will this affect my site's performance? =
+= Which AI bots can LLMagnet detect? =
+ChatGPT, Claude, Perplexity, Gemini, Bard, Grok, Bing AI, Cohere, Mistral, DeepSeek, Llama, and more.
 
-No, the plugin is designed to be lightweight. File generation happens in the background and is rate-limited to prevent excessive processing.
+= Do I need WooCommerce? =
+No. Core features work on any WordPress site. WooCommerce analytics are available for Plus and Enterprise plans.
 
-= Can I customize which content is included? =
-
-Yes, you can select which post types to include, whether to use full content or excerpts, and how far back in time to include content.
-
-= Do I need to update the files manually? =
-
-No, the plugin automatically updates the files daily and whenever content is published or updated.
-
-= Can I generate the files on demand? =
-
-Yes, you can use the "Generate Now" button on the settings page or the WP-CLI command `wp llms-txt regenerate`.
+= How is the Product Visibility Score calculated? =
+It combines Bot Visibility (70%) – how often AI bots visit your product – with Content Quality (30%) – descriptions, tags, categories, and image ALT texts.
 
 == Screenshots ==
 
-1. Settings page with configuration options
-2. Example of generated llms.txt file
-3. Example of Markdown export
+1. Analytics Dashboard with AI bot traffic visualization
+2. WooCommerce Products Analytics with visibility scores
+3. Product Optimization Drawer
+4. AI Revenue Funnel tracking
+5. Email Reports configuration
 
 == Changelog ==
 
+= 3.1.4 =
+* WooCommerce Commerce Analytics (Plus & Enterprise)
+* Product Visibility Score with optimization recommendations
+* AI Revenue Funnel tracking
+* Product Optimization Drawer with tag autocomplete
+* Google Lighthouse-style score display
+
 = 3.0.3 =
-* fix count visit in table and cards
+* Fix count visit in table and cards
 
 = 3.0.2 =
-* Change owner to our company profile
+* Change owner to company profile
 
 = 3.0.0 =
 * Add clicks analytics from LLM bots via UTM tracking
-* Add table view for analytics with impressions, clicks, CTR, and trend data
-* Add toggle between card and table views for bot analytics
-* Improve analytics dashboard with detailed bot performance metrics
+* Add table view with impressions, clicks, CTR, and trends
+* Toggle between card and table views
+* Improved analytics dashboard
 
 = 2.0.8 =
-* add alt form images
-* change אלרט שישמר לי
-* Improved plugin activation process
-
-= 2.0.7 =
-* Updated Freemius SDK to version 2.12.2
-* Fixed uninstall process to properly capture user feedback
-* Improved plugin activation process
-
-= 2.0.2 =
-* Fix analytics dhasboard
+* Add ALT text management for images
+* Improved plugin activation
 
 = 2.0.0 =
-* Add analytics per llm bot agent
-* Improve detect llms user-agent
-* Add email report 
-
-= 1.0.8 =
-* Add Freemius SDK bootstrap and autoload guard
-* Add plan indicator chip in dashboard header
-* Improve dashboard layout with dropdown menu for actions
-
-= 1.0.7 =
-* Add support generate images
-
-= 1.0.3 =
-* Removed Settings page - all functionality moved to main dashboard
-* Updated menu icon to target/bullseye design
-* Moved menu position lower in WordPress admin menu
-* Fixed encoding issues in example files
-
-= 1.0.2 =
-* Added support for multiple LLM response images
-* Added position field (before/after) for images
-* Fixed URL generation for images
-
-= 1.0.1 =
-* Add documented source code and build instructions
-* Rename localized JS global to unique prefix
+* Analytics per LLM bot agent
+* Improved bot detection
+* Email reports
 
 = 1.0.0 =
 * Initial release
 
 == Upgrade Notice ==
 
-= 1.0.8 =
-UI improvements, Freemius integration, hides admin notices in dashboard, adds plan indicator chip, and improves layout with dropdown menu. Update recommended for all users.
-
-= 1.0.3 =
-This release simplifies the admin interface by moving all functionality to the main dashboard, updates the menu icon, and fixes encoding issues.
-
-= 1.0.2 =
-This release adds support for multiple LLM response images with position control (before/after text).
-
-= 1.0.1 =
-This release documents source and build steps and prefixes the localized JS global for improved compatibility.
-
-== Hooks and Filters ==
-
-The plugin provides several hooks for developers to extend its functionality:
-
-= Actions =
-
-* `llms_txt_before_generate` - Fires before generating llms.txt and Markdown files
-* `llms_txt_after_generate` - Fires after generating llms.txt and Markdown files
-* `llms_txt_before_markdown_export` - Fires before exporting a post as Markdown
-
-= Filters =
-
-* `llms_txt_content` - Filter the content of the llms.txt file
-* `llms_txt_post_content` - Filter the content of a post before converting to Markdown
-* `llms_txt_markdown_content` - Filter the final Markdown content for a post
-* `llms_txt_included_post_types` - Filter which post types are included in exports 
+= 3.1.3 =
+Major update: WooCommerce analytics, Product Visibility Scores, and AI Revenue Funnel tracking. Upgrade recommended for all e-commerce sites.

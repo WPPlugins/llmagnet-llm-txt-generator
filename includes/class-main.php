@@ -11,6 +11,9 @@ namespace LLMagnet_AI_SEO_Optimizer;
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-analytics.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-visibility-score.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-attribution.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-product-analytics.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
 
 /**
  * Main plugin class
@@ -57,6 +60,13 @@ class Main {
      * @var Visibility_Score
      */
     private $visibility_score;
+
+    /**
+     * WooCommerce integration instance
+     *
+     * @var WooCommerce
+     */
+    private $woocommerce;
 
     /**
      * Initialize the plugin
@@ -112,6 +122,14 @@ class Main {
         // Make the visibility score instance globally accessible
         global $llmagnet_visibility_score;
         $llmagnet_visibility_score = $this->visibility_score;
+
+        // Initialize WooCommerce integration
+        $this->woocommerce = new WooCommerce();
+        $this->woocommerce->init();
+
+        // Make the WooCommerce instance globally accessible
+        global $llmagnet_woocommerce;
+        $llmagnet_woocommerce = $this->woocommerce;
     }
 
     /**
