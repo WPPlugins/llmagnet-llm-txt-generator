@@ -81,6 +81,9 @@ class Admin {
         
         // Add admin notices
         add_action('admin_notices', [$this, 'admin_notices']);
+        
+        // Register onboarding REST endpoints
+        add_action('rest_api_init', [$this, 'register_onboarding_rest_routes']);
     }
 
     /**
@@ -331,14 +334,52 @@ class Admin {
             }
             
             // Keep backward compatibility with single image format
-            $sanitized['llm_response_image_id'] = isset($input['llm_response_image_id']) 
-                ? absint($input['llm_response_image_id']) 
+            $sanitized['llm_response_image_id'] = isset($input['llm_response_image_id'])
+                ? absint($input['llm_response_image_id'])
                 : 0;
-            $sanitized['llm_response_image_position'] = isset($input['llm_response_image_position']) 
-                ? sanitize_text_field($input['llm_response_image_position']) 
+            $sanitized['llm_response_image_position'] = isset($input['llm_response_image_position'])
+                ? sanitize_text_field($input['llm_response_image_position'])
                 : 'after';
         }
+
+        // Sanitize LLMs.txt enhancement settings
+        $sanitized['llms_txt_custom_intro'] = isset($input['llms_txt_custom_intro'])
+            ? sanitize_textarea_field($input['llms_txt_custom_intro'])
+            : '';
         
+        $sanitized['llms_txt_show_excerpts'] = isset($input['llms_txt_show_excerpts'])
+            ? (bool) $input['llms_txt_show_excerpts']
+            : true;
+        
+        $sanitized['llms_txt_excerpt_length'] = isset($input['llms_txt_excerpt_length'])
+            ? absint($input['llms_txt_excerpt_length'])
+            : 150;
+        
+        $sanitized['llms_txt_max_per_section'] = isset($input['llms_txt_max_per_section'])
+            ? absint($input['llms_txt_max_per_section'])
+            : 50;
+        
+        $sanitized['llms_txt_show_prices'] = isset($input['llms_txt_show_prices'])
+            ? (bool) $input['llms_txt_show_prices']
+            : true;
+        
+        $sanitized['llms_txt_group_by_type'] = isset($input['llms_txt_group_by_type'])
+            ? (bool) $input['llms_txt_group_by_type']
+            : true;
+        
+        $sanitized['llms_txt_show_author'] = isset($input['llms_txt_show_author'])
+            ? (bool) $input['llms_txt_show_author']
+            : true;
+
+        // LLMs-full.txt settings (Pro+ only)
+        $sanitized['generate_full'] = isset($input['generate_full'])
+            ? (bool) $input['generate_full']
+            : false;
+
+        $sanitized['llms_full_max_posts'] = isset($input['llms_full_max_posts'])
+            ? absint($input['llms_full_max_posts'])
+            : 200;
+
         return $sanitized;
     }
 
@@ -574,7 +615,7 @@ class Admin {
                 // Load the main React chunk first (contains React, ReactDOM, and shared components)
                 wp_enqueue_script(
                     'llmagnet-dashboard-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-b12e1396.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -860,6 +901,9 @@ class Admin {
                     'wordpressVersion' => get_bloginfo('version'),
                     'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
                     'woocommerce' => WooCommerce::get_localized_data(),
+                    'llmsFullInfo' => $this->generator->get_llms_full_info(),
+                    'robotsTxtStatus' => ( new Robots_Txt() )->get_status(),
+                    'onboarding' => $this->build_onboarding_payload(),
                 ]);
                 
                 // Add WordPress REST API settings with nonce for REST API calls
@@ -898,7 +942,7 @@ class Admin {
                 // Load the main React chunk first (contains React, ReactDOM, and shared components)
                 wp_enqueue_script(
                     'llmagnet-overview-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-b12e1396.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1101,80 +1145,44 @@ class Admin {
                 $visibility_score_data = $visibility_score->get_score_breakdown(30);
             }
             
+            $overview_common_data = [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'rootPath' => esc_html($root_path),
+                    'isWritable' => $is_writable,
+                    'lastGenerated' => $last_generated_formatted,
+                    'llmsTxtExists' => $llms_txt_exists,
+                    'llmsTxtUrl' => $llms_txt_url,
+                    'llmsTxtSize' => $llms_txt_size,
+                    'postsCount' => $posts_count,
+                    'markdownCount' => $markdown_count,
+                    'itemsInLlms' => $items_in_llms,
+                    'totalAllPostTypes' => $total_all_post_types,
+                    'botVisits30Days' => $bot_visits_30_days,
+                    'botClicks30Days' => $bot_clicks_30_days,
+                    'visibilityScore' => $visibility_score_data,
+                    'imageCount' => get_option('llmagnet_ai_seo_optimizer_image_count', 0),
+                    'imagesWithoutAlt' => get_option('llmagnet_ai_seo_optimizer_images_without_alt', []),
+                    'postTypeBreakdown' => $post_type_breakdown,
+                    'settings' => $settings,
+                    'postTypes' => $post_types_for_js,
+                    'isPremium' => $plan_data['is_premium'],
+                    'planData' => $plan_data,
+                    'imageData' => $image_data,
+                    'pluginVersion' => LLMAGNET_AISEO_VERSION,
+                    'wordpressVersion' => get_bloginfo('version'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'woocommerce' => WooCommerce::get_localized_data(),
+                    'llmsFullInfo' => $this->generator->get_llms_full_info(),
+                    'onboarding' => $this->build_onboarding_payload(),
+            ];
+
             // Localize the script with overview data (same structure as dashboard)
-            if (!$dev_mode) {
-                wp_localize_script('llmagnet-overview', 'llmagnetDashboardData', [
-                    'ajaxUrl' => admin_url('admin-ajax.php'),
-                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
-                    'rootPath' => esc_html($root_path),
-                    'isWritable' => $is_writable,
-                    'lastGenerated' => $last_generated_formatted,
-                    'llmsTxtExists' => $llms_txt_exists,
-                    'llmsTxtUrl' => $llms_txt_url,
-                    'llmsTxtSize' => $llms_txt_size,
-                    'postsCount' => $posts_count,
-                    'markdownCount' => $markdown_count,
-                    'itemsInLlms' => $items_in_llms,
-                    'totalAllPostTypes' => $total_all_post_types,
-                    'botVisits30Days' => $bot_visits_30_days,
-                    'botClicks30Days' => $bot_clicks_30_days,
-                    'visibilityScore' => $visibility_score_data,
-                    'imageCount' => get_option('llmagnet_ai_seo_optimizer_image_count', 0),
-                    'imagesWithoutAlt' => get_option('llmagnet_ai_seo_optimizer_images_without_alt', []),
-                    'postTypeBreakdown' => $post_type_breakdown,
-                    'settings' => $settings,
-                    'postTypes' => $post_types_for_js,
-                    'isPremium' => $plan_data['is_premium'],
-                    'planData' => $plan_data,
-                    'imageData' => $image_data,
-                    'pluginVersion' => LLMAGNET_AISEO_VERSION,
-                    'wordpressVersion' => get_bloginfo('version'),
-                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
-                    'woocommerce' => WooCommerce::get_localized_data(),
-                ]);
-                
-                // Add WordPress REST API settings
-                wp_localize_script('llmagnet-overview', 'wpApiSettings', [
-                    'root' => esc_url_raw(rest_url()),
-                    'nonce' => wp_create_nonce('wp_rest')
-                ]);
-            } else {
-                // Dev mode - localize script
-                wp_localize_script('llmagnet-overview', 'llmagnetDashboardData', [
-                    'ajaxUrl' => admin_url('admin-ajax.php'),
-                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
-                    'rootPath' => esc_html($root_path),
-                    'isWritable' => $is_writable,
-                    'lastGenerated' => $last_generated_formatted,
-                    'llmsTxtExists' => $llms_txt_exists,
-                    'llmsTxtUrl' => $llms_txt_url,
-                    'llmsTxtSize' => $llms_txt_size,
-                    'postsCount' => $posts_count,
-                    'markdownCount' => $markdown_count,
-                    'itemsInLlms' => $items_in_llms,
-                    'totalAllPostTypes' => $total_all_post_types,
-                    'botVisits30Days' => $bot_visits_30_days,
-                    'botClicks30Days' => $bot_clicks_30_days,
-                    'visibilityScore' => $visibility_score_data,
-                    'imageCount' => get_option('llmagnet_ai_seo_optimizer_image_count', 0),
-                    'imagesWithoutAlt' => get_option('llmagnet_ai_seo_optimizer_images_without_alt', []),
-                    'postTypeBreakdown' => $post_type_breakdown,
-                    'settings' => $settings,
-                    'postTypes' => $post_types_for_js,
-                    'isPremium' => $plan_data['is_premium'],
-                    'planData' => $plan_data,
-                    'imageData' => $image_data,
-                    'pluginVersion' => LLMAGNET_AISEO_VERSION,
-                    'wordpressVersion' => get_bloginfo('version'),
-                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
-                    'woocommerce' => WooCommerce::get_localized_data(),
-                ]);
-                
-                wp_localize_script('llmagnet-overview', 'wpApiSettings', [
-                    'root' => esc_url_raw(rest_url()),
-                    'nonce' => wp_create_nonce('wp_rest')
-                ]);
-            }
+            wp_localize_script('llmagnet-overview', 'llmagnetDashboardData', $overview_common_data);
+            wp_localize_script('llmagnet-overview', 'wpApiSettings', [
+                'root' => esc_url_raw(rest_url()),
+                'nonce' => wp_create_nonce('wp_rest')
+            ]);
         }
         
         // Load Pages analytics React app
@@ -1219,7 +1227,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-pages-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-b12e1396.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1301,7 +1309,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-products-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-b12e1396.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1383,7 +1391,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-bot-analytics-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-b12e1396.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1453,7 +1461,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-reports-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-b12e1396.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1519,6 +1527,22 @@ class Admin {
                 }
             }
             
+            // Get llms.txt preview
+            $llms_txt_path = $this->generator->get_root_path() . 'llms.txt';
+            $llms_txt_preview = '';
+            if (file_exists($llms_txt_path)) {
+                $llms_txt_content = file_get_contents($llms_txt_path);
+                if ($llms_txt_content !== false) {
+                    $llms_txt_preview = mb_substr($llms_txt_content, 0, 500, 'UTF-8');
+                    if (mb_strlen($llms_txt_content, 'UTF-8') > 500) {
+                        $llms_txt_preview .= '...';
+                    }
+                }
+            }
+
+            $woo_active = WooCommerce::is_active();
+            $llms_full_info = $this->generator->get_llms_full_info();
+
             if ($dev_mode) {
                 // Development mode - load from Vite dev server
                 wp_enqueue_script(
@@ -1528,6 +1552,21 @@ class Admin {
                     LLMAGNET_AISEO_VERSION,
                     true
                 );
+
+                wp_localize_script('llmagnet-content-settings', 'llmagnetContentSettingsData', [
+                    'ajaxUrl' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
+                    'pluginUrl' => LLMAGNET_AISEO_PLUGIN_URL,
+                    'settings' => $settings,
+                    'postTypes' => $post_types_for_js,
+                    'planData' => $plan_data,
+                    'llmsTxtPreview' => $llms_txt_preview,
+                    'llmsTxtUrl' => home_url('/llms.txt'),
+                    'wooCommerceActive' => $woo_active,
+                    'llmsFullInfo' => $llms_full_info,
+                    'robotsTxtInject' => (bool) get_option( 'llmagnet_robots_txt_inject', true ),
+                    'robotsTxtStatus' => ( new Robots_Txt() )->get_status(),
+                ]);
             } else {
                 // Production mode - load built assets
                 wp_enqueue_style(
@@ -1540,7 +1579,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-content-settings-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-b12e1396.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1562,7 +1601,7 @@ class Admin {
                     }
                     return $tag;
                 }, 10, 3);
-                
+
                 // Localize script with data
                 wp_localize_script('llmagnet-content-settings', 'llmagnetContentSettingsData', [
                     'ajaxUrl' => admin_url('admin-ajax.php'),
@@ -1571,6 +1610,12 @@ class Admin {
                     'settings' => $settings,
                     'postTypes' => $post_types_for_js,
                     'planData' => $plan_data,
+                    'llmsTxtPreview' => $llms_txt_preview,
+                    'llmsTxtUrl' => home_url('/llms.txt'),
+                    'wooCommerceActive' => $woo_active,
+                    'llmsFullInfo' => $llms_full_info,
+                    'robotsTxtInject' => (bool) get_option( 'llmagnet_robots_txt_inject', true ),
+                    'robotsTxtStatus' => ( new Robots_Txt() )->get_status(),
                 ]);
             }
         }
@@ -1625,7 +1670,7 @@ class Admin {
                 // Load the main React chunk first
                 wp_enqueue_script(
                     'llmagnet-system-information-deps',
-                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-7cbad279.js',
+                    LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/js/index-b12e1396.js',
                     [],
                     LLMAGNET_AISEO_VERSION,
                     true
@@ -1820,6 +1865,11 @@ class Admin {
             wp_send_json_error(['message' => esc_html__('Invalid settings data.', 'llmagnet-llm-txt-generator')]);
         }
         
+        // Handle robots_txt_inject as a separate option
+        if ( isset( $settings['robots_txt_inject'] ) ) {
+            update_option( 'llmagnet_robots_txt_inject', (bool) $settings['robots_txt_inject'] );
+        }
+
         // Sanitize and save settings
         $sanitized_settings = $this->sanitize_settings($settings);
         $result = $this->generator->update_settings($sanitized_settings);
@@ -1841,6 +1891,24 @@ class Admin {
      * @return void
      */
     public function admin_notices() {
+        // Show llms-full.txt file size warning
+        $llms_full_size_warning = get_option('llmagnet_llms_full_size_warning', null);
+        if ($llms_full_size_warning) {
+            ?>
+            <div class="notice notice-warning is-dismissible">
+                <p>
+                    <?php
+                    printf(
+                        /* translators: %s: file size in MB */
+                        esc_html__('llms-full.txt is %sMB. Consider reducing max posts to decrease file size.', 'llmagnet-llm-txt-generator'),
+                        esc_html($llms_full_size_warning)
+                    );
+                    ?>
+                </p>
+            </div>
+            <?php
+        }
+
         // Check if root directory is writable and we're on the settings page
         $current_screen = get_current_screen();
         if (!$this->generator->is_root_writable() && $current_screen && 'settings_page_llmagnet-ai-seo-optimizer' === $current_screen->id) {
@@ -3128,5 +3196,223 @@ class Admin {
                 'message' => esc_html__('Error regenerating llms.txt after updating alt text.', 'llmagnet-llm-txt-generator')
             ]);
         }
+    }
+
+    /**
+     * Get the current onboarding state from the database.
+     *
+     * @return array
+     */
+    private function get_onboarding_state(): array {
+        $default = [
+            'shown'      => false,
+            'completed'  => false,
+            'dismissed'  => false,
+            'started_at' => null,
+            'steps'      => [
+                'first_llm_visit' => false,
+                'llms_txt'        => false,
+                'email_reports'   => false,
+                'robots_txt'      => false,
+            ],
+        ];
+
+        return wp_parse_args( get_option( 'llmagnet_onboarding_state', [] ), $default );
+    }
+
+    /**
+     * Get live step completion statuses by querying real plugin state.
+     *
+     * @return array
+     */
+    private function get_step_statuses(): array {
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'llm_bot_visits';
+        $has_visit = (bool) $wpdb->get_var( "SELECT 1 FROM {$table} LIMIT 1" );
+
+        $robots = new Robots_Txt();
+        $robots_status = $robots->get_status();
+        $has_llms_reference = isset( $robots_status['has_llms_reference'] ) ? $robots_status['has_llms_reference'] : false;
+
+        return [
+            'first_llm_visit' => $has_visit,
+            'llms_txt'        => file_exists( ABSPATH . 'llms.txt' ),
+            'email_reports'   => ! empty( get_option( 'llmagnet_report_email' ) ),
+            'robots_txt'      => $has_llms_reference,
+        ];
+    }
+
+    /**
+     * Build the full onboarding payload for REST / localize.
+     *
+     * @return array
+     */
+    private function build_onboarding_payload(): array {
+        $state    = $this->get_onboarding_state();
+        $steps    = $this->get_step_statuses();
+        $all_done = ! in_array( false, $steps, true );
+        $site_url = home_url( '/' );
+        $prompt   = sprintf( 'What is this site about? %s', $site_url );
+
+        // ?llmagnet_onboarding=reset  → force wizard open, keep real step statuses
+        // ?llmagnet_onboarding=fresh  → force wizard open with ALL steps uncompleted
+        $ob_param    = isset( $_GET['llmagnet_onboarding'] ) ? sanitize_text_field( $_GET['llmagnet_onboarding'] ) : '';
+        $force_reset = in_array( $ob_param, [ 'reset', 'fresh' ], true );
+        $force_fresh = $ob_param === 'fresh';
+
+        $display_steps = $force_fresh
+            ? [ 'first_llm_visit' => false, 'llms_txt' => false, 'email_reports' => false, 'robots_txt' => false ]
+            : $steps;
+
+        return [
+            'steps'        => $display_steps,
+            'completed'    => $force_reset ? false : (bool) $state['completed'],
+            'dismissed'    => $force_reset ? false : (bool) $state['dismissed'],
+            'step_links'   => [
+                'first_llm_visit' => 'https://chatgpt.com/?q=' . rawurlencode( $prompt ),
+                'llms_txt'        => home_url( '/llms.txt' ),
+                'email_reports'   => admin_url( 'admin.php?page=llmagnet-ai-seo-reports' ),
+                'robots_txt'      => admin_url( 'admin.php?page=llmagnet-ai-seo-content-settings' ),
+            ],
+            'step_prompts' => [
+                'first_llm_visit_primary'   => $prompt,
+                'first_llm_visit_secondary' => sprintf( 'What is the title of this page? %s', $site_url ),
+            ],
+            'site_url'     => $site_url,
+        ];
+    }
+
+    /**
+     * Register onboarding REST API routes.
+     *
+     * @return void
+     */
+    public function register_onboarding_rest_routes(): void {
+        register_rest_route( 'llm-analytics/v1', '/onboarding/status', [
+            'methods'             => 'GET',
+            'callback'            => [ $this, 'rest_onboarding_status' ],
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+        ] );
+
+        register_rest_route( 'llm-analytics/v1', '/onboarding/dismiss', [
+            'methods'             => 'POST',
+            'callback'            => [ $this, 'rest_onboarding_dismiss' ],
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+        ] );
+
+        register_rest_route( 'llm-analytics/v1', '/onboarding/complete', [
+            'methods'             => 'POST',
+            'callback'            => [ $this, 'rest_onboarding_complete' ],
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+        ] );
+
+        register_rest_route( 'llm-analytics/v1', '/onboarding/save-email', [
+            'methods'             => 'POST',
+            'callback'            => [ $this, 'rest_onboarding_save_email' ],
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+            'args'                => [
+                'email' => [
+                    'required'          => true,
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_email',
+                    'validate_callback' => function ( $param ) {
+                        return is_email( $param );
+                    },
+                ],
+            ],
+        ] );
+
+        register_rest_route( 'llm-analytics/v1', '/onboarding/skip-email', [
+            'methods'             => 'POST',
+            'callback'            => [ $this, 'rest_onboarding_skip_email' ],
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+        ] );
+    }
+
+    /**
+     * GET /onboarding/status
+     *
+     * @return \WP_REST_Response
+     */
+    public function rest_onboarding_status(): \WP_REST_Response {
+        return new \WP_REST_Response( $this->build_onboarding_payload(), 200 );
+    }
+
+    /**
+     * POST /onboarding/dismiss
+     *
+     * @return \WP_REST_Response
+     */
+    public function rest_onboarding_dismiss(): \WP_REST_Response {
+        $state              = $this->get_onboarding_state();
+        $state['dismissed'] = true;
+        update_option( 'llmagnet_onboarding_state', $state );
+
+        return new \WP_REST_Response( [ 'success' => true ], 200 );
+    }
+
+    /**
+     * POST /onboarding/complete
+     *
+     * @return \WP_REST_Response
+     */
+    public function rest_onboarding_complete(): \WP_REST_Response {
+        $state              = $this->get_onboarding_state();
+        $state['completed'] = true;
+        update_option( 'llmagnet_onboarding_state', $state );
+
+        return new \WP_REST_Response( [ 'success' => true ], 200 );
+    }
+
+    /**
+     * POST /onboarding/save-email
+     *
+     * @param \WP_REST_Request $request The REST request.
+     * @return \WP_REST_Response
+     */
+    public function rest_onboarding_save_email( \WP_REST_Request $request ): \WP_REST_Response {
+        $email = $request->get_param( 'email' );
+
+        if ( ! is_email( $email ) ) {
+            return new \WP_REST_Response( [
+                'success' => false,
+                'message' => 'Invalid email address',
+            ], 400 );
+        }
+
+        update_option( 'llmagnet_report_email', sanitize_email( $email ) );
+
+        $state                       = $this->get_onboarding_state();
+        $state['steps']['email_reports'] = true;
+        update_option( 'llmagnet_onboarding_state', $state );
+
+        return new \WP_REST_Response( [
+            'success' => true,
+            'message' => 'Email saved successfully',
+        ], 200 );
+    }
+
+    /**
+     * POST /onboarding/skip-email
+     *
+     * @return \WP_REST_Response
+     */
+    public function rest_onboarding_skip_email(): \WP_REST_Response {
+        $state                       = $this->get_onboarding_state();
+        $state['steps']['email_reports'] = true;
+        update_option( 'llmagnet_onboarding_state', $state );
+
+        return new \WP_REST_Response( [ 'success' => true ], 200 );
     }
 } 

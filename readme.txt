@@ -3,7 +3,7 @@ Contributors: llmagnet
 Tags: llm, ai, aio, seo, analytics
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 3.1.41
+Stable tag: 3.2.0
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,6 +16,8 @@ Try now [Free Demo](https://tastewp.com/create/NMS/8.0/6.8.2/llmagnet-llm-txt-ge
 
 **LLMagnet** is the complete AI visibility solution for WordPress. As AI assistants like ChatGPT, Claude, and Perplexity become the new discovery layer, your site needs to be optimized for them—not just Google.
 
+With full support for both llms.txt and llms-full.txt formats, seamless integration with RankMath and Yoast SEO, and an intelligent recommendations system, LLMagnet ensures your content is discovered and properly represented by AI crawlers.
+
 
 https://www.youtube.com/watch?v=hhN-J5OFTQM
 
@@ -23,23 +25,29 @@ https://www.youtube.com/watch?v=hhN-J5OFTQM
 
 AI bots are already visiting your site. The question is: are they understanding your content? LLMagnet ensures your WordPress site speaks the language of AI crawlers through:
 
-- **llms.txt Protocol** – The emerging standard for AI-readable site maps
+- **llms.txt & llms-full.txt Protocol** – Full support for AI-readable site maps with extended metadata
 - **Real-time Bot Analytics** – See which AI models visit your content
+- **Smart Recommendations** – Get actionable suggestions to improve AI visibility
+- **SEO Plugin Compatibility** – Works seamlessly with RankMath and Yoast SEO
 - **WooCommerce Integration** – Track AI-driven product discovery and revenue
 
 == Key Features ==
 
 = AI-Ready Content =
-* Auto-generates `/llms.txt` at your site root for AI crawler discovery
+* Auto-generates `/llms.txt` and `/llms-full.txt` at your site root for AI crawler discovery
+* Full support for llms-full.txt format with extended metadata
 * Creates clean Markdown exports of your content in `/llms-docs/`
 * Supports posts, pages, products, and custom post types
 * Smart auto-updates on content changes + daily sync
+* Automatic robots.txt integration for proper AI crawler guidance
 
 = Powerful Analytics Dashboard =
 * Track visits from ChatGPT, Claude, Perplexity, Gemini, Grok, and more
 * Interactive charts showing bot activity over time
 * Click tracking via UTM parameters to measure real engagement
 * Site-wide Visibility Score with actionable insights
+* Smart recommendations system for improving AI visibility
+* Real-time suggestions for meeting AI crawler standards
 
 = WooCommerce Commerce Analytics (PRO) =
 * **Product Visibility Scores** – AI-readiness rating for each product
@@ -60,12 +68,21 @@ For WooCommerce stores, LLMagnet brings the future of AI commerce today. Aligned
 
 == How It Works ==
 
-1. **Install & Activate** – LLMagnet starts working immediately
+1. **Install & Activate** – LLMagnet starts working immediately with guided onboarding
 2. **Configure Content** – Choose which post types to include
-3. **Auto-Generation** – llms.txt and Markdown files are created and maintained
+3. **Auto-Generation** – llms.txt, llms-full.txt and Markdown files are created and maintained
 4. **Track AI Visits** – See which bots discover your content
-5. **Optimize Products** – Improve visibility scores for better AI recommendations
-6. **Measure Revenue** – Connect AI traffic to actual conversions (WooCommerce)
+5. **Follow Recommendations** – Get actionable suggestions to improve AI visibility
+6. **Optimize Products** – Improve visibility scores for better AI recommendations
+7. **Measure Revenue** – Connect AI traffic to actual conversions (WooCommerce)
+
+== SEO Plugin Compatibility ==
+
+LLMagnet works seamlessly alongside your existing SEO setup:
+* **Full RankMath Integration** – Respects noindex settings and SEO configurations
+* **Complete Yoast SEO Support** – Works with all Yoast meta settings
+* **Smart robots.txt Management** – Automatically registers llms.txt and llms-full.txt
+* No conflicts with your current SEO workflow
 
 == AIO / GEO / AEO Benefits ==
 
@@ -108,6 +125,15 @@ It combines Bot Visibility (70%) – how often AI bots visit your product – wi
 
 == Changelog ==
 
+= 3.2.0 =
+* Added full llms-full.txt support with extended metadata
+* Enhanced llms.txt format with improved structure
+* Automatic robots.txt integration for AI crawler guidance
+* Full compatibility with RankMath and Yoast SEO
+* New recommendations system with actionable visibility improvements
+* Enhanced onboarding wizard with better user guidance
+* Smart suggestions for meeting AI crawler standards
+
 = 3.1.4 =
 * WooCommerce Commerce Analytics (Plus & Enterprise)
 * Product Visibility Score with optimization recommendations
@@ -140,6 +166,9 @@ It combines Bot Visibility (70%) – how often AI bots visit your product – wi
 * Initial release
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+Enhanced AI visibility features: llms-full.txt support, RankMath/Yoast compatibility, smart recommendations system, and improved onboarding. Recommended for all users.
 
 = 3.1.3 =
 Major update: WooCommerce analytics, Product Visibility Scores, and AI Revenue Funnel tracking. Upgrade recommended for all e-commerce sites.

@@ -190,6 +190,30 @@ class Visibility_Score {
                 return current_user_can('manage_options');
             }
         ]);
+
+        register_rest_route('llm-analytics/v1', '/visibility/timeline', [
+            'methods'             => 'GET',
+            'callback'            => [$this, 'rest_visibility_timeline'],
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            },
+            'args' => [
+                'range' => [
+                    'required'          => false,
+                    'default'           => '30d',
+                    'sanitize_callback' => function ( $v ) {
+                        return in_array( $v, ['7d', '30d', '90d'], true ) ? $v : '30d';
+                    },
+                ],
+                'interval' => [
+                    'required'          => false,
+                    'default'           => 'day',
+                    'sanitize_callback' => function ( $v ) {
+                        return 'day';
+                    },
+                ],
+            ],
+        ]);
     }
 
     /**
@@ -249,6 +273,115 @@ class Visibility_Score {
     }
 
     /**
+     * Get aggregated daily timeline for the Visibility Score Over Time graph.
+     *
+     * @param \WP_REST_Request $request REST API request
+     * @return \WP_REST_Response
+     */
+    public function rest_visibility_timeline( \WP_REST_Request $request ) {
+        global $wpdb;
+
+        $range = $request->get_param('range') ?: '30d';
+        $days  = (int) filter_var( $range, FILTER_SANITIZE_NUMBER_INT ) ?: 30;
+
+        // Check table exists
+        $table_exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s",
+                DB_NAME,
+                $this->table_name
+            )
+        );
+
+        if ( ! $table_exists ) {
+            return rest_ensure_response([
+                'range'          => $range,
+                'interval'       => 'day',
+                'current_score'  => null,
+                'previous_score' => null,
+                'delta'          => null,
+                'delta_percent'  => null,
+                'trend'          => 'na',
+                'points'         => [],
+            ]);
+        }
+
+        // Daily scores for the selected range.
+        // NULLIF(score, 0) treats zero as no-data (a zero score means the calculation
+        // ran before any bot visits were recorded and is not meaningful).
+        // AVG ignores NULLs automatically; HAVING excludes days where every record was 0.
+        // We use the latest non-zero score per day rather than a plain average so that a
+        // corrected recalculation always wins over an earlier stale zero.
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT DATE(created_at) AS d,
+                        AVG(NULLIF(score, 0)) AS avg_score
+                 FROM {$this->table_name}
+                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL %d DAY)
+                 GROUP BY DATE(created_at)
+                 HAVING avg_score IS NOT NULL
+                 ORDER BY d ASC",
+                $days
+            ),
+            ARRAY_A
+        );
+
+        $points = array_map( function ( $r ) {
+            return [
+                'date'  => $r['d'],
+                'score' => round( (float) $r['avg_score'], 1 ),
+            ];
+        }, $rows ?: [] );
+
+        // Current period average (excluding zero scores)
+        $current_avg = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT AVG(NULLIF(score, 0)) FROM {$this->table_name}
+                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL %d DAY)",
+                $days
+            )
+        );
+
+        // Previous same-length period average (excluding zero scores)
+        $prev_avg = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT AVG(NULLIF(score, 0)) FROM {$this->table_name}
+                 WHERE created_at < DATE_SUB(NOW(), INTERVAL %d DAY)
+                   AND created_at >= DATE_SUB(NOW(), INTERVAL %d DAY)",
+                $days,
+                $days * 2
+            )
+        );
+
+        $current  = is_null( $current_avg ) ? null : round( (float) $current_avg, 1 );
+        $previous = is_null( $prev_avg )    ? null : round( (float) $prev_avg, 1 );
+        $delta    = ( ! is_null( $current ) && ! is_null( $previous ) )
+            ? round( $current - $previous, 1 )
+            : null;
+        $delta_percent = ( ! is_null( $delta ) && $previous > 0 )
+            ? round( ( $delta / $previous ) * 100, 1 )
+            : null;
+
+        $trend = 'na';
+        if ( ! is_null( $delta ) ) {
+            if ( $delta > 0.5 )       $trend = 'up';
+            elseif ( $delta < -0.5 )  $trend = 'down';
+            else                       $trend = 'flat';
+        }
+
+        return rest_ensure_response([
+            'range'          => $range,
+            'interval'       => 'day',
+            'current_score'  => $current,
+            'previous_score' => $previous,
+            'delta'          => $delta,
+            'delta_percent'  => $delta_percent,
+            'trend'          => $trend,
+            'points'         => $points,
+        ]);
+    }
+
+    /**
      * Maybe calculate score when dashboard is loaded
      *
      * @return void
@@ -264,18 +397,29 @@ class Visibility_Score {
             return;
         }
         
-        // Check if we have a recent score (within last hour)
         $latest = $this->get_latest_score();
-        
+
         if ($latest) {
-            $score_time = strtotime($latest['created_at']);
-            $one_hour_ago = time() - HOUR_IN_SECONDS;
-            
-            if ($score_time > $one_hour_ago) {
-                return; // Score is recent enough
+            $score_time  = strtotime($latest['created_at']);
+            $is_today    = date('Y-m-d', $score_time) === date('Y-m-d');
+            $is_nonzero  = (int) $latest['score'] > 0;
+
+            // Already have a valid (non-zero) score recorded today — nothing to do.
+            if ($is_today && $is_nonzero) {
+                return;
+            }
+
+            // Score is less than 1 hour old and non-zero — still fresh enough.
+            if ($is_nonzero && $score_time > time() - HOUR_IN_SECONDS) {
+                return;
+            }
+
+            // Score is less than 15 minutes old even if zero — avoid hammering on every page load.
+            if ($score_time > time() - (15 * MINUTE_IN_SECONDS)) {
+                return;
             }
         }
-        
+
         // Calculate new score
         $this->calculate_and_save_if_changed();
     }

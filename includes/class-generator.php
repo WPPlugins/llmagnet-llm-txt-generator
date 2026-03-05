@@ -39,6 +39,17 @@ class Generator {
         // Keep old fields for backward compatibility
         'llm_response_image_id' => 0,
         'llm_response_image_position' => 'after',
+        // LLMs.txt enhancement settings
+        'llms_txt_custom_intro' => '',
+        'llms_txt_show_excerpts' => true,
+        'llms_txt_excerpt_length' => 150,
+        'llms_txt_max_per_section' => 50,
+        'llms_txt_show_prices' => true,
+        'llms_txt_group_by_type' => true,
+        'llms_txt_show_author' => true,
+        // LLMs-full.txt settings (Pro+ only)
+        'generate_full' => false,
+        'llms_full_max_posts' => 200,
     ];
 
     /**
@@ -211,6 +222,9 @@ class Generator {
 
         // Generate Markdown files
         $this->generate_markdown_files();
+
+        // Generate llms-full.txt (Pro+ only)
+        $this->generate_llms_full();
         
         return true;
     }
@@ -277,104 +291,255 @@ class Generator {
     }
 
     /**
+     * Build the structured header block for llms.txt
+     *
+     * @return string
+     */
+    private function build_header(): string {
+        $settings = $this->get_settings();
+        $site_name = get_bloginfo('name');
+        $intro = !empty($settings['llms_txt_custom_intro']) 
+            ? $settings['llms_txt_custom_intro'] 
+            : get_bloginfo('description');
+        
+        $header = "# " . $site_name . "\n\n";
+        $header .= "> " . $intro . "\n\n";
+        $header .= "**URL:** " . home_url() . "\n";
+        $header .= "**Language:** " . get_locale() . "\n";
+        $header .= "**Last Updated:** " . current_time('Y-m-d') . "\n\n";
+        
+        return $header;
+    }
+
+    /**
+     * Build a content section for a specific post type
+     *
+     * @param string $post_type The post type to query
+     * @param int    $max       Maximum posts to include
+     * @return string
+     */
+    private function build_section(string $post_type, int $max = 50): string {
+        $settings = $this->get_settings();
+        $show_excerpts = $settings['llms_txt_show_excerpts'] ?? true;
+        $excerpt_words = 30;
+        
+        $post_type_obj = get_post_type_object($post_type);
+        $label = $post_type === 'post' 
+            ? 'Blog Posts' 
+            : ($post_type_obj ? $post_type_obj->labels->name : ucwords(str_replace('_', ' ', $post_type)));
+        
+        $query = new \WP_Query([
+            'post_type'      => $post_type,
+            'post_status'    => 'publish',
+            'posts_per_page' => $max,
+            'orderby'        => 'modified',
+            'order'          => 'DESC',
+        ]);
+        
+        if (!$query->have_posts()) {
+            return '';
+        }
+        
+        $output = "## $label\n\n";
+        
+        foreach ($query->posts as $post) {
+            $title = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $permalink = get_permalink($post);
+            $output .= "- [$title]($permalink)";
+            
+            if ($show_excerpts) {
+                $excerpt = get_the_excerpt($post);
+                if (empty($excerpt)) {
+                    $excerpt = $post->post_content;
+                }
+                $excerpt = wp_strip_all_tags($excerpt);
+                $excerpt = wp_trim_words($excerpt, $excerpt_words, '...');
+                $excerpt = html_entity_decode($excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $output .= ": " . $excerpt;
+            }
+            
+            $output .= "\n";
+        }
+        
+        return $output . "\n";
+    }
+
+    /**
+     * Build the WooCommerce products section with optional pricing
+     *
+     * @param int $max Maximum products to include
+     * @return string
+     */
+    private function build_woocommerce_section(int $max = 50): string {
+        $settings = $this->get_settings();
+        $show_excerpts = $settings['llms_txt_show_excerpts'] ?? true;
+        $show_prices = $settings['llms_txt_show_prices'] ?? true;
+        $excerpt_words = 30;
+        
+        $query = new \WP_Query([
+            'post_type'      => 'product',
+            'post_status'    => 'publish',
+            'posts_per_page' => $max,
+            'orderby'        => 'modified',
+            'order'          => 'DESC',
+        ]);
+        
+        if (!$query->have_posts()) {
+            return '';
+        }
+        
+        $output = "## Products\n\n";
+        
+        foreach ($query->posts as $post) {
+            $title = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $permalink = get_permalink($post);
+            $output .= "- [$title]($permalink)";
+            
+            $parts = [];
+            
+            if ($show_excerpts) {
+                $excerpt = get_the_excerpt($post);
+                if (empty($excerpt)) {
+                    $excerpt = $post->post_content;
+                }
+                $excerpt = wp_strip_all_tags($excerpt);
+                $excerpt = wp_trim_words($excerpt, $excerpt_words, '...');
+                $excerpt = html_entity_decode($excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if (!empty($excerpt)) {
+                    $parts[] = $excerpt;
+                }
+            }
+            
+            if ($show_prices) {
+                $price = get_post_meta($post->ID, '_price', true);
+                if (!empty($price) && is_numeric($price)) {
+                    $currency_symbol = function_exists('get_woocommerce_currency_symbol') 
+                        ? html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                        : '$';
+                    $parts[] = "Price: " . $currency_symbol . number_format((float)$price, 2);
+                }
+            }
+            
+            if (!empty($parts)) {
+                $output .= ": " . implode(' | ', $parts);
+            }
+            
+            $output .= "\n";
+        }
+        
+        return $output . "\n";
+    }
+
+    /**
+     * Build a legacy flat list (for backward compatibility when group_by_type is disabled)
+     *
+     * @param array $post_types Post types to include
+     * @param int   $max        Maximum items
+     * @return string
+     */
+    private function build_legacy_flat_list(array $post_types, int $max = 50): string {
+        $settings = $this->get_settings();
+        $show_excerpts = $settings['llms_txt_show_excerpts'] ?? true;
+        $excerpt_words = 30;
+        
+        $output = "## Content\n\n";
+        
+        $query = new \WP_Query([
+            'post_type'      => $post_types,
+            'post_status'    => 'publish',
+            'posts_per_page' => $max,
+            'orderby'        => 'modified',
+            'order'          => 'DESC',
+        ]);
+        
+        foreach ($query->posts as $post) {
+            $title = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $permalink = get_permalink($post);
+            $output .= "- [$title]($permalink)";
+            
+            if ($show_excerpts) {
+                $excerpt = get_the_excerpt($post);
+                if (empty($excerpt)) {
+                    $excerpt = $post->post_content;
+                }
+                $excerpt = wp_strip_all_tags($excerpt);
+                $excerpt = wp_trim_words($excerpt, $excerpt_words, '...');
+                $excerpt = html_entity_decode($excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $output .= ": " . $excerpt;
+            }
+            
+            $output .= "\n";
+        }
+        
+        return $output . "\n";
+    }
+
+    /**
+     * Build the about/contact section
+     *
+     * @return string
+     */
+    private function build_about(): string {
+        $output = "## About\n\n";
+        
+        $admin_user = get_users(['role' => 'administrator', 'number' => 1]);
+        if (!empty($admin_user)) {
+            $display_name = $admin_user[0]->display_name;
+            if (!empty($display_name)) {
+                $output .= "**Author:** " . esc_html($display_name) . "\n";
+            }
+        }
+        
+        $contact_page = get_page_by_path('contact');
+        if (!$contact_page) {
+            $contact_page = get_page_by_path('contact-us');
+        }
+        
+        if ($contact_page) {
+            $contact_url = get_permalink($contact_page);
+            $output .= "**Contact:** " . esc_url($contact_url) . "\n";
+        }
+        
+        return $output . "\n";
+    }
+
+    /**
      * Generate llms.txt content
      *
      * @return string
      */
     private function generate_llms_txt_content() {
-        $site_title = get_bloginfo('name');
-        $site_tagline = get_bloginfo('description');
-        
-        $content = "# What this site is about\n";
-        $content .= "*Title:* {$site_title}\n";
-        $content .= "*Tagline:* {$site_tagline}\n\n";
-        
-        // Add key sections
-        $content .= "# Key sections\n";
-        
-        // Add home page
-        $content .= "- /   — " . get_bloginfo('name') . "\n";
-        
-        // Add blog page if exists
-        $blog_page_id = get_option('page_for_posts');
-        if ($blog_page_id) {
-            $blog_page = get_post($blog_page_id);
-            $content .= "- " . str_replace(home_url(), '', get_permalink($blog_page_id)) . "   — " . $blog_page->post_title . "\n";
-        }
-        
-        // Get settings to determine which post types to include
         $settings = $this->get_settings();
-        $post_types = $settings['post_types'];
+        $post_types = $settings['post_types'] ?? ['post', 'page'];
+        $max_per_section = $settings['llms_txt_max_per_section'] ?? 50;
+        $group_by_type = $settings['llms_txt_group_by_type'] ?? true;
+        $show_author = $settings['llms_txt_show_author'] ?? true;
         
-        // Add important pages and posts from all selected post types
-        $added_items = 0;
-        $max_items = 15; // Increase the limit to accommodate more content types
+        $content = $this->build_header();
         
-        // First add top-level pages (for backward compatibility)
-        $pages = get_pages([
-            'sort_column' => 'menu_order',
-            'parent' => 0,
-        ]);
-        
-        foreach ($pages as $page) {
-            if ($added_items >= $max_items) {
-                break;
-            }
-            
-            if ($page->ID != $blog_page_id && $page->post_parent == 0) {
-                $content .= "- " . str_replace(home_url(), '', get_permalink($page->ID)) . "   - " . $page->post_title . "\n";
-                $added_items++;
-            }
-        }
-        
-        // Now add posts from each selected post type (except 'page' which we already handled)
-        foreach ($post_types as $post_type) {
-            if ($post_type === 'page') {
-                continue; // Skip pages as we've already added them
-            }
-            
-            // Get post type object to display its label
-            $post_type_obj = get_post_type_object($post_type);
-            if (!$post_type_obj) {
-                continue;
-            }
-            
-            // Add post type header
-            $content .= "\n## " . $post_type_obj->labels->name . "\n";
-            
-            // Get recent posts of this type
-            $posts = get_posts([
-                'post_type' => $post_type,
-                'posts_per_page' => 5,
-                'orderby' => 'date',
-                'order' => 'DESC',
-            ]);
-            
-            if (empty($posts)) {
-                $content .= "- No published content\n";
-                continue;
-            }
-            
-            foreach ($posts as $post) {
-                if ($added_items >= $max_items) {
-                    break 2; // Break out of both loops if we've reached the limit
+        if ($group_by_type) {
+            foreach ($post_types as $post_type) {
+                if ($post_type === 'product' && WooCommerce::is_active()) {
+                    $content .= $this->build_woocommerce_section($max_per_section);
+                } else {
+                    $content .= $this->build_section($post_type, $max_per_section);
                 }
-                
-                $content .= "- " . str_replace(home_url(), '', get_permalink($post->ID)) . "   - " . $post->post_title . "\n";
-                $added_items++;
             }
+        } else {
+            $content .= $this->build_legacy_flat_list($post_types, $max_per_section);
         }
         
-        $content .= "\n# Markdown exports (clean text)\n";
-        
-        // Get exported Markdown files
+        $content .= "## Markdown Exports\n\n";
         $markdown_files = $this->get_markdown_files();
         foreach ($markdown_files as $file) {
             $content .= "- " . $file . "\n";
         }
+        $content .= "\n";
         
-        // Check if we should include post images (premium feature)
-        $settings = $this->get_settings();
+        if ($show_author) {
+            $content .= $this->build_about();
+        }
+        
         $include_images = !empty($settings['include_images']);
         
         // Only include images if this is a premium user and the setting is enabled
@@ -1010,6 +1175,135 @@ class Generator {
         return get_transient(self::TRANSIENT_NAME);
     }
     
+    /**
+     * Generate llms-full.txt with complete post content (Pro+ only)
+     *
+     * @return bool
+     */
+    public function generate_llms_full(): bool {
+        if (function_exists('lltg_fs') && lltg_fs()->is_free_plan()) {
+            return false;
+        }
+
+        $settings = $this->get_settings();
+        if (empty($settings['generate_full'])) {
+            return false;
+        }
+
+        global $wp_filesystem;
+        if (!$this->init_filesystem()) {
+            return false;
+        }
+
+        $post_types = $settings['post_types'] ?? ['post', 'page'];
+        $max_posts  = $settings['llms_full_max_posts'] ?? 200;
+
+        $query = new \WP_Query([
+            'post_type'      => $post_types,
+            'post_status'    => 'publish',
+            'posts_per_page' => $max_posts,
+            'orderby'        => 'modified',
+            'order'          => 'DESC',
+        ]);
+
+        $post_count = count($query->posts);
+        $content = $this->build_full_header($post_count);
+
+        foreach ($query->posts as $post) {
+            $content .= $this->build_full_post_block($post);
+        }
+
+        if (!mb_check_encoding($content, 'UTF-8')) {
+            $content = mb_convert_encoding($content, 'UTF-8', mb_detect_encoding($content));
+        }
+
+        $content = "\xEF\xBB\xBF" . $content;
+
+        $path = $this->get_root_path() . 'llms-full.txt';
+        $result = $wp_filesystem->put_contents($path, $content, FS_CHMOD_FILE);
+
+        if ($result) {
+            $file_size = strlen($content);
+            update_option('llmagnet_llms_full_post_count', $post_count);
+            update_option('llmagnet_llms_full_file_size', $file_size);
+
+            if ($file_size > 5 * 1024 * 1024) {
+                $size_mb = round($file_size / (1024 * 1024), 1);
+                update_option('llmagnet_llms_full_size_warning', $size_mb);
+            } else {
+                delete_option('llmagnet_llms_full_size_warning');
+            }
+        }
+
+        return (bool) $result;
+    }
+
+    /**
+     * Build the header block for llms-full.txt
+     *
+     * @param int $post_count Number of posts included
+     * @return string
+     */
+    private function build_full_header(int $post_count): string {
+        $site_name = get_bloginfo('name');
+        $header  = "# " . $site_name . " — Full Content\n\n";
+        $header .= "> Complete content index for LLM consumption\n";
+        $header .= "> Generated: " . current_time('Y-m-d') . " | Posts: " . $post_count . "\n\n";
+        $header .= "---\n\n";
+        return $header;
+    }
+
+    /**
+     * Build a full content block for a single post in llms-full.txt
+     *
+     * @param \WP_Post $post The post object
+     * @return string
+     */
+    private function build_full_post_block(\WP_Post $post): string {
+        $raw = apply_filters('the_content', $post->post_content);
+        $text = wp_strip_all_tags($raw);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return "## " . get_the_title($post) . "\n"
+             . "URL: " . get_permalink($post) . "\n"
+             . "Type: " . $post->post_type . "\n"
+             . "Modified: " . get_the_modified_date('Y-m-d', $post) . "\n\n"
+             . trim($text) . "\n\n---\n\n";
+    }
+
+    /**
+     * Get llms-full.txt file info for dashboard display
+     *
+     * @return array{exists: bool, size: int, size_formatted: string, post_count: int, warning: float|null}
+     */
+    public function get_llms_full_info(): array {
+        $path = $this->get_root_path() . 'llms-full.txt';
+        $exists = file_exists($path);
+
+        return [
+            'exists' => $exists,
+            'size' => $exists ? filesize($path) : 0,
+            'size_formatted' => $exists ? $this->format_file_size(filesize($path)) : '0 B',
+            'post_count' => (int) get_option('llmagnet_llms_full_post_count', 0),
+            'warning' => get_option('llmagnet_llms_full_size_warning', null),
+        ];
+    }
+
+    /**
+     * Format bytes to human-readable file size
+     *
+     * @param int $bytes File size in bytes
+     * @return string Formatted size string
+     */
+    private function format_file_size(int $bytes): string {
+        if ($bytes >= 1024 * 1024) {
+            return round($bytes / (1024 * 1024), 1) . ' MB';
+        } elseif ($bytes >= 1024) {
+            return round($bytes / 1024, 1) . ' KB';
+        }
+        return $bytes . ' B';
+    }
+
     /**
      * Count posts that will be exported based on current settings
      *

@@ -584,9 +584,9 @@ class Product_Details {
         $start_date = date('Y-m-d H:i:s', strtotime("-{$range_days} days"));
 
         $query = $wpdb->prepare(
-            "SELECT bot_name, visited_at FROM {$this->visits_table}
-            WHERE page_path = %s AND visited_at >= %s
-            ORDER BY visited_at DESC",
+            "SELECT bot_name, visit_time FROM {$this->visits_table}
+            WHERE page_path = %s AND visit_time >= %s
+            ORDER BY visit_time DESC",
             $product_path,
             $start_date
         );
@@ -653,7 +653,7 @@ class Product_Details {
         }
 
         // Calculate days since last visit
-        $last_visit = strtotime($bot_visits[0]['visited_at']);
+        $last_visit = strtotime($bot_visits[0]['visit_time']);
         $days_since_last = max(0, floor((time() - $last_visit) / DAY_IN_SECONDS));
 
         $recency_score = max(0, 100 - ($days_since_last * 5));
@@ -663,7 +663,7 @@ class Product_Details {
         $recent_visits = 0;
 
         foreach ($bot_visits as $visit) {
-            if (strtotime($visit['visited_at']) >= $recent_cutoff) {
+            if (strtotime($visit['visit_time']) >= $recent_cutoff) {
                 $recent_visits++;
             }
         }

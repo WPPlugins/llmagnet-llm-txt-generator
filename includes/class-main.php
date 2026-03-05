@@ -14,6 +14,7 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-visibility-score.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-attribution.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-product-analytics.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-robots-txt.php';
 
 /**
  * Main plugin class
@@ -69,6 +70,13 @@ class Main {
     private $woocommerce;
 
     /**
+     * Robots_Txt instance
+     *
+     * @var Robots_Txt
+     */
+    private $robots_txt;
+
+    /**
      * Initialize the plugin
      *
      * @return void
@@ -97,9 +105,8 @@ class Main {
         $this->analytics->init();
         
         // Initialize admin with the analytics instance
-        if (is_admin()) {
-            $this->admin = new Admin($this->generator, $this->analytics);
-        }
+        // Always initialize Admin to ensure REST routes are registered
+        $this->admin = new Admin($this->generator, $this->analytics);
 
         // Initialize cron with visibility score instance
         $this->visibility_score = new Visibility_Score();
@@ -123,6 +130,10 @@ class Main {
         global $llmagnet_visibility_score;
         $llmagnet_visibility_score = $this->visibility_score;
 
+        // Initialize robots.txt integration
+        $this->robots_txt = new Robots_Txt();
+        $this->robots_txt->init();
+
         // Initialize WooCommerce integration
         $this->woocommerce = new WooCommerce();
         $this->woocommerce->init();
@@ -144,9 +155,26 @@ class Main {
         // Post update hook to regenerate files
         add_action('post_updated', [$this->generator, 'maybe_regenerate'], 10, 2);
         
+        // Add llms.txt link tag to wp_head for discoverability
+        add_action('wp_head', [$this, 'add_llms_txt_link_tag']);
+        
         // Register WP-CLI commands if available
         if (defined('WP_CLI') && WP_CLI) {
             $this->register_cli_commands();
+        }
+    }
+
+    /**
+     * Add llms.txt link tag to the head section
+     *
+     * @return void
+     */
+    public function add_llms_txt_link_tag() {
+        echo '<link rel="alternate" type="text/plain" href="' . esc_url(home_url('/llms.txt')) . '">' . "\n";
+
+        $llms_full_path = trailingslashit(ABSPATH) . 'llms-full.txt';
+        if (file_exists($llms_full_path)) {
+            echo '<link rel="alternate" type="text/plain" href="' . esc_url(home_url('/llms-full.txt')) . '">' . "\n";
         }
     }
 

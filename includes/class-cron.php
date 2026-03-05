@@ -52,7 +52,7 @@ class Cron {
      * @return void
      */
     public function init() {
-        // Add cron hook for daily generation
+        // Add cron hook for daily generation (includes llms-full.txt via generate_all)
         add_action('llmagnet_ai_seo_daily_event', [$this->generator, 'generate_all']);
         
         // Add cron hook for daily visibility score calculation
