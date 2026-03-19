@@ -19,6 +19,11 @@ $required_files = [
     dirname(__FILE__) . '/includes/class-admin.php',
     dirname(__FILE__) . '/includes/class-cron.php',
     dirname(__FILE__) . '/includes/class-cli.php',
+    dirname(__FILE__) . '/includes/class-lifecycle-helpers.php',
+    dirname(__FILE__) . '/includes/class-brevo-client.php',
+    dirname(__FILE__) . '/includes/class-email-state.php',
+    dirname(__FILE__) . '/includes/class-email-log.php',
+    dirname(__FILE__) . '/includes/class-lifecycle-emails.php',
 ];
 
 foreach ($required_files as $file) {
@@ -41,10 +46,14 @@ foreach ($required_files as $file) {
 // Check if classes exist
 $required_classes = [
     'LLMagnet_AI_SEO_Optimizer\Main',
-'LLMagnet_AI_SEO_Optimizer\Generator',
-'LLMagnet_AI_SEO_Optimizer\Admin',
-'LLMagnet_AI_SEO_Optimizer\Cron',
-'LLMagnet_AI_SEO_Optimizer\CLI',
+    'LLMagnet_AI_SEO_Optimizer\Generator',
+    'LLMagnet_AI_SEO_Optimizer\Admin',
+    'LLMagnet_AI_SEO_Optimizer\Cron',
+    'LLMagnet_AI_SEO_Optimizer\CLI',
+    'LLMagnet\Lifecycle\Brevo_Client',
+    'LLMagnet\Lifecycle\Email_State',
+    'LLMagnet\Lifecycle\Email_Log',
+    'LLMagnet\Lifecycle\Lifecycle_Emails',
 ];
 
 foreach ($required_classes as $class) {

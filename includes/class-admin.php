@@ -3357,6 +3357,7 @@ class Admin {
     public function rest_onboarding_dismiss(): \WP_REST_Response {
         $state              = $this->get_onboarding_state();
         $state['dismissed'] = true;
+        $state['completed'] = true;
         update_option( 'llmagnet_onboarding_state', $state );
 
         return new \WP_REST_Response( [ 'success' => true ], 200 );
@@ -3371,6 +3372,7 @@ class Admin {
         $state              = $this->get_onboarding_state();
         $state['completed'] = true;
         update_option( 'llmagnet_onboarding_state', $state );
+        do_action( 'llmagnet_onboarding_completed' );
 
         return new \WP_REST_Response( [ 'success' => true ], 200 );
     }

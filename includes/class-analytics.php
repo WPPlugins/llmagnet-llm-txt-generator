@@ -391,6 +391,7 @@ class Analytics {
      */
     private function log_bot_visit($bot_name, $user_agent, $page_path = '', $page_title = '') {
         global $wpdb;
+        $is_first_bot_visit = ! (bool) $wpdb->get_var( "SELECT id FROM {$this->table_name} LIMIT 1" );
         
         // Sanitize page path - use wp_strip_all_tags to preserve Hebrew/Unicode characters
         // Don't use sanitize_text_field as it can corrupt non-ASCII characters
@@ -430,6 +431,17 @@ class Analytics {
         
         if ($result === false) {
             error_log('LLM Bot Database Insert Failed: ' . $wpdb->last_error);
+        } elseif ($is_first_bot_visit) {
+            do_action(
+                'llmagnet_first_bot_visit_detected',
+                [
+                    'bot_name'   => $bot_name,
+                    'page_path'  => $page_path,
+                    'page_title' => $page_title,
+                    'visit_time' => current_time('timestamp'),
+                    'user_agent' => $user_agent,
+                ]
+            );
         }
         
         return $result !== false;

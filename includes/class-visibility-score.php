@@ -936,7 +936,11 @@ class Visibility_Score {
             ],
             ['%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d']
         );
-        
+
+        if ( $result !== false ) {
+            do_action( 'llmagnet_visibility_score_updated', (int) round( $score_data['score'] ) );
+        }
+
         return $result !== false;
     }
 

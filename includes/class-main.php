@@ -16,6 +16,13 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-product-analytics.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-robots-txt.php';
 
+// Lifecycle emails classes
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-helpers.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-client.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-state.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-log.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-emails.php';
+
 /**
  * Main plugin class
  */
@@ -77,6 +84,27 @@ class Main {
     private $robots_txt;
 
     /**
+     * Lifecycle Emails instance
+     *
+     * @var \LLMagnet\Lifecycle\Lifecycle_Emails
+     */
+    private $lifecycle_emails;
+
+    /**
+     * Email State instance
+     *
+     * @var \LLMagnet\Lifecycle\Email_State
+     */
+    private $email_state;
+
+    /**
+     * Brevo Client instance
+     *
+     * @var \LLMagnet\Lifecycle\Brevo_Client
+     */
+    private $brevo_client;
+
+    /**
      * Initialize the plugin
      *
      * @return void
@@ -117,6 +145,20 @@ class Main {
         
         // Initialize email reports
         $this->email_reports = new Email_Reports($this->analytics);
+        
+        // Initialize lifecycle emails components
+        $this->brevo_client = new \LLMagnet\Lifecycle\Brevo_Client();
+        $this->email_state = new \LLMagnet\Lifecycle\Email_State();
+        $email_log = new \LLMagnet\Lifecycle\Email_Log();
+        
+        $this->lifecycle_emails = new \LLMagnet\Lifecycle\Lifecycle_Emails(
+            $this->brevo_client,
+            $this->email_state,
+            $email_log,
+            $this->analytics,
+            $this->visibility_score
+        );
+        $this->lifecycle_emails->init();
         
         // Make the email reports instance globally accessible
         global $llmagnet_email_reports;
@@ -184,6 +226,6 @@ class Main {
      * @return void
      */
     private function register_cli_commands() {
-        \WP_CLI::add_command('llmagnet-ai-seo', new CLI($this->generator));
+        \WP_CLI::add_command('llmagnet-ai-seo', new CLI($this->generator, $this->lifecycle_emails));
     }
 } 

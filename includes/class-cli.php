@@ -19,12 +19,21 @@ class CLI {
     private $generator;
 
     /**
+     * Lifecycle emails instance
+     *
+     * @var \LLMagnet\Lifecycle\Lifecycle_Emails|null
+     */
+    private $lifecycle_emails;
+
+    /**
      * Constructor
      *
-     * @param Generator $generator Generator instance
+     * @param Generator                                 $generator        Generator instance
+     * @param \LLMagnet\Lifecycle\Lifecycle_Emails|null $lifecycle_emails Lifecycle emails instance
      */
-    public function __construct(Generator $generator) {
-        $this->generator = $generator;
+    public function __construct( Generator $generator, $lifecycle_emails = null ) {
+        $this->generator        = $generator;
+        $this->lifecycle_emails = $lifecycle_emails;
     }
 
     /**
@@ -98,5 +107,191 @@ class CLI {
         // Last generated
         $last_generated = $this->generator->get_last_generated_time();
         \WP_CLI::log('Last Generated: ' . ($last_generated ? gmdate('Y-m-d H:i:s', $last_generated) : 'Never'));
+    }
+
+    /**
+     * Show lifecycle email diagnostics
+     *
+     * ## EXAMPLES
+     *
+     *     wp llmagnet-ai-seo lifecycle-status
+     *
+     * @param array $args Command arguments
+     * @param array $assoc_args Command associative arguments
+     * @return void
+     */
+    public function lifecycle_status($args, $assoc_args) {
+        $email_state = new \LLMagnet\Lifecycle\Email_State();
+        $email_log = new \LLMagnet\Lifecycle\Email_Log();
+        $brevo_client = new \LLMagnet\Lifecycle\Brevo_Client();
+
+        $raw_report_email = get_option('llmagnet_report_email', '');
+        $admin_email = get_option('admin_email', '');
+        $resolved_recipient = \LLMagnet\Lifecycle\resolve_transactional_recipient();
+        $trial_status = \LLMagnet\Lifecycle\get_trial_status();
+        $onboarding_state = get_option('llmagnet_onboarding_state', []);
+
+        \WP_CLI::log('Lifecycle Email Diagnostics');
+        \WP_CLI::log('');
+        \WP_CLI::log('Configuration:');
+        \WP_CLI::log(' - Brevo configured: ' . $this->format_bool($brevo_client->is_configured()));
+        \WP_CLI::log(' - Report email option: ' . ($raw_report_email !== '' ? $raw_report_email : '(empty)'));
+        \WP_CLI::log(' - Admin email fallback: ' . ($admin_email !== '' ? $admin_email : '(empty)'));
+        \WP_CLI::log(' - Resolved recipient: ' . ($resolved_recipient !== '' ? $resolved_recipient : '(none)'));
+        \WP_CLI::log(' - Install timestamp: ' . $this->format_timestamp(get_option('llmagnet_install_timestamp', 0)));
+        \WP_CLI::log(' - Onboarding completed: ' . $this->format_bool(!empty($onboarding_state['completed'])));
+        \WP_CLI::log('');
+
+        $domain_host = wp_parse_url(home_url(), PHP_URL_HOST);
+        $domain_param  = (is_string($domain_host) && $domain_host !== '')
+            ? strtolower($domain_host)
+            : '(none)';
+
+        \WP_CLI::log('Templates:');
+        \WP_CLI::log(' - params.DOMAIN (all lifecycle sends): ' . $domain_param);
+        \WP_CLI::log(' - E-01 template ID: ' . intval(get_option('llmagnet_brevo_template_e01', 0)));
+        \WP_CLI::log(' - E-02 template ID: ' . intval(get_option('llmagnet_brevo_template_e02', 0)));
+        \WP_CLI::log(' - E-05 template ID: ' . intval(get_option('llmagnet_brevo_template_e05', 0)));
+        \WP_CLI::log('');
+
+        \WP_CLI::log('Trial Status:');
+        \WP_CLI::log(' - In trial: ' . $this->format_bool(!empty($trial_status['is_trial'])));
+        \WP_CLI::log(' - Trial started: ' . $this->format_timestamp(isset($trial_status['trial_started_ts']) ? $trial_status['trial_started_ts'] : 0));
+        \WP_CLI::log(' - Trial ends: ' . $this->format_timestamp(isset($trial_status['trial_ends_ts']) ? $trial_status['trial_ends_ts'] : 0));
+        \WP_CLI::log(' - Trial days remaining: ' . intval(isset($trial_status['trial_days_remaining']) ? $trial_status['trial_days_remaining'] : 0));
+        \WP_CLI::log('');
+
+        \WP_CLI::log('State:');
+        $this->log_email_state_line($email_state, $email_log, 'e01_onboarding_incomplete', 'E-01');
+        $this->log_email_state_line($email_state, $email_log, 'e02_first_bot_visit', 'E-02');
+        $this->log_email_state_line($email_state, $email_log, 'e05_trial_day_5', 'E-05');
+        \WP_CLI::log(' - Install contact synced: ' . $this->format_bool((bool) $email_state->get('brevo_contact_synced', false)));
+        \WP_CLI::log(' - Install contact synced at: ' . $this->format_timestamp($email_state->get('brevo_contact_synced_at', 0)));
+        \WP_CLI::log(' - Install contact email: ' . ($email_state->get('brevo_contact_email', '') ?: '(none)'));
+    }
+
+    /**
+     * Log a single lifecycle email state line.
+     *
+     * @param \LLMagnet\Lifecycle\Email_State $email_state Email state manager.
+     * @param \LLMagnet\Lifecycle\Email_Log   $email_log   Email log manager.
+     * @param string                          $email_key   Email key.
+     * @param string                          $label       Human-readable label.
+     *
+     * @return void
+     */
+    private function log_email_state_line(
+        \LLMagnet\Lifecycle\Email_State $email_state,
+        \LLMagnet\Lifecycle\Email_Log $email_log,
+        $email_key,
+        $label
+    ) {
+        $stats = $email_log->get_email_stats($email_key);
+        $state = $email_state->get_email_state($email_key);
+
+        $parts = [
+            $label,
+            'sent=' . $this->format_bool($email_state->was_sent($email_key)),
+            'sent_at=' . $this->format_timestamp(isset($state['sent_at']) ? $state['sent_at'] : 0),
+            'attempts=' . intval($stats['total_attempts']),
+            'success=' . intval($stats['successful']),
+            'failed=' . intval($stats['failed']),
+            'skipped=' . intval($stats['skipped']),
+            'last_attempt=' . $this->format_timestamp($stats['last_attempt_ts']),
+        ];
+
+        \WP_CLI::log(' - ' . implode(' | ', $parts));
+    }
+
+    /**
+     * Format a boolean for CLI output.
+     *
+     * @param bool $value Boolean value.
+     *
+     * @return string
+     */
+    private function format_bool($value) {
+        return $value ? 'yes' : 'no';
+    }
+
+    /**
+     * Force-send a lifecycle email for testing (bypasses dedup and trigger conditions)
+     *
+     * ## OPTIONS
+     *
+     * <email-key>
+     * : Email key to send. One of: e01_onboarding_incomplete, e02_first_bot_visit, e05_trial_day_5
+     *
+     * [--recipient=<email>]
+     * : Override recipient email address. Defaults to the configured report/admin email.
+     *
+     * ## EXAMPLES
+     *
+     *     wp llmagnet-ai-seo send-test e01_onboarding_incomplete
+     *     wp llmagnet-ai-seo send-test e05_trial_day_5
+     *     wp llmagnet-ai-seo send-test e02_first_bot_visit --recipient=test@example.com
+     *
+     * Every test send includes params.DOMAIN (host from home_url). E-02 also sends PAGE_PATH/PAGE_TITLE for page links.
+     *
+     * @param array $args       Command arguments.
+     * @param array $assoc_args Command associative arguments.
+     * @return void
+     */
+    public function send_test( $args, $assoc_args ) {
+        if ( ! $this->lifecycle_emails ) {
+            \WP_CLI::error( 'Lifecycle emails instance not available.' );
+            return;
+        }
+
+        $valid_keys = [
+            'e01_onboarding_incomplete',
+            'e02_first_bot_visit',
+            'e05_trial_day_5',
+        ];
+
+        $email_key = isset( $args[0] ) ? trim( $args[0] ) : '';
+        if ( ! in_array( $email_key, $valid_keys, true ) ) {
+            \WP_CLI::error(
+                'Invalid email key. Valid keys: ' . implode( ', ', $valid_keys )
+            );
+            return;
+        }
+
+        $recipient = isset( $assoc_args['recipient'] ) ? trim( $assoc_args['recipient'] ) : '';
+
+        \WP_CLI::log( 'Sending test email: ' . $email_key . ' ...' );
+
+        $result = $this->lifecycle_emails->force_send_test( $email_key, $recipient );
+
+        \WP_CLI::log( 'Recipient : ' . ( $result['recipient'] ?? '(none)' ) );
+        \WP_CLI::log( 'Payload   : ' . wp_json_encode( $result['payload'] ?? [] ) );
+
+        if ( ! empty( $result['success'] ) ) {
+            \WP_CLI::success( 'Email sent successfully.' );
+        } else {
+            \WP_CLI::error(
+                sprintf(
+                    '[%s] %s',
+                    $result['error_code'] ?? 'ERROR',
+                    $result['error_message'] ?? 'Unknown error'
+                )
+            );
+        }
+    }
+
+    /**
+     * Format a timestamp for CLI output.
+     *
+     * @param int $timestamp Unix timestamp.
+     *
+     * @return string
+     */
+    private function format_timestamp($timestamp) {
+        $timestamp = intval($timestamp);
+        if ($timestamp <= 0) {
+            return '(none)';
+        }
+
+        return gmdate('Y-m-d H:i:s', $timestamp) . ' UTC';
     }
 } 

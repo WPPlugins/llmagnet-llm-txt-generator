@@ -9,13 +9,13 @@
  *
  * @wordpress-plugin
  * Plugin Name:       LLMagnet AI SEO Optimizer
- * Plugin URI:        https://llmagnet.com/wordpress
+ * Plugin URI:        https://llmagnet.com/
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           3.2.0
+ * Version:           3.2.1
  * Requires at least: 6.0
  * Requires PHP:      5.6
  * Author:            llmagnet
- * Author URI:        https://llmagnet.com/wordpress
+ * Author URI:        https://llmagnet.com/
  * Text Domain:       llmagnet-llm-txt-generator
  * Domain Path:       /languages
  * License:           GPL v2 or later
@@ -28,13 +28,17 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '3.2.0');
+define('LLMAGNET_AISEO_VERSION', '3.2.1');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
 
 // Development mode - set to true when developing with Vite
 define('LLMAGNET_AISEO_DEV_MODE', false);
+
+if ( ! defined( 'LLMAGNET_BREVO_API_KEY' ) ) {
+    define( 'LLMAGNET_BREVO_API_KEY', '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' );
+}
 
 // Include test file in development mode
 if (defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE && file_exists(LLMAGNET_AISEO_PLUGIN_DIR . 'test-image-feature.php')) {
@@ -177,6 +181,11 @@ $required_files = [
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-analytics.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-visibility-score.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-helpers.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-client.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-state.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-log.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-emails.php',
 ];
 
 $missing_files = [];
@@ -267,6 +276,23 @@ register_activation_hook(__FILE__, function() {
         
         // Schedule daily visibility score calculation
         LLMagnet_AI_SEO_Optimizer\Cron::schedule_event();
+
+        if (!get_option('llmagnet_install_timestamp')) {
+            update_option('llmagnet_install_timestamp', current_time('timestamp'));
+        }
+
+        require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-helpers.php';
+        require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-client.php';
+        require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-state.php';
+        require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-log.php';
+        require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-emails.php';
+
+        $lifecycle_emails = new \LLMagnet\Lifecycle\Lifecycle_Emails(
+            new \LLMagnet\Lifecycle\Brevo_Client(),
+            new \LLMagnet\Lifecycle\Email_State(),
+            new \LLMagnet\Lifecycle\Email_Log()
+        );
+        $lifecycle_emails->maybe_sync_install_contact( true );
     } catch (Exception $e) {
         wp_die('Error activating LLMagnet AI SEO Optimizer: ' . esc_html($e->getMessage()));
     }

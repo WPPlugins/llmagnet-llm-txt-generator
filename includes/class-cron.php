@@ -60,7 +60,7 @@ class Cron {
         
         // Add cron hook for scheduled email reports
         add_action('llmagnet_scheduled_email_report', [$this, 'send_scheduled_email_report']);
-        
+
         // Add custom cron schedules
         add_filter('cron_schedules', [$this, 'add_custom_schedules']);
     }
@@ -140,6 +140,12 @@ class Cron {
         
         // Schedule email reports based on frequency setting
         self::reschedule_email_reports();
+
+        // Schedule lifecycle email scan once daily
+        if (!wp_next_scheduled('llmagnet_lifecycle_email_scan')) {
+            $next_run = strtotime('tomorrow 04:00:00');
+            wp_schedule_event($next_run, 'daily', 'llmagnet_lifecycle_email_scan');
+        }
     }
 
     /**
@@ -215,5 +221,7 @@ class Cron {
         wp_clear_scheduled_hook('llmagnet_ai_seo_daily_event');
         wp_clear_scheduled_hook('llmagnet_visibility_score_daily');
         wp_clear_scheduled_hook('llmagnet_scheduled_email_report');
+        wp_clear_scheduled_hook('llmagnet_lifecycle_email_scan');
+        wp_clear_scheduled_hook('llmagnet_brevo_site_identity_sync');
     }
 } 
