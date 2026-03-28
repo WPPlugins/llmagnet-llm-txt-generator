@@ -4,7 +4,10 @@ import path from 'path';
 import { copyFileSync, mkdirSync } from 'fs';
 
 // https://vitejs.dev/config/
+// Relative base so chunks/CSS preload resolve next to admin-shell.js inside the plugin
+// (default "/" would request /js/... from the site root and 404 in WordPress).
 export default defineConfig({
+  base: './',
   plugins: [
     react(),
     {
@@ -43,6 +46,34 @@ export default defineConfig({
         } catch (err) {
           console.error('Error copying banner image:', err);
         }
+
+        // Copy onboarding images with stable names (no hash) so WordPress can serve them via pluginUrl
+        const onboardingImages = [
+          'onboarding_logo.png',
+          'preonboarding.jpg',
+          'firstvisit.jpg',
+          'llmstxt.jpg',
+          'robotstxt.jpg',
+          'reports.jpg',
+          'step1-llm-visit.png',
+          'step2-llms-txt.png',
+          'step3-robots.png',
+          'step4-email.png',
+          'step5-chatgpt.png',
+        ];
+        const onboardingAssetsDir = path.resolve(__dirname, 'assets/react-build/assets/onboarding');
+        try {
+          mkdirSync(onboardingAssetsDir, { recursive: true });
+          for (const img of onboardingImages) {
+            copyFileSync(
+              path.resolve(__dirname, `src/assets/onboarding/${img}`),
+              path.resolve(__dirname, `assets/react-build/assets/onboarding/${img}`)
+            );
+          }
+          console.log('Onboarding images copied successfully');
+        } catch (err) {
+          console.error('Error copying onboarding images:', err);
+        }
       }
     }
   ],
@@ -58,6 +89,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: path.resolve(__dirname, 'src/main.tsx'),
+        'admin-shell': path.resolve(__dirname, 'src/admin-shell-main.tsx'),
         dashboard: path.resolve(__dirname, 'src/dashboard-main.tsx'),
         overview: path.resolve(__dirname, 'src/overview-main.tsx'),
         analytics: path.resolve(__dirname, 'src/analytics-main.tsx'),

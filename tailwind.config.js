@@ -1,5 +1,10 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // Global Tailwind preflight resets ul/body/html and breaks WP admin chrome when our
+  // bundle loads on a submenu page (menus, typography). Utilities still apply normally.
+  corePlugins: {
+    preflight: false,
+  },
   darkMode: ["class"],
   content: [
     './src/**/*.{ts,tsx}',

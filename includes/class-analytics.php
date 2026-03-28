@@ -469,6 +469,14 @@ class Analytics {
                 return current_user_can('manage_options');
             }
         ]);
+
+        register_rest_route('llm-analytics/v1', '/pdf-report-email', [
+            'methods' => 'POST',
+            'callback' => [$this, 'send_pdf_report_email'],
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            },
+        ]);
         
         // Add endpoint for getting report email
         register_rest_route('llm-analytics/v1', '/report-email', [
@@ -569,6 +577,259 @@ class Analytics {
             'success' => true,
             'message' => 'Analytics report has been sent successfully.'
         ]);
+    }
+
+    /**
+     * Email a PDF report (base64) to the current user's email address.
+     * Saves the PDF to the uploads directory and sends a secure download link.
+     *
+     * @param \WP_REST_Request $request REST API request.
+     * @return \WP_REST_Response|\WP_Error
+     */
+    public function send_pdf_report_email($request) {
+        $params = $request->get_json_params();
+        if (!is_array($params)) {
+            $params = [];
+        }
+
+        $filename = isset($params['filename']) ? sanitize_file_name((string) $params['filename']) : 'llmagnet-report.pdf';
+        if ($filename === '') {
+            $filename = 'llmagnet-report.pdf';
+        }
+        if (!preg_match('/\.pdf$/i', $filename)) {
+            $filename .= '.pdf';
+        }
+
+        $pdf_base64 = isset($params['pdf_base64']) ? $params['pdf_base64'] : '';
+        if (!is_string($pdf_base64) || $pdf_base64 === '') {
+            return new \WP_Error(
+                'invalid_pdf',
+                __('Invalid PDF payload.', 'llmagnet-llm-txt-generator'),
+                ['status' => 400]
+            );
+        }
+
+        $binary = base64_decode($pdf_base64, true);
+        if ($binary === false || strlen($binary) > 20 * 1024 * 1024) {
+            return new \WP_Error(
+                'invalid_pdf',
+                __('PDF is too large or could not be decoded.', 'llmagnet-llm-txt-generator'),
+                ['status' => 400]
+            );
+        }
+
+        $user = wp_get_current_user();
+        $to = $user->user_email;
+        if ($to === '') {
+            return new \WP_Error(
+                'no_email',
+                __('Your user account has no email address.', 'llmagnet-llm-txt-generator'),
+                ['status' => 400]
+            );
+        }
+
+        // Save PDF to uploads/llmagnet-reports/ with a UUID token for security.
+        // Files are auto-cleaned after 30 days via cleanup_old_pdf_reports().
+        $upload_dir   = wp_upload_dir();
+        $reports_dir  = trailingslashit($upload_dir['basedir']) . 'llmagnet-reports/';
+        $reports_url  = trailingslashit($upload_dir['baseurl']) . 'llmagnet-reports/';
+
+        if (!file_exists($reports_dir)) {
+            wp_mkdir_p($reports_dir);
+            // Block direct directory listing
+            file_put_contents($reports_dir . 'index.php', '<?php // Silence is golden.');
+        }
+
+        $token         = wp_generate_uuid4();
+        $stored_name   = $token . '-' . $filename;
+        $filepath      = $reports_dir . $stored_name;
+        $download_url  = $reports_url . $stored_name;
+
+        if (file_put_contents($filepath, $binary) === false) {
+            return new \WP_Error(
+                'file_write',
+                __('Could not save report file.', 'llmagnet-llm-txt-generator'),
+                ['status' => 500]
+            );
+        }
+
+        // Clean up report files older than 30 days
+        $this->cleanup_old_pdf_reports($reports_dir);
+
+        $report_type  = isset($params['report_type']) ? sanitize_text_field((string) $params['report_type']) : __('Analytics', 'llmagnet-llm-txt-generator');
+        $site_name    = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+        $site_url     = home_url();
+        $display_name = $user->display_name !== '' ? $user->display_name : $user->user_login;
+        $generated_at = wp_date('F j, Y \a\t g:i a');
+
+        $subject = sprintf(
+            /* translators: 1: site name, 2: report label */
+            __('[%1$s] LLMagnet — %2$s Report', 'llmagnet-llm-txt-generator'),
+            $site_name,
+            $report_type
+        );
+
+        $body = '<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>' . esc_html($subject) . '</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f3ff;font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f3ff;padding:32px 0;">
+  <tr>
+    <td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(109,40,217,0.08);">
+
+        <!-- Header -->
+        <tr>
+          <td style="background:linear-gradient(135deg,#7c3aed 0%,#a855f7 50%,#db2777 100%);padding:28px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td>
+                  <span style="font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;">LLMagnet</span>
+                  <span style="font-size:13px;color:rgba(255,255,255,0.75);margin-left:8px;">AI SEO Optimizer</span>
+                </td>
+                <td align="right">
+                  <span style="background:rgba(255,255,255,0.18);color:#ffffff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;letter-spacing:0.5px;text-transform:uppercase;">' . esc_html($report_type) . ' Report</span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Body -->
+        <tr>
+          <td style="padding:32px 32px 24px;">
+
+            <p style="margin:0 0 8px;font-size:15px;color:#111827;">Hi ' . esc_html($display_name) . ',</p>
+            <p style="margin:0 0 24px;font-size:14px;color:#6b7280;line-height:1.6;">
+              Your <strong style="color:#7c3aed;">' . esc_html($report_type) . '</strong> analytics report is ready. Click the button below to download your PDF report.
+            </p>
+
+            <!-- Download CTA -->
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">
+              <tr>
+                <td align="center" style="padding:28px 24px;background:linear-gradient(135deg,#faf5ff 0%,#f0fdf4 100%);border:2px dashed #c4b5fd;border-radius:10px;">
+                  <p style="margin:0 0 6px;font-size:13px;color:#7c3aed;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">Your Report is Ready</p>
+                  <p style="margin:0 0 20px;font-size:13px;color:#6b7280;">📄 ' . esc_html($filename) . '</p>
+                  <a href="' . esc_url($download_url) . '" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:14px 32px;border-radius:8px;letter-spacing:0.2px;">
+                    ⬇ Download PDF Report
+                  </a>
+                  <p style="margin:16px 0 0;font-size:11px;color:#9ca3af;">Link expires in 30 days</p>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Info card -->
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;margin-bottom:24px;">
+              <tr>
+                <td style="padding:20px 24px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="padding-bottom:10px;border-bottom:1px solid #e9d5ff;">
+                        <span style="font-size:11px;color:#9333ea;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;">Report Details</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding-top:14px;">
+                        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td style="font-size:13px;color:#6b7280;padding-bottom:8px;width:130px;">Site</td>
+                            <td style="font-size:13px;color:#111827;font-weight:500;padding-bottom:8px;">
+                              <a href="' . esc_url($site_url) . '" style="color:#7c3aed;text-decoration:none;">' . esc_html($site_name) . '</a>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="font-size:13px;color:#6b7280;padding-bottom:8px;">Report type</td>
+                            <td style="font-size:13px;color:#111827;font-weight:500;padding-bottom:8px;">' . esc_html($report_type) . '</td>
+                          </tr>
+                          <tr>
+                            <td style="font-size:13px;color:#6b7280;padding-bottom:8px;">Generated</td>
+                            <td style="font-size:13px;color:#111827;font-weight:500;padding-bottom:8px;">' . esc_html($generated_at) . '</td>
+                          </tr>
+                          <tr>
+                            <td style="font-size:13px;color:#6b7280;">File</td>
+                            <td style="font-size:13px;color:#111827;font-weight:500;">
+                              <span style="background:#ede9fe;color:#7c3aed;padding:2px 8px;border-radius:4px;font-size:12px;">📄 ' . esc_html($filename) . '</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+
+          </td>
+        </tr>
+
+        <!-- CTA -->
+        <tr>
+          <td style="padding:0 32px 32px;">
+            <a href="' . esc_url($site_url) . '/wp-admin/admin.php?page=llmagnet-ai-seo-optimizer" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#db2777);color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;padding:11px 22px;border-radius:8px;">
+              View Dashboard →
+            </a>
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td style="background:#faf5ff;border-top:1px solid #e9d5ff;padding:20px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="font-size:12px;color:#9ca3af;line-height:1.5;">
+                  This email was sent to <strong>' . esc_html($to) . '</strong> because you are an administrator of <a href="' . esc_url($site_url) . '" style="color:#9333ea;text-decoration:none;">' . esc_html($site_name) . '</a>.<br>
+                  Powered by <strong style="color:#7c3aed;">LLMagnet AI SEO Optimizer</strong>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>';
+
+        $headers = ['Content-Type: text/html; charset=UTF-8'];
+
+        $sent = wp_mail($to, $subject, $body, $headers);
+
+        if (!$sent) {
+            @unlink($filepath);
+            return new \WP_Error(
+                'mail_failed',
+                __('Could not send email. Check your WordPress mail configuration.', 'llmagnet-llm-txt-generator'),
+                ['status' => 500]
+            );
+        }
+
+        return rest_ensure_response([
+            'success'      => true,
+            'message'      => __('Report emailed to your WordPress user address.', 'llmagnet-llm-txt-generator'),
+            'download_url' => $download_url,
+        ]);
+    }
+
+    /**
+     * Remove PDF report files older than 30 days from the llmagnet-reports directory.
+     */
+    private function cleanup_old_pdf_reports(string $dir): void {
+        $files = glob($dir . '*.pdf');
+        if (!is_array($files)) {
+            return;
+        }
+        $cutoff = time() - (30 * DAY_IN_SECONDS);
+        foreach ($files as $file) {
+            if (is_file($file) && filemtime($file) < $cutoff) {
+                @unlink($file);
+            }
+        }
     }
 
     /**
@@ -1108,7 +1369,9 @@ class Analytics {
      */
     public function get_page_stats_response() {
         try {
-            $page_stats = $this->get_page_stats();
+            $days = isset($_GET['days']) ? intval($_GET['days']) : 30;
+            if ($days < 1) $days = 30;
+            $page_stats = $this->get_page_stats($days);
             return rest_ensure_response($page_stats);
         } catch (\Exception $e) {
             error_log('Error in get_page_stats_response: ' . $e->getMessage());
@@ -1125,7 +1388,7 @@ class Analytics {
      *
      * @return array Array of page stats with path, title, URL, visits, clicks, CTR, and bots
      */
-    public function get_page_stats() {
+    public function get_page_stats($range_days = 30) {
         global $wpdb;
         
         // Ensure table exists (run migration if needed)
@@ -1225,14 +1488,72 @@ class Analytics {
             // Calculate CTR
             $ctr = $bot_visits > 0 ? ($clicks / $bot_visits) * 100 : 0;
             
+            // Resolve page_path to WordPress post ID
+            $resolved_post_id = 0;
+            $display_title = $page_title; // default to bot-recorded title
+
+            if ($normalized_path === '/' || $normalized_path === '') {
+                // Homepage: always use current WP settings to resolve
+                if (get_option('show_on_front') === 'page') {
+                    // Static front page mode
+                    $front_page_id = intval(get_option('page_on_front'));
+                    if ($front_page_id) {
+                        $resolved_post_id = $front_page_id;
+                    }
+                } else {
+                    // "Latest posts" mode — try the blog page if set,
+                    // otherwise try to find a post matching the stored title
+                    $blog_page_id = intval(get_option('page_for_posts'));
+                    if ($blog_page_id) {
+                        $resolved_post_id = $blog_page_id;
+                    }
+                }
+
+                // For homepage, always show the current WP page title (not stale bot data)
+                if ($resolved_post_id) {
+                    $current_post = get_post($resolved_post_id);
+                    if ($current_post) {
+                        $display_title = $current_post->post_title;
+                    }
+                }
+            } else {
+                $resolved_post_id = url_to_postid($page_url);
+                if (!$resolved_post_id) {
+                    $resolved_post_id = url_to_postid(trailingslashit($page_url));
+                }
+                // For non-homepage pages, also refresh title from WP if we resolved a post
+                if ($resolved_post_id) {
+                    $current_post = get_post($resolved_post_id);
+                    if ($current_post) {
+                        $display_title = $current_post->post_title;
+                    }
+                }
+            }
+
+            // Get inline visibility score for posts with valid IDs
+            $inline_score = null;
+            if ($resolved_post_id) {
+                try {
+                    $page_details = new Page_Details();
+                    $score_data = $page_details->calculate_visibility_score($resolved_post_id, $range_days);
+                    if (!is_wp_error($score_data) && isset($score_data['score'])) {
+                        $inline_score = ['score' => $score_data['score']];
+                    }
+                } catch (\Exception $e) {
+                    // Score calculation failed silently
+                }
+            }
+
             $page_stats[] = [
                 'page_path' => $normalized_path,
-                'page_title' => $page_title,
+                'page_title' => $display_title,
                 'page_url' => $page_url,
                 'bot_visits' => $bot_visits,
                 'clicks' => $clicks,
                 'ctr' => round($ctr, 2),
                 'bots' => $bots_list,
+                'post_id' => $resolved_post_id ?: null,
+                'visibility_score' => $inline_score,
             ];
         }
         

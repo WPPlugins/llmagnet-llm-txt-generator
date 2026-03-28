@@ -15,6 +15,9 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-attribution.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-product-analytics.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-robots-txt.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-mcp.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-page-details.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-news-feed.php';
 
 // Lifecycle emails classes
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-helpers.php';
@@ -82,6 +85,27 @@ class Main {
      * @var Robots_Txt
      */
     private $robots_txt;
+
+    /**
+     * MCP server instance
+     *
+     * @var MCP
+     */
+    private $mcp;
+
+    /**
+     * Page Details instance
+     *
+     * @var Page_Details
+     */
+    private $page_details;
+
+    /**
+     * News feed instance
+     *
+     * @var News_Feed
+     */
+    private $news_feed;
 
     /**
      * Lifecycle Emails instance
@@ -179,6 +203,17 @@ class Main {
         // Initialize WooCommerce integration
         $this->woocommerce = new WooCommerce();
         $this->woocommerce->init();
+
+        // Initialize MCP server
+        $this->mcp = new MCP( $this->analytics, $this->visibility_score );
+        $this->mcp->init();
+
+        // Initialize page details (for page/post scoring and drawer)
+        $this->page_details = new Page_Details();
+        add_action('rest_api_init', [$this->page_details, 'register_rest_routes']);
+
+        $this->news_feed = new News_Feed();
+        add_action('rest_api_init', [$this->news_feed, 'register_rest_routes']);
 
         // Make the WooCommerce instance globally accessible
         global $llmagnet_woocommerce;

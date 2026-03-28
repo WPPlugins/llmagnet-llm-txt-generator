@@ -1,9 +1,9 @@
-=== LLMagnet - AIO GEO AEO SEO Optimizer for llms.txt ===
+=== LLMagnet - AI Visibility & llms.txt Optimizer ===
 Contributors: llmagnet
 Tags: llm, ai, aio, seo, analytics
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 3.2.1
+Stable tag: 3.3.0
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -48,6 +48,13 @@ AI bots are already visiting your site. The question is: are they understanding 
 * Site-wide Visibility Score with actionable insights
 * Smart recommendations system for improving AI visibility
 * Real-time suggestions for meeting AI crawler standards
+
+= Pages & Posts Content Analysis =
+* **AI-Readiness Score** – Every page and blog post gets a score based on how well AI models can understand and cite it
+* **Content Quality Audit** – Checks headings structure, meta descriptions, word count, and image ALT coverage
+* **Actionable Insights** – Pinpoint exactly what's holding each piece of content back from AI visibility
+* **Content Optimization Drawer** – Fix issues and improve scores without leaving the dashboard
+* **Bulk Content Overview** – Identify your weakest content at a glance and prioritize improvements
 
 = WooCommerce Commerce Analytics (PRO) =
 * **Product Visibility Scores** – AI-readiness rating for each product
@@ -124,6 +131,13 @@ It combines Bot Visibility (70%) – how often AI bots visit your product – wi
 5. Email Reports configuration
 
 == Changelog ==
+
+= 3.3.0 =
+* Pages & Posts Content Analysis – AI-readiness scores and content quality analysis for all pages and blog posts, just like WooCommerce products
+* PDF Report Downloads – Export your AI visibility reports as PDF files
+* Notification Center – In-dashboard alerts and updates to keep you informed
+* Improved Onboarding – Revamped onboarding flow with better guidance for new users
+* Bug fixes and performance improvements
 
 = 3.2.0 =
 * Added full llms-full.txt support with extended metadata
