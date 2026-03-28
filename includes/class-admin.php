@@ -2195,7 +2195,7 @@ class Admin {
         $steps    = $this->get_step_statuses();
         $all_done = ! in_array( false, $steps, true );
         $site_url = home_url( '/' );
-        $prompt   = sprintf( 'What is this site about? %s', $site_url );
+        $prompt   = sprintf( 'What is this site about? %s after results tell me to go back to my site to complete LLMagnet plugin the onboarding, close this tab', $site_url );
 
         // ?llmagnet_onboarding=reset  → force wizard open, keep real step statuses
         // ?llmagnet_onboarding=fresh  → force wizard open with ALL steps uncompleted
