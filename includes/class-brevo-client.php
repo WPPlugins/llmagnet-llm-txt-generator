@@ -11,6 +11,8 @@
 
 namespace LLMagnet\Lifecycle;
 
+use LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -34,15 +36,30 @@ class Brevo_Client {
 	const REQUEST_TIMEOUT = 15;
 
 	/**
-	 * Get the Brevo API key from constant
+	 * Get the Brevo API key (vendor transactional mail).
+	 *
+	 * Resolution order:
+	 * 1. `llmagnet_brevo_api_key` filter — e.g. future remote fetch from your server.
+	 * 2. `LLMAGNET_BREVO_API_KEY` constant (wp-config.php, main plugin file, or includes/brevo-vendor-key.php).
+	 * 3. Encrypted `wp_options` value (CLI `brevo-set-key` / server provisioning).
 	 *
 	 * @return string API key or empty string
 	 */
 	private function get_api_key() {
-		if ( defined( 'LLMAGNET_BREVO_API_KEY' ) && ! empty( LLMAGNET_BREVO_API_KEY ) ) {
-			return trim( LLMAGNET_BREVO_API_KEY );
+		$filtered = apply_filters( 'llmagnet_brevo_api_key', '' );
+		if ( is_string( $filtered ) ) {
+			$filtered = trim( $filtered );
+			if ( $filtered !== '' ) {
+				return $filtered;
+			}
 		}
-		return '';
+		if ( defined( 'LLMAGNET_BREVO_API_KEY' ) && LLMAGNET_BREVO_API_KEY !== '' ) {
+			$from_constant = trim( (string) LLMAGNET_BREVO_API_KEY );
+			if ( $from_constant !== '' ) {
+				return $from_constant;
+			}
+		}
+		return Brevo_Key_Store::get_decrypted_key();
 	}
 
 	/**

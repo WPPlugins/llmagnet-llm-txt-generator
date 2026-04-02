@@ -185,43 +185,188 @@ class Product_Analytics {
         $limit = absint($request->get_param('limit')) ?: 20;
         $bots = $request->get_param('bots');
 
-        // Get published products
-        $products = get_posts([
+        global $wpdb;
+
+        $visits_exists = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s",
+                DB_NAME,
+                $this->visits_table
+            )
+        );
+        $clicks_exists = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s",
+                DB_NAME,
+                $this->clicks_table
+            )
+        );
+        $events_exists = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s",
+                DB_NAME,
+                $this->events_table
+            )
+        );
+
+        $product_ids = get_posts([
             'post_type' => 'product',
             'post_status' => 'publish',
-            'posts_per_page' => -1, // Get all, we'll sort by impressions
+            'posts_per_page' => -1,
             'fields' => 'ids',
         ]);
 
-        $product_stats = [];
-
-        foreach ($products as $product_id) {
+        $product_rows = [];
+        foreach ($product_ids as $product_id) {
             $product = wc_get_product($product_id);
             if (!$product) {
                 continue;
             }
-
             $permalink = get_permalink($product_id);
             $path = str_replace(home_url(), '', $permalink);
             $normalized_path = strtok($path, '?');
+            if (false === $normalized_path) {
+                $normalized_path = '';
+            }
+            $product_rows[ $product_id ] = [
+                'product' => $product,
+                'permalink' => $permalink,
+                'path' => $normalized_path,
+            ];
+        }
 
-            // Get bot impressions
-            $impressions = $this->get_product_impressions($normalized_path, $days, $bots);
+        $paths = array_unique(array_filter(array_column($product_rows, 'path'), 'strlen'));
 
-            // Get clicks
-            $clicks = $this->get_product_clicks($normalized_path, $days);
+        $impressions_by_path = [];
+        $clicks_by_path = [];
+        $bots_by_path = [];
 
-            // Get add-to-cart count
-            $add_to_cart = $this->get_product_add_to_cart($product_id, $days);
+        if ($visits_exists && !empty($paths)) {
+            $ph = implode(',', array_fill(0, count($paths), '%s'));
+            $sql = "SELECT TRIM(SUBSTRING_INDEX(page_path, '?', 1)) AS pth, COUNT(*) AS c
+                FROM {$this->visits_table}
+                WHERE TRIM(SUBSTRING_INDEX(page_path, '?', 1)) IN ($ph)
+                AND visit_time >= DATE_SUB(NOW(), INTERVAL %d DAY)";
+            $params = array_merge($paths, [ $days ]);
 
-            // Get revenue
-            $revenue_data = $this->get_product_revenue($product_id, $days);
+            if ($bots) {
+                $bots_array = is_array($bots) ? $bots : explode(',', $bots);
+                $bots_array = array_map('trim', $bots_array);
+                $bots_array = array_filter($bots_array);
+                if (!empty($bots_array)) {
+                    $bh = implode(',', array_fill(0, count($bots_array), '%s'));
+                    $sql .= " AND bot_name IN ($bh)";
+                    $params = array_merge($params, $bots_array);
+                }
+            }
 
-            // Calculate rates
+            $sql .= ' GROUP BY pth';
+            $rows = $wpdb->get_results($wpdb->prepare($sql, $params), ARRAY_A);
+            foreach (is_array($rows) ? $rows : [] as $row) {
+                $impressions_by_path[ $row['pth'] ] = (int) $row['c'];
+            }
+
+            $sql2 = "SELECT TRIM(SUBSTRING_INDEX(page_path, '?', 1)) AS pth, bot_name, COUNT(*) AS visits
+                FROM {$this->visits_table}
+                WHERE TRIM(SUBSTRING_INDEX(page_path, '?', 1)) IN ($ph)
+                AND visit_time >= DATE_SUB(NOW(), INTERVAL %d DAY)";
+            $params2 = array_merge($paths, [ $days ]);
+            if ($bots) {
+                $bots_array = is_array($bots) ? $bots : explode(',', $bots);
+                $bots_array = array_map('trim', $bots_array);
+                $bots_array = array_filter($bots_array);
+                if (!empty($bots_array)) {
+                    $bh = implode(',', array_fill(0, count($bots_array), '%s'));
+                    $sql2 .= " AND bot_name IN ($bh)";
+                    $params2 = array_merge($params2, $bots_array);
+                }
+            }
+            $sql2 .= ' GROUP BY pth, bot_name ORDER BY visits DESC';
+            $brows = $wpdb->get_results($wpdb->prepare($sql2, $params2), ARRAY_A);
+            foreach (is_array($brows) ? $brows : [] as $row) {
+                $p = $row['pth'];
+                if (!isset($bots_by_path[ $p ])) {
+                    $bots_by_path[ $p ] = [];
+                }
+                $bots_by_path[ $p ][] = [
+                    'bot_name' => $row['bot_name'],
+                    'visits' => (int) $row['visits'],
+                ];
+            }
+        }
+
+        if ($clicks_exists && !empty($paths)) {
+            $ph = implode(',', array_fill(0, count($paths), '%s'));
+            $sql = "SELECT TRIM(SUBSTRING_INDEX(page_path, '?', 1)) AS pth, COUNT(*) AS c
+                FROM {$this->clicks_table}
+                WHERE TRIM(SUBSTRING_INDEX(page_path, '?', 1)) IN ($ph)
+                AND click_time >= DATE_SUB(NOW(), INTERVAL %d DAY)
+                GROUP BY pth";
+            $rows = $wpdb->get_results($wpdb->prepare($sql, array_merge($paths, [ $days ])), ARRAY_A);
+            foreach (is_array($rows) ? $rows : [] as $row) {
+                $clicks_by_path[ $row['pth'] ] = (int) $row['c'];
+            }
+        }
+
+        $atc_by_product = [];
+        $revenue_by_product = [];
+
+        if ($events_exists && !empty($product_rows)) {
+            $pids = array_keys($product_rows);
+            $pid_ph = implode(',', array_fill(0, count($pids), '%d'));
+            $atc_rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT product_id, COUNT(*) AS c FROM {$this->events_table}
+                    WHERE event_type = 'add_to_cart'
+                    AND product_id IN ($pid_ph)
+                    AND created_at >= DATE_SUB(NOW(), INTERVAL %d DAY)
+                    GROUP BY product_id",
+                    array_merge($pids, [ $days ])
+                ),
+                ARRAY_A
+            );
+            foreach (is_array($atc_rows) ? $atc_rows : [] as $row) {
+                $atc_by_product[ (int) $row['product_id'] ] = (int) $row['c'];
+            }
+
+            $rev_rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT product_id, COALESCE(SUM(revenue), 0) AS rev, COUNT(*) AS cnt
+                    FROM {$this->events_table}
+                    WHERE event_type = 'purchase'
+                    AND product_id IN ($pid_ph)
+                    AND created_at >= DATE_SUB(NOW(), INTERVAL %d DAY)
+                    GROUP BY product_id",
+                    array_merge($pids, [ $days ])
+                ),
+                ARRAY_A
+            );
+            foreach (is_array($rev_rows) ? $rev_rows : [] as $row) {
+                $revenue_by_product[ (int) $row['product_id'] ] = [
+                    'revenue' => round((float) $row['rev'], 2),
+                    'purchases' => (int) $row['cnt'],
+                ];
+            }
+        }
+
+        $product_stats = [];
+
+        foreach ($product_rows as $product_id => $row) {
+            $product = $row['product'];
+            $normalized_path = $row['path'];
+            $permalink = $row['permalink'];
+
+            $impressions = isset($impressions_by_path[ $normalized_path ]) ? $impressions_by_path[ $normalized_path ] : 0;
+            $clicks = isset($clicks_by_path[ $normalized_path ]) ? $clicks_by_path[ $normalized_path ] : 0;
+            $add_to_cart = isset($atc_by_product[ $product_id ]) ? $atc_by_product[ $product_id ] : 0;
+            $rev = isset($revenue_by_product[ $product_id ]) ? $revenue_by_product[ $product_id ] : ['revenue' => 0, 'purchases' => 0];
+
             $ctr = $impressions > 0 ? round(($clicks / $impressions) * 100, 2) : 0;
             $atc_rate = $impressions > 0 ? round(($add_to_cart / $impressions) * 100, 2) : 0;
 
-            // Calculate visibility score
             $visibility_score = $this->calculate_product_visibility_score($product_id, $normalized_path, $days);
 
             $product_stats[] = [
@@ -236,21 +381,21 @@ class Product_Analytics {
                 'ctr' => $ctr,
                 'add_to_cart' => $add_to_cart,
                 'add_to_cart_rate' => $atc_rate,
-                'revenue' => $revenue_data['revenue'],
-                'purchases' => $revenue_data['purchases'],
-                'bots' => $this->get_product_bot_breakdown($normalized_path, $days),
+                'revenue' => $rev['revenue'],
+                'purchases' => $rev['purchases'],
+                'bots' => isset($bots_by_path[ $normalized_path ]) ? $bots_by_path[ $normalized_path ] : [],
                 'visibility_score' => $visibility_score,
             ];
         }
 
-        // Sort by impressions descending
-        usort($product_stats, function($a, $b) {
-            return $b['impressions'] - $a['impressions'];
-        });
+        usort(
+            $product_stats,
+            function ($a, $b) {
+                return $b['impressions'] <=> $a['impressions'];
+            }
+        );
 
         $total = count($product_stats);
-
-        // Apply pagination
         $product_stats = array_slice($product_stats, $offset, $limit);
 
         return rest_ensure_response([

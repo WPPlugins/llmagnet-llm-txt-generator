@@ -50,7 +50,6 @@ class Attribution {
         'DeepSeek' => '.*deepseek.*',
         'Grok' => '.*grok.*|.*x\.ai.*',
         'Bing' => '.*bing.*',
-        'Cohere' => '.*cohere.*',
         'Llama' => '.*llama.*|.*meta\.ai.*',
         'Mistral' => '.*mistral.*',
     ];
@@ -121,7 +120,7 @@ class Attribution {
             return false;
         }
 
-        $data = json_decode(stripslashes($_COOKIE[self::COOKIE_NAME]), true);
+        $data = $this->parse_attribution_cookie_value($_COOKIE[self::COOKIE_NAME]);
         if (!$data || !isset($data['session_id'])) {
             return false;
         }
@@ -136,6 +135,37 @@ class Attribution {
         }
 
         return true;
+    }
+
+    /**
+     * Parse and sanitize JSON attribution cookie payload.
+     *
+     * @param string $raw Raw cookie string.
+     * @return array|null
+     */
+    private function parse_attribution_cookie_value($raw) {
+        if (!is_string($raw) || $raw === '') {
+            return null;
+        }
+        $decoded = json_decode(wp_unslash($raw), true);
+        if (!is_array($decoded) || !isset($decoded['session_id'])) {
+            return null;
+        }
+        $session_id = sanitize_text_field((string) $decoded['session_id']);
+        if ($session_id === '') {
+            return null;
+        }
+        $out = [
+            'session_id' => $session_id,
+            'bot_source' => isset($decoded['bot_source']) ? sanitize_text_field((string) $decoded['bot_source']) : '',
+            'landing_page' => isset($decoded['landing_page']) ? sanitize_text_field((string) $decoded['landing_page']) : '',
+            'utm_medium' => isset($decoded['utm_medium']) ? sanitize_text_field((string) $decoded['utm_medium']) : '',
+            'utm_campaign' => isset($decoded['utm_campaign']) ? sanitize_text_field((string) $decoded['utm_campaign']) : '',
+        ];
+        if (isset($decoded['first_touch'])) {
+            $out['first_touch'] = absint($decoded['first_touch']);
+        }
+        return $out;
     }
 
     /**
@@ -229,7 +259,7 @@ class Attribution {
                 'path' => '/',
                 'domain' => '',
                 'secure' => is_ssl(),
-                'httponly' => false,
+                'httponly' => true,
                 'samesite' => 'Lax',
             ]);
         } else {
@@ -240,7 +270,7 @@ class Attribution {
                 '/',
                 '',
                 is_ssl(),
-                false
+                true
             );
         }
 
@@ -340,7 +370,7 @@ class Attribution {
             return null;
         }
 
-        $data = json_decode(stripslashes($_COOKIE[self::COOKIE_NAME]), true);
+        $data = $this->parse_attribution_cookie_value($_COOKIE[self::COOKIE_NAME]);
 
         if (!is_array($data) || !isset($data['session_id'])) {
             return null;

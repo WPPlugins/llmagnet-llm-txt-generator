@@ -11,7 +11,7 @@
  * Plugin Name:       LLMagnet AI SEO Optimizer
  * Plugin URI:        https://llmagnet.com/
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           3.3.2
+ * Version:           3.3.3
  * Requires at least: 6.0
  * Requires PHP:      5.6
  * Author:            llmagnet
@@ -28,7 +28,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '3.3.2');
+define('LLMAGNET_AISEO_VERSION', '3.3.3');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -36,9 +36,17 @@ define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
 // Development mode - set to true when developing with Vite
 define('LLMAGNET_AISEO_DEV_MODE', false);
 
-if ( ! defined( 'LLMAGNET_BREVO_API_KEY' ) ) {
-    define( 'LLMAGNET_BREVO_API_KEY', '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' );
+// Vendor Brevo (lifecycle email from LLMagnet). Optional includes/brevo-vendor-key.php overrides if present; wp-config may define LLMAGNET_BREVO_API_KEY first.
+$llmagnet_brevo_local_key = LLMAGNET_AISEO_PLUGIN_DIR . 'includes/brevo-vendor-key.php';
+if ( is_readable( $llmagnet_brevo_local_key ) ) {
+    require_once $llmagnet_brevo_local_key;
 }
+if ( ! defined( 'LLMAGNET_BREVO_API_KEY' ) ) {
+    $llmagnet_brevo_api_key_default = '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';
+    define( 'LLMAGNET_BREVO_API_KEY', $llmagnet_brevo_api_key_default );
+    unset( $llmagnet_brevo_api_key_default );
+}
+unset( $llmagnet_brevo_local_key );
 
 // Include test file in development mode
 if (defined('LLMAGNET_AISEO_DEV_MODE') && LLMAGNET_AISEO_DEV_MODE && file_exists(LLMAGNET_AISEO_PLUGIN_DIR . 'test-image-feature.php')) {
@@ -125,11 +133,11 @@ if ( ! function_exists( 'lltg_fs' ) ) {
     }
 
     // Init Freemius.
-    lltg_fs();
-    // Set basename to enable opt-in on activation
-    lltg_fs()->set_basename(false, __FILE__);
-    // Signal that SDK was initiated.
-    do_action( 'lltg_fs_loaded' );
+    $lltg_fs_instance = lltg_fs();
+    if ( $lltg_fs_instance ) {
+        $lltg_fs_instance->set_basename( false, __FILE__ );
+        do_action( 'lltg_fs_loaded' );
+    }
 }
 
 /**
@@ -175,6 +183,7 @@ spl_autoload_register(function ($class) {
 $required_files = [
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-main.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-generator.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin-wp-helper.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-cron.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-cli.php',
@@ -182,7 +191,9 @@ $required_files = [
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-visibility-score.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-helpers.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-key-store.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-client.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-filesystem-helper.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-state.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-log.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-emails.php',
@@ -279,10 +290,11 @@ register_activation_hook(__FILE__, function() {
         LLMagnet_AI_SEO_Optimizer\Cron::schedule_event();
 
         if (!get_option('llmagnet_install_timestamp')) {
-            update_option('llmagnet_install_timestamp', current_time('timestamp'));
+            update_option('llmagnet_install_timestamp', time());
         }
 
         require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-helpers.php';
+        require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-key-store.php';
         require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-client.php';
         require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-state.php';
         require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-log.php';
@@ -342,6 +354,8 @@ function lltg_fs_uninstall_cleanup() {
     // Delete plugin options
     delete_option('llmagnet_ai_seo_optimizer_settings');
     delete_transient('llmagnet_ai_seo_optimizer_last_run');
+    delete_option( 'llmagnet_brevo_api_key_enc' );
+    delete_option( 'llmagnet_mcp_api_token' );
 }
 
 // Hook the uninstall function to Freemius after_uninstall action

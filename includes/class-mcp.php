@@ -6,7 +6,7 @@
  * can query site visibility stats, bot traffic, and get recommendations.
  *
  * Endpoint: POST /wp-json/llmagnet/mcp/v1
- * Auth:     WordPress Application Password (Authorization: Basic ...)
+ * Auth:     Optional Bearer token (llmagnet_mcp_api_token via WP-CLI), Application Password (Basic), or cookie + X-WP-Nonce.
  *
  * @package LLMagnet_AI_SEO_Optimizer
  */
@@ -34,10 +34,38 @@ class MCP {
         register_rest_route( 'llmagnet/mcp', '/v1', [
             'methods'             => 'POST',
             'callback'            => [ $this, 'handle_request' ],
-            'permission_callback' => function () {
-                return current_user_can( 'manage_options' );
-            },
+            'permission_callback' => [ $this, 'rest_permission_callback' ],
         ] );
+    }
+
+    /**
+     * Bearer token (optional), Application Password, or cookie session with REST nonce.
+     *
+     * @param \WP_REST_Request $request Request.
+     * @return bool
+     */
+    public function rest_permission_callback( \WP_REST_Request $request ) {
+        $stored = get_option( 'llmagnet_mcp_api_token', '' );
+        if ( is_string( $stored ) && $stored !== '' ) {
+            $auth_header = $request->get_header( 'authorization' );
+            if ( is_string( $auth_header ) && preg_match( '/^Bearer\s+(.+)$/i', $auth_header, $m ) ) {
+                $token = trim( $m[1] );
+                if ( $token !== '' && hash_equals( $stored, $token ) ) {
+                    return true;
+                }
+            }
+        }
+
+        if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+            return false;
+        }
+
+        if ( function_exists( 'wp_is_application_password_authenticated' ) && wp_is_application_password_authenticated() ) {
+            return true;
+        }
+
+        $nonce = $request->get_header( 'X-WP-Nonce' );
+        return is_string( $nonce ) && wp_verify_nonce( $nonce, 'wp_rest' );
     }
 
     // ── Request dispatcher ────────────────────────────────────────────────────

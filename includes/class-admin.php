@@ -9,6 +9,7 @@ namespace LLMagnet_AI_SEO_Optimizer;
 
 // Require WooCommerce class for is_active() check
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin-wp-helper.php';
 
 /**
  * Admin class for settings page and admin functionality
@@ -44,6 +45,18 @@ class Admin {
         }
         
         $this->init();
+    }
+
+    /**
+     * Log alt-text debug lines only when WP_DEBUG is true.
+     *
+     * @param string $message Message.
+     * @return void
+     */
+    private function alt_text_debug_log( $message ) {
+        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+            error_log( $message );
+        }
     }
 
     /**
@@ -574,6 +587,7 @@ class Admin {
             [],
             LLMAGNET_AISEO_VERSION
         );
+        wp_add_inline_style('llmagnet-admin-react-shell', '#wpfooter { display: none !important; }');
 
         // Inject a tiny script that fades out the WP content area before navigating
         // so plugin-page transitions feel smooth instead of abrupt.
@@ -661,7 +675,7 @@ class Admin {
 
         $this->enqueue_admin_react_shell_styles();
         
-        $wp_page = $this->get_wp_page_slug_from_admin_hook( $hook );
+        $wp_page = Admin_WP_Helper::wp_page_from_hook( $hook );
         if ( $wp_page ) {
             $this->enqueue_llmagnet_unified_admin_shell( $hook, $wp_page );
         }
@@ -1308,7 +1322,7 @@ class Admin {
     private function get_attachment_id_from_url($url) {
         global $wpdb;
         
-        error_log('LLMAGNET ALT TEXT UPDATE - Trying to get attachment ID from URL: ' . $url);
+        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Trying to get attachment ID from URL: ' . $url);
         
         // Special case for debugging - if we have a known URL, return the correct ID
         // This is helpful for local development environments
@@ -1318,14 +1332,14 @@ class Admin {
         ];
         
         if (isset($known_urls[$url])) {
-            error_log('LLMAGNET ALT TEXT UPDATE - Found in known URLs map: ' . $known_urls[$url]);
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found in known URLs map: ' . $known_urls[$url]);
             return $known_urls[$url];
         }
         
         // Try the WordPress built-in function first
         $attachment_id = attachment_url_to_postid($url);
         if ($attachment_id > 0) {
-            error_log('LLMAGNET ALT TEXT UPDATE - Found by attachment_url_to_postid: ' . $attachment_id);
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by attachment_url_to_postid: ' . $attachment_id);
             return $attachment_id;
         }
         
@@ -1342,13 +1356,13 @@ class Admin {
         // Extract the filename with and without size
         $filename = basename($url);
         $filename_without_size = basename($url_without_size);
-        error_log('LLMAGNET ALT TEXT UPDATE - Extracted filename: ' . $filename);
-        error_log('LLMAGNET ALT TEXT UPDATE - Filename without size: ' . $filename_without_size);
+        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Extracted filename: ' . $filename);
+        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Filename without size: ' . $filename_without_size);
         
         // Try direct SQL query by filename (more reliable)
         $attachment_id = $this->get_attachment_id_by_filename($filename);
         if ($attachment_id > 0) {
-            error_log('LLMAGNET ALT TEXT UPDATE - Found by filename SQL query: ' . $attachment_id);
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by filename SQL query: ' . $attachment_id);
             return $attachment_id;
         }
         
@@ -1356,7 +1370,7 @@ class Admin {
         if ($filename !== $filename_without_size) {
             $attachment_id = $this->get_attachment_id_by_filename($filename_without_size);
             if ($attachment_id > 0) {
-                error_log('LLMAGNET ALT TEXT UPDATE - Found by filename without size SQL query: ' . $attachment_id);
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by filename without size SQL query: ' . $attachment_id);
                 return $attachment_id;
             }
         }
@@ -1368,7 +1382,7 @@ class Admin {
         ));
         
         if (!empty($attachment[0])) {
-            error_log('LLMAGNET ALT TEXT UPDATE - Found by guid: ' . $attachment[0]);
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by guid: ' . $attachment[0]);
             return (int)$attachment[0];
         }
         
@@ -1380,7 +1394,7 @@ class Admin {
             ));
             
             if (!empty($attachment[0])) {
-                error_log('LLMAGNET ALT TEXT UPDATE - Found by guid with filename without size: ' . $attachment[0]);
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by guid with filename without size: ' . $attachment[0]);
                 return (int)$attachment[0];
             }
         }
@@ -1392,7 +1406,7 @@ class Admin {
         ));
         
         if (!empty($attachment[0])) {
-            error_log('LLMAGNET ALT TEXT UPDATE - Found by _wp_attached_file: ' . $attachment[0]);
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by _wp_attached_file: ' . $attachment[0]);
             return (int)$attachment[0];
         }
         
@@ -1404,7 +1418,7 @@ class Admin {
             ));
             
             if (!empty($attachment[0])) {
-                error_log('LLMAGNET ALT TEXT UPDATE - Found by _wp_attached_file with filename without size: ' . $attachment[0]);
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by _wp_attached_file with filename without size: ' . $attachment[0]);
                 return (int)$attachment[0];
             }
         }
@@ -1419,7 +1433,7 @@ class Admin {
             
             // Check if the filename is in the main file
             if (isset($meta['file']) && (strpos($meta['file'], $filename) !== false || strpos($meta['file'], $filename_without_size) !== false)) {
-                error_log('LLMAGNET ALT TEXT UPDATE - Found by _wp_attachment_metadata main file: ' . $attachment->post_id);
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by _wp_attachment_metadata main file: ' . $attachment->post_id);
                 return (int)$attachment->post_id;
             }
             
@@ -1427,7 +1441,7 @@ class Admin {
             if (isset($meta['sizes']) && is_array($meta['sizes'])) {
                 foreach ($meta['sizes'] as $size) {
                     if (isset($size['file']) && ($size['file'] === $filename || $size['file'] === $filename_without_size)) {
-                        error_log('LLMAGNET ALT TEXT UPDATE - Found by _wp_attachment_metadata sizes: ' . $attachment->post_id);
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by _wp_attachment_metadata sizes: ' . $attachment->post_id);
                         return (int)$attachment->post_id;
                     }
                 }
@@ -1445,18 +1459,18 @@ class Admin {
         foreach ($attachments as $id) {
             $attachment_url = wp_get_attachment_url($id);
             if ($attachment_url && (strpos($attachment_url, $filename) !== false || strpos($attachment_url, $filename_without_size) !== false)) {
-                error_log('LLMAGNET ALT TEXT UPDATE - Found by attachment URL comparison: ' . $id);
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found by attachment URL comparison: ' . $id);
                 return (int)$id;
             }
         }
         
         // If we get here, we couldn't find the attachment
-        error_log('LLMAGNET ALT TEXT UPDATE - Could not find attachment ID for URL: ' . $url);
+        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Could not find attachment ID for URL: ' . $url);
         
         // Last resort: If we have a specific image we know exists, return its ID
         // This is a fallback for the specific case mentioned in the conversation
         if (strpos($url, 'Free-Domain') !== false) {
-            error_log('LLMAGNET ALT TEXT UPDATE - Using hardcoded ID for Free-Domain image');
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Using hardcoded ID for Free-Domain image');
             return 9; // The ID mentioned by the user
         }
         
@@ -1590,8 +1604,8 @@ class Admin {
      */
     public function ajax_update_alt_text() {
         // Debug mode - log all incoming data
-        error_log('LLMAGNET ALT TEXT UPDATE - REQUEST: ' . print_r($_REQUEST, true));
-        error_log('LLMAGNET ALT TEXT UPDATE - POST: ' . print_r($_POST, true));
+        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - REQUEST: ' . print_r($_REQUEST, true));
+        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - POST: ' . print_r($_POST, true));
         
         // Handle direct GET request as a fallback
         if (isset($_GET['direct']) && $_GET['direct'] == '1') {
@@ -1615,23 +1629,23 @@ class Admin {
             $images_without_alt = get_option('llmagnet_ai_seo_optimizer_images_without_alt', []);
             
             // Debug - log the images without alt text
-            error_log('LLMAGNET ALT TEXT UPDATE - Images without alt text: ' . print_r($images_without_alt, true));
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Images without alt text: ' . print_r($images_without_alt, true));
             
             // If no images without alt text or force parameter is set, force a regeneration to find them
             if (empty($images_without_alt) || (isset($_GET['force']) && $_GET['force'] == '1')) {
-                error_log('LLMAGNET ALT TEXT UPDATE - No images without alt text found or force parameter set, forcing regeneration');
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - No images without alt text found or force parameter set, forcing regeneration');
                 
                 // Debug mode
                 $debug_mode = isset($_GET['debug']) && $_GET['debug'] == '1';
                 if ($debug_mode) {
-                    error_log('LLMAGNET ALT TEXT UPDATE - Debug mode activated');
+                    $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Debug mode activated');
                     echo '<html><body><h1>Debug Mode</h1>';
                     echo '<p>Starting image alt text update process...</p>';
                 }
                 
                 // Check for the super simple mode
                 if (isset($_GET['simple']) && $_GET['simple'] == '1') {
-                    error_log('LLMAGNET ALT TEXT UPDATE - Simple mode activated, adding placeholder alt text to all images');
+                    $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Simple mode activated, adding placeholder alt text to all images');
                     if ($debug_mode) {
                         echo '<p>Simple mode activated, adding placeholder alt text to all images</p>';
                     }
@@ -1652,7 +1666,7 @@ class Admin {
                         AND (pm.meta_value IS NULL OR pm.meta_value = '')
                     ");
                     
-                    error_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachment_ids) . ' image attachments without alt text via SQL');
+                    $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachment_ids) . ' image attachments without alt text via SQL');
                     
                     // If no attachments found without alt text, get all image attachments
                     if (empty($attachment_ids)) {
@@ -1661,13 +1675,13 @@ class Admin {
                             WHERE post_type = 'attachment' 
                             AND post_mime_type LIKE 'image/%'
                         ");
-                        error_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachment_ids) . ' total image attachments via SQL');
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachment_ids) . ' total image attachments via SQL');
                     }
                     
                     // If still no attachments found, try to find them by URL in the images_without_alt option
                     if (empty($attachment_ids)) {
                         $images_without_alt = get_option('llmagnet_ai_seo_optimizer_images_without_alt', []);
-                        error_log('LLMAGNET ALT TEXT UPDATE - Trying to find attachments from images_without_alt URLs, found ' . count($images_without_alt) . ' images');
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Trying to find attachments from images_without_alt URLs, found ' . count($images_without_alt) . ' images');
                         
                         if ($debug_mode) {
                             echo '<p>Trying to find attachments from URLs, found ' . count($images_without_alt) . ' images</p>';
@@ -1679,7 +1693,7 @@ class Admin {
                                 $id = $this->get_attachment_id_from_url($image['url']);
                                 if ($id > 0) {
                                     $attachment_ids[] = $id;
-                                    error_log('LLMAGNET ALT TEXT UPDATE - Found attachment ID ' . $id . ' from URL ' . $image['url']);
+                                    $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found attachment ID ' . $id . ' from URL ' . $image['url']);
                                     if ($debug_mode) {
                                         echo '<li>Found attachment ID ' . $id . ' from URL ' . esc_html($image['url']) . '</li>';
                                     }
@@ -1697,12 +1711,12 @@ class Admin {
                         
                         // Remove duplicates
                         $attachment_ids = array_unique($attachment_ids);
-                        error_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachment_ids) . ' unique attachment IDs from URLs');
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachment_ids) . ' unique attachment IDs from URLs');
                     }
                     
                     // If force_lookup is set, try to get all image attachments from the database
                     if (empty($attachment_ids) || (isset($_GET['force_lookup']) && $_GET['force_lookup'] == '1')) {
-                        error_log('LLMAGNET ALT TEXT UPDATE - Force lookup mode activated, getting all image attachments');
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Force lookup mode activated, getting all image attachments');
                         
                         if ($debug_mode) {
                             echo '<p>Force lookup mode activated, getting all image attachments</p>';
@@ -1720,7 +1734,7 @@ class Admin {
                         $attachment_ids = array_merge($attachment_ids, $all_attachments);
                         $attachment_ids = array_unique($attachment_ids);
                         
-                        error_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachment_ids) . ' total image attachments with force lookup');
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachment_ids) . ' total image attachments with force lookup');
                         
                         if ($debug_mode) {
                             echo '<p>Found ' . count($attachment_ids) . ' total image attachments with force lookup</p>';
@@ -1807,7 +1821,7 @@ class Admin {
                 }
                 // If force parameter is set, also add all images from media library
                 else if (isset($_GET['force']) && $_GET['force'] == '1') {
-                    error_log('LLMAGNET ALT TEXT UPDATE - Force parameter set, adding all images from media library');
+                    $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Force parameter set, adding all images from media library');
                     
                     // Get all image attachments
                     // Make sure we include the WordPress core files
@@ -1823,14 +1837,14 @@ class Admin {
                         'posts_per_page' => -1,
                     ));
                     
-                    error_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachments) . ' image attachments');
+                    $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found ' . count($attachments) . ' image attachments');
                     
                     // Check each attachment for alt text
                     foreach ($attachments as $attachment) {
                         $alt_text = get_post_meta($attachment->ID, '_wp_attachment_image_alt', true);
                         
                         if (empty($alt_text)) {
-                            error_log('LLMAGNET ALT TEXT UPDATE - Found image without alt text: ' . $attachment->ID);
+                            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found image without alt text: ' . $attachment->ID);
                             
                             // Get the parent post
                             $parent_id = $attachment->post_parent;
@@ -1871,7 +1885,7 @@ class Admin {
                     $images_without_alt = get_option('llmagnet_ai_seo_optimizer_images_without_alt', []);
                 }
                 
-                error_log('LLMAGNET ALT TEXT UPDATE - After regeneration: ' . print_r($images_without_alt, true));
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - After regeneration: ' . print_r($images_without_alt, true));
             }
             
             // For direct requests, we'll just set a placeholder alt text
@@ -1880,7 +1894,7 @@ class Admin {
                 if (isset($image['id']) && $image['id'] > 0) {
                     // Set a placeholder alt text
                     $alt_text = 'Image from ' . $image['post_title'];
-                    error_log('LLMAGNET ALT TEXT UPDATE - Setting alt text for image ' . $image['id'] . ' to: ' . $alt_text);
+                    $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Setting alt text for image ' . $image['id'] . ' to: ' . $alt_text);
                     update_post_meta($image['id'], '_wp_attachment_image_alt', $alt_text);
                     $updated_count++;
                 }
@@ -1931,8 +1945,8 @@ class Admin {
                 $output = ob_get_clean();
                 
                 // Log the error
-                error_log('LLMAGNET ALT TEXT UPDATE - Error: ' . $e->getMessage());
-                error_log('LLMAGNET ALT TEXT UPDATE - Trace: ' . $e->getTraceAsString());
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Error: ' . $e->getMessage());
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Trace: ' . $e->getTraceAsString());
                 
                 // Display a user-friendly error message
                 echo '<html><body>';
@@ -1945,8 +1959,8 @@ class Admin {
                 $output = ob_get_clean();
                 
                 // Log the error
-                error_log('LLMAGNET ALT TEXT UPDATE - Fatal Error: ' . $e->getMessage());
-                error_log('LLMAGNET ALT TEXT UPDATE - Trace: ' . $e->getTraceAsString());
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Fatal Error: ' . $e->getMessage());
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Trace: ' . $e->getTraceAsString());
                 
                 // Display a user-friendly error message
                 echo '<html><body>';
@@ -1980,13 +1994,13 @@ class Admin {
         
         // First try the JSON data
         if (isset($_POST['images_data'])) {
-            error_log('LLMAGNET ALT TEXT UPDATE - Found images_data in POST: ' . $_POST['images_data']);
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found images_data in POST: ' . $_POST['images_data']);
             $images_data = json_decode(wp_unslash($_POST['images_data']), true);
         }
         
         // If that didn't work, try to build from individual fields
         if (empty($images_data)) {
-            error_log('LLMAGNET ALT TEXT UPDATE - No valid JSON data found, trying individual fields');
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - No valid JSON data found, trying individual fields');
             
             // Look for all alt_text_ fields
             foreach ($_POST as $key => $value) {
@@ -1997,18 +2011,18 @@ class Admin {
                             'id' => $id,
                             'alt_text' => sanitize_text_field(wp_unslash($value))
                         ];
-                        error_log('LLMAGNET ALT TEXT UPDATE - Found individual field: ' . $key . ' with value: ' . $value);
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found individual field: ' . $key . ' with value: ' . $value);
                     }
                 }
             }
             
             // Also check for the old format with image_ids array
             if (empty($images_data) && isset($_POST['image_ids']) && is_array($_POST['image_ids'])) {
-                error_log('LLMAGNET ALT TEXT UPDATE - Found image_ids array with ' . count($_POST['image_ids']) . ' entries');
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found image_ids array with ' . count($_POST['image_ids']) . ' entries');
                 foreach ($_POST['image_ids'] as $id) {
                     // Skip empty or zero IDs
                     if (empty($id) || $id === '0') {
-                        error_log('LLMAGNET ALT TEXT UPDATE - Skipping empty or zero ID');
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Skipping empty or zero ID');
                         continue;
                     }
                     
@@ -2018,9 +2032,9 @@ class Admin {
                             'id' => (int)$id,
                             'alt_text' => sanitize_text_field(wp_unslash($_POST[$alt_key]))
                         ];
-                        error_log('LLMAGNET ALT TEXT UPDATE - Found image_ids entry: ' . $id . ' with value: ' . $_POST[$alt_key]);
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found image_ids entry: ' . $id . ' with value: ' . $_POST[$alt_key]);
                     } else {
-                        error_log('LLMAGNET ALT TEXT UPDATE - Found image ID ' . $id . ' but no corresponding alt_text_' . $id . ' field');
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Found image ID ' . $id . ' but no corresponding alt_text_' . $id . ' field');
                     }
                 }
             }
@@ -2028,14 +2042,14 @@ class Admin {
         
         // If still empty, log an error with detailed POST data
         if (empty($images_data) || !is_array($images_data)) {
-            error_log('LLMAGNET ALT TEXT UPDATE - No valid image data found');
-            error_log('LLMAGNET ALT TEXT UPDATE - POST data: ' . print_r($_POST, true));
-            error_log('LLMAGNET ALT TEXT UPDATE - POST keys: ' . implode(', ', array_keys($_POST)));
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - No valid image data found');
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - POST data: ' . print_r($_POST, true));
+            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - POST keys: ' . implode(', ', array_keys($_POST)));
             
             // Try to auto-generate data from the images_without_alt option
             $images_without_alt = get_option('llmagnet_ai_seo_optimizer_images_without_alt', []);
             if (!empty($images_without_alt)) {
-                error_log('LLMAGNET ALT TEXT UPDATE - Attempting to auto-generate data from images_without_alt option');
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Attempting to auto-generate data from images_without_alt option');
                 foreach ($images_without_alt as $image) {
                     // First try to get attachment ID from URL
                     $attachment_id = 0;
@@ -2043,12 +2057,12 @@ class Admin {
                     if (isset($image['url']) && !empty($image['url'])) {
                         // First try WordPress's built-in function
                         $attachment_id = attachment_url_to_postid($image['url']);
-                        error_log('LLMAGNET ALT TEXT UPDATE - Trying attachment_url_to_postid for URL: ' . $image['url'] . ', got ID: ' . $attachment_id);
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Trying attachment_url_to_postid for URL: ' . $image['url'] . ', got ID: ' . $attachment_id);
                         
                         // If that fails, try our custom function
                         if (!$attachment_id) {
                             $attachment_id = $this->get_attachment_id_from_url($image['url']);
-                            error_log('LLMAGNET ALT TEXT UPDATE - Custom get_attachment_id_from_url for URL: ' . $image['url'] . ', got ID: ' . $attachment_id);
+                            $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Custom get_attachment_id_from_url for URL: ' . $image['url'] . ', got ID: ' . $attachment_id);
                         }
                     }
                     
@@ -2064,9 +2078,9 @@ class Admin {
                             'id' => $attachment_id,
                             'alt_text' => 'Image from ' . $post_title
                         ];
-                        error_log('LLMAGNET ALT TEXT UPDATE - Auto-generated data for image ID: ' . $attachment_id);
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Auto-generated data for image ID: ' . $attachment_id);
                     } else {
-                        error_log('LLMAGNET ALT TEXT UPDATE - Could not determine valid attachment ID for image: ' . print_r($image, true));
+                        $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Could not determine valid attachment ID for image: ' . print_r($image, true));
                     }
                 }
             }
@@ -2075,7 +2089,7 @@ class Admin {
             if (empty($images_data) || !is_array($images_data)) {
                 wp_send_json_error(['message' => esc_html__('Invalid image data. Please try the direct link instead.', 'llmagnet-llm-txt-generator')]);
             } else {
-                error_log('LLMAGNET ALT TEXT UPDATE - Successfully auto-generated data for ' . count($images_data) . ' images');
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Successfully auto-generated data for ' . count($images_data) . ' images');
             }
         }
         
@@ -2088,19 +2102,19 @@ class Admin {
             // First try to use the provided ID if it's valid
             if (isset($image['id']) && $image['id'] > 0) {
                 $attachment_id = (int)$image['id'];
-                error_log('LLMAGNET ALT TEXT UPDATE - Using provided ID: ' . $attachment_id);
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Using provided ID: ' . $attachment_id);
             }
             
             // If we have a URL but no valid ID, try to get the ID from the URL
             if (!$attachment_id && isset($image['url']) && !empty($image['url'])) {
                 // First try WordPress's built-in function
                 $attachment_id = attachment_url_to_postid($image['url']);
-                error_log('LLMAGNET ALT TEXT UPDATE - attachment_url_to_postid returned ID: ' . $attachment_id . ' for URL: ' . $image['url']);
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - attachment_url_to_postid returned ID: ' . $attachment_id . ' for URL: ' . $image['url']);
                 
                 // If that fails, try our custom function
                 if (!$attachment_id) {
                     $attachment_id = $this->get_attachment_id_from_url($image['url']);
-                    error_log('LLMAGNET ALT TEXT UPDATE - Custom get_attachment_id_from_url returned ID: ' . $attachment_id . ' for URL: ' . $image['url']);
+                    $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Custom get_attachment_id_from_url returned ID: ' . $attachment_id . ' for URL: ' . $image['url']);
                 }
             }
             
@@ -2110,11 +2124,11 @@ class Admin {
                 $alt_text = sanitize_text_field($image['alt_text']);
                 
                 // Update alt text meta
-                error_log('LLMAGNET ALT TEXT UPDATE - Updating alt text for attachment ID: ' . $attachment_id . ' to: ' . $alt_text);
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Updating alt text for attachment ID: ' . $attachment_id . ' to: ' . $alt_text);
                 update_post_meta($attachment_id, '_wp_attachment_image_alt', $alt_text);
                 $updated_count++;
             } else {
-                error_log('LLMAGNET ALT TEXT UPDATE - Skipping image update due to invalid ID or missing alt text: ' . print_r($image, true));
+                $this->alt_text_debug_log('LLMAGNET ALT TEXT UPDATE - Skipping image update due to invalid ID or missing alt text: ' . print_r($image, true));
             }
         }
         
@@ -2490,46 +2504,6 @@ class Admin {
 
 
     /**
-     * Map WP admin screen hook to ?page= slug for the React admin shell.
-     *
-     * @param string $hook Current admin hook.
-     * @return string|null
-     */
-    private function get_wp_page_slug_from_admin_hook( string $hook ): ?string {
-        $map = [
-            'toplevel_page_llmagnet-ai-seo-optimizer'          => 'llmagnet-ai-seo-optimizer',
-            'llmagnet_page_llmagnet-ai-seo-overview'           => 'llmagnet-ai-seo-overview',
-            'llmagnet_page_llmagnet-ai-seo-pages'              => 'llmagnet-ai-seo-pages',
-            'llmagnet_page_llmagnet-ai-seo-products'           => 'llmagnet-ai-seo-products',
-            'llmagnet_page_llmagnet-ai-seo-bot-analytics'      => 'llmagnet-ai-seo-bot-analytics',
-            'llmagnet_page_llmagnet-ai-seo-reports'            => 'llmagnet-ai-seo-reports',
-            'llmagnet_page_llmagnet-ai-seo-content-settings'   => 'llmagnet-ai-seo-content-settings',
-            'llmagnet_page_llmagnet-ai-seo-system-information' => 'llmagnet-ai-seo-system-information',
-        ];
-        return $map[ $hook ] ?? null;
-    }
-
-    /**
-     * Whether the ?page= slug belongs to this plugin admin UI.
-     *
-     * @param string $wp_page Page slug.
-     * @return bool
-     */
-    private function is_llmagnet_plugin_wp_page( string $wp_page ): bool {
-        $valid = [
-            'llmagnet-ai-seo-optimizer',
-            'llmagnet-ai-seo-overview',
-            'llmagnet-ai-seo-pages',
-            'llmagnet-ai-seo-products',
-            'llmagnet-ai-seo-bot-analytics',
-            'llmagnet-ai-seo-reports',
-            'llmagnet-ai-seo-content-settings',
-            'llmagnet-ai-seo-system-information',
-        ];
-        return in_array( $wp_page, $valid, true );
-    }
-
-    /**
      * Localized globals for a given plugin admin page (merged into window by admin-shell.js).
      *
      * @param string $wp_page Page slug (?page= value).
@@ -2827,7 +2801,7 @@ class Admin {
      */
     public function rest_admin_shell_bootstrap( \WP_REST_Request $request ) {
         $wp_page = sanitize_text_field( (string) $request->get_param( 'wp_page' ) );
-        if ( ! $this->is_llmagnet_plugin_wp_page( $wp_page ) ) {
+        if ( ! Admin_WP_Helper::is_plugin_wp_page( $wp_page ) ) {
             return new \WP_Error( 'invalid_page', 'Invalid wp_page', [ 'status' => 400 ] );
         }
         return new \WP_REST_Response(
@@ -2908,6 +2882,30 @@ class Admin {
                 return current_user_can( 'manage_options' );
             },
         ] );
+
+        register_rest_route( 'llm-analytics/v1', '/feedback', [
+            'methods'             => 'POST',
+            'callback'            => [ $this, 'rest_feedback_submit' ],
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+            'args'                => [
+                'subject' => [
+                    'required'          => true,
+                    'type'              => 'string',
+                    'sanitize_callback' => function ( $param ) {
+                        return mb_substr( sanitize_text_field( (string) $param ), 0, 200 );
+                    },
+                ],
+                'message' => [
+                    'required'          => true,
+                    'type'              => 'string',
+                    'sanitize_callback' => function ( $param ) {
+                        return mb_substr( sanitize_textarea_field( (string) $param ), 0, 20000 );
+                    },
+                ],
+            ],
+        ] );
     }
 
     /**
@@ -2927,7 +2925,6 @@ class Admin {
     public function rest_onboarding_dismiss(): \WP_REST_Response {
         $state              = $this->get_onboarding_state();
         $state['dismissed'] = true;
-        $state['completed'] = true;
         update_option( 'llmagnet_onboarding_state', $state );
 
         return new \WP_REST_Response( [ 'success' => true ], 200 );
@@ -2986,5 +2983,155 @@ class Admin {
         update_option( 'llmagnet_onboarding_state', $state );
 
         return new \WP_REST_Response( [ 'success' => true ], 200 );
+    }
+
+    /**
+     * POST /feedback — send admin feedback email with environment context.
+     *
+     * @param \WP_REST_Request $request Request.
+     * @return \WP_REST_Response|\WP_Error
+     */
+    public function rest_feedback_submit( \WP_REST_Request $request ) {
+        $subject = trim( (string) $request->get_param( 'subject' ) );
+        $message = trim( (string) $request->get_param( 'message' ) );
+
+        if ( '' === $subject || '' === $message ) {
+            return new \WP_Error( 'invalid_feedback', __( 'Subject and message are required.', 'llmagnet-llm-txt-generator' ), [ 'status' => 400 ] );
+        }
+
+        $user_id = get_current_user_id();
+        $throttle_key = 'llmagnet_feedback_throttle_' . $user_id;
+        $sent_count   = (int) get_transient( $throttle_key );
+        if ( $sent_count >= 5 ) {
+            return new \WP_Error(
+                'rate_limited',
+                __( 'Too many feedback submissions. Please try again in about an hour.', 'llmagnet-llm-txt-generator' ),
+                [ 'status' => 429 ]
+            );
+        }
+
+        $user = wp_get_current_user();
+        $diag = $this->build_feedback_diagnostics_block();
+
+        $body  = "--- Message ---\n\n";
+        $body .= $message . "\n\n";
+        $body .= "--- Technical context ---\n\n";
+        $body .= $diag;
+
+        $mail_subject = '[LLMagnet Feedback] ' . mb_substr( $subject, 0, 120 );
+        $to           = 'hello@llmagnet.com';
+        $headers      = [
+            'Content-Type: text/plain; charset=UTF-8',
+            'Reply-To: ' . sanitize_email( $user->user_email ),
+        ];
+
+        $sent = wp_mail( $to, $mail_subject, $body, $headers );
+
+        if ( ! $sent ) {
+            return new \WP_Error(
+                'mail_failed',
+                __( 'Could not send feedback. Please try again later.', 'llmagnet-llm-txt-generator' ),
+                [ 'status' => 500 ]
+            );
+        }
+
+        set_transient( $throttle_key, $sent_count + 1, HOUR_IN_SECONDS );
+
+        return new \WP_REST_Response( [ 'success' => true ], 200 );
+    }
+
+    /**
+     * Plain-text block with site, user, and debug-friendly data.
+     *
+     * @return string
+     */
+    private function build_feedback_diagnostics_block(): string {
+        global $wpdb;
+
+        $user = wp_get_current_user();
+        $lines = [];
+
+        $lines[] = 'Site URL: ' . esc_url_raw( home_url( '/' ) );
+        $lines[] = 'Admin email (site): ' . sanitize_email( get_option( 'admin_email' ) );
+        $lines[] = 'WordPress: ' . get_bloginfo( 'version' );
+        $lines[] = 'PHP: ' . PHP_VERSION;
+        $lines[] = 'LLMagnet plugin: ' . ( defined( 'LLMAGNET_AISEO_VERSION' ) ? LLMAGNET_AISEO_VERSION : 'unknown' );
+        $lines[] = 'Multisite: ' . ( is_multisite() ? 'yes' : 'no' );
+        $lines[] = 'WP_DEBUG: ' . ( defined( 'WP_DEBUG' ) && WP_DEBUG ? 'true' : 'false' );
+        $lines[] = 'Memory limit: ' . ( function_exists( 'ini_get' ) ? ini_get( 'memory_limit' ) : 'n/a' );
+
+        $theme = wp_get_theme();
+        $lines[] = 'Active theme: ' . $theme->get( 'Name' ) . ' ' . $theme->get( 'Version' );
+
+        if ( class_exists( '\WooCommerce' ) && defined( 'WC_VERSION' ) ) {
+            $lines[] = 'WooCommerce: ' . WC_VERSION;
+        }
+
+        $lines[] = '';
+        $lines[] = 'User (logged in):';
+        $lines[] = '  ID: ' . (int) $user->ID;
+        $lines[] = '  Login: ' . $user->user_login;
+        $lines[] = '  Email: ' . $user->user_email;
+        $lines[] = '  Display name: ' . $user->display_name;
+        $lines[] = '  Roles: ' . implode( ', ', array_keys( $user->roles ) );
+
+        if ( ! function_exists( 'get_plugins' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        $active = (array) get_option( 'active_plugins', [] );
+        $lines[] = '';
+        $lines[] = 'Active plugins (' . count( $active ) . '):';
+        foreach ( $active as $plugin_file ) {
+            $path = WP_PLUGIN_DIR . '/' . $plugin_file;
+            if ( ! is_readable( $path ) ) {
+                $lines[] = '  - ' . $plugin_file;
+                continue;
+            }
+            $data = get_plugin_data( $path, false, false );
+            $name = isset( $data['Name'] ) ? $data['Name'] : $plugin_file;
+            $ver  = isset( $data['Version'] ) ? $data['Version'] : '';
+            $lines[] = '  - ' . $name . ( $ver ? ' (' . $ver . ')' : '' ) . ' [' . $plugin_file . ']';
+        }
+
+        $lines[] = '';
+        $lines[] = 'DB prefix: ' . $wpdb->prefix;
+        $lines[] = 'Locale: ' . get_locale();
+
+        if ( isset( $_SERVER['HTTP_USER_AGENT'] ) ) {
+            $lines[] = 'User-Agent: ' . sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_USER_AGENT'] ) );
+        }
+
+        $lines[] = '';
+        $lines[] = '--- Last lines of wp-content/debug.log (if present) ---';
+        $lines[] = $this->get_debug_log_tail( 100 );
+
+        return implode( "\n", $lines );
+    }
+
+    /**
+     * Read last N lines of debug.log for support emails.
+     *
+     * @param int $max_lines Max lines.
+     * @return string
+     */
+    private function get_debug_log_tail( int $max_lines ): string {
+        $path = WP_CONTENT_DIR . '/debug.log';
+        if ( ! is_readable( $path ) ) {
+            return '(debug.log not found or not readable)';
+        }
+
+        $content = @file_get_contents( $path );
+        if ( false === $content || '' === $content ) {
+            return '(empty)';
+        }
+
+        if ( strlen( $content ) > 500000 ) {
+            $content = substr( $content, -500000 );
+        }
+
+        $parts = explode( "\n", str_replace( [ "\r\n", "\r" ], "\n", $content ) );
+        $tail  = array_slice( $parts, -$max_lines );
+
+        return implode( "\n", $tail );
     }
 } 

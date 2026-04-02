@@ -60,14 +60,12 @@ class Visibility_Score {
         'Claude'      => 'user_search_ai',
         'Gemini'      => 'user_search_ai',
         'Copilot'     => 'user_search_ai',
-        'Bard'        => 'user_search_ai',
         'Grok'        => 'user_search_ai',
         'DeepSeek'    => 'user_search_ai',
         
         // Crawlers/indexers (medium value)
         'OpenAI'      => 'crawler_ai',
         'Bing'        => 'crawler_ai',
-        'Cohere'      => 'crawler_ai',
         'Llama'       => 'crawler_ai',
         'Mistral'     => 'crawler_ai',
         
@@ -938,10 +936,22 @@ class Visibility_Score {
         );
 
         if ( $result !== false ) {
+            $this->clear_breakdown_cache();
             do_action( 'llmagnet_visibility_score_updated', (int) round( $score_data['score'] ) );
         }
 
         return $result !== false;
+    }
+
+    /**
+     * Invalidate cached score breakdown (e.g. after a new score is saved).
+     *
+     * @return void
+     */
+    private function clear_breakdown_cache() {
+        foreach ( [ 7, 14, 30, 60, 90 ] as $days ) {
+            delete_transient( 'llmagnet_visibility_breakdown_' . $days );
+        }
     }
 
     /**
@@ -1009,7 +1019,18 @@ class Visibility_Score {
      * @return array Full score data with breakdown
      */
     public function get_score_breakdown($range_days = 30) {
-        return $this->compute_visibility_score($range_days);
+        $range_days = (int) $range_days;
+        if ( $range_days < 1 ) {
+            $range_days = 30;
+        }
+        $cache_key = 'llmagnet_visibility_breakdown_' . $range_days;
+        $cached    = get_transient( $cache_key );
+        if ( $cached !== false && is_array( $cached ) ) {
+            return $cached;
+        }
+        $data = $this->compute_visibility_score( $range_days );
+        set_transient( $cache_key, $data, HOUR_IN_SECONDS );
+        return $data;
     }
 
     /**
@@ -1039,6 +1060,7 @@ class Visibility_Score {
      */
     public function set_weights($new_weights) {
         $this->weights = array_merge($this->weights, $new_weights);
+        $this->clear_breakdown_cache();
     }
 
     /**

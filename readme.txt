@@ -3,7 +3,7 @@ Contributors: llmagnet
 Tags: llm, ai, aio, seo, analytics
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 3.3.2
+Stable tag: 3.3.3
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -114,7 +114,7 @@ LLMagnet works seamlessly alongside your existing SEO setup:
 No. All file generation happens in the background with zero front-end impact.
 
 = Which AI bots can LLMagnet detect? =
-ChatGPT, Claude, Perplexity, Gemini, Bard, Grok, Bing AI, Cohere, Mistral, DeepSeek, Llama, and more.
+ChatGPT, Claude, Perplexity, Gemini, Grok, Bing AI, Mistral, DeepSeek, Llama, and more.
 
 = Do I need WooCommerce? =
 No. Core features work on any WordPress site. WooCommerce analytics are available for Plus and Enterprise plans.

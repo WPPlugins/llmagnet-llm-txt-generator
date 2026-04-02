@@ -21,7 +21,9 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-news-feed.php';
 
 // Lifecycle emails classes
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-helpers.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-key-store.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-client.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-filesystem-helper.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-state.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-log.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-emails.php';
@@ -149,6 +151,8 @@ class Main {
      * @return void
      */
     private function init_components() {
+        Brevo_Key_Store::maybe_migrate_from_constant();
+
         // Initialize generator
         $this->generator = new Generator();
         
@@ -226,11 +230,8 @@ class Main {
      * @return void
      */
     private function setup_hooks() {
-        // Post save hook to regenerate files
+        // Post save hook covers create + update; avoid duplicate post_updated firing.
         add_action('save_post', [$this->generator, 'maybe_regenerate'], 10, 2);
-        
-        // Post update hook to regenerate files
-        add_action('post_updated', [$this->generator, 'maybe_regenerate'], 10, 2);
         
         // Add llms.txt link tag to wp_head for discoverability
         add_action('wp_head', [$this, 'add_llms_txt_link_tag']);

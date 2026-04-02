@@ -48,52 +48,22 @@ class Analytics {
      * @return void
      */
     public function init() {
-        // Add hook to detect and log LLM bot visits
+        // Single hook per request: detect and log LLM bot visits
         add_action('init', [$this, 'detect_and_log_llm_bot'], 1);
-        
-        // Add multiple hooks to ensure bot clicks are detected on frontend
-        // Use wp hook which runs very early
-        add_action('wp', [$this, 'detect_and_log_bot_clicks'], 1);
-        // Also use init hook as backup
-        add_action('init', [$this, 'detect_and_log_bot_clicks'], 1);
-        
-        // Add a test function to verify hooks are working
-        add_action('wp_footer', function() {
-            // Get the current user agent
-            $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : 'Unknown';
-            
-            // Call the bot detection directly
-            $bot_name = $this->identify_llm_bot($user_agent);
-            
-            $this->detect_and_log_llm_bot();
 
-            // echo '<div style="position: fixed; bottom: 0; left: 0; right: 0; background: #ff5722; color: #fff; padding: 10px; z-index: 9999; font-family: monospace;">';
-            // echo 'HOOK TEST: Analytics class initialized. Current time: ' . current_time('mysql');
-            // echo '<br>DIRECT TEST: detect_and_log_llm_bot should have been called on init hook.';
-            // echo '<br>USER AGENT: ' . esc_html($user_agent);
-            // echo '<br>BOT DETECTION TEST: ' . ($bot_name ? '<strong>Bot detected: ' . esc_html($bot_name) . '</strong>' : 'No bot detected');
-            // echo '<br><button onclick="this.parentNode.style.height=\'auto\'" style="background:#fff; color:#ff5722; border:none; padding:5px 10px; margin-top:5px; cursor:pointer; border-radius:3px;">Show More</button>';
-            // echo '</div>';
-            
-            
-            // Force a direct call to the function for testing
-            // echo '<script>
-            //     console.log("Forcing direct call to detect_and_log_llm_bot");
-            //     fetch("?llm_test=1&time=' . time() . '");
-            // </script>';
-        });
-        
-        // Add a direct test endpoint
-        if (isset($_GET['llm_test'])) {
-            // This bypasses the normal WordPress flow
+        // Bot clicks from UTM: frontend main query only (not init + wp)
+        add_action('wp', [$this, 'detect_and_log_bot_clicks'], 1);
+
+        // Optional admin-only test (?llm_test=1): use REST /test-bot-detection for full tests
+        if (isset($_GET['llm_test']) && is_user_logged_in() && current_user_can('manage_options')) {
             $this->detect_and_log_llm_bot();
             if (!headers_sent()) {
                 header('Content-Type: application/json');
-                echo json_encode(['success' => true, 'message' => 'Test completed']);
+                echo wp_json_encode(['success' => true, 'message' => 'Test completed']);
                 exit;
             }
         }
-        
+
         // Register REST API endpoints
         add_action('rest_api_init', [$this, 'register_rest_routes']);
     }
@@ -163,11 +133,29 @@ class Analytics {
      *
      * @return void
      */
+    /**
+     * Validate that a table name is exactly the expected prefixed plugin table.
+     *
+     * @param string $table_name Full table name.
+     * @param string $suffix     Suffix after $wpdb->prefix (e.g. llm_bot_visits).
+     * @return string|false
+     */
+    private static function validate_prefixed_table_name( $table_name, $suffix ) {
+        global $wpdb;
+        if ( $wpdb->prefix . $suffix !== $table_name ) {
+            return false;
+        }
+        return $table_name;
+    }
+
     public static function migrate_db_table() {
         global $wpdb;
-        $table_name = $wpdb->prefix . 'llm_bot_visits';
-        $page_clicks_table_name = $wpdb->prefix . 'llm_bot_page_clicks';
-        
+        $table_name = self::validate_prefixed_table_name( $wpdb->prefix . 'llm_bot_visits', 'llm_bot_visits' );
+        $page_clicks_table_name = self::validate_prefixed_table_name( $wpdb->prefix . 'llm_bot_page_clicks', 'llm_bot_page_clicks' );
+        if ( ! $table_name || ! $page_clicks_table_name ) {
+            return;
+        }
+
         // Check if page_path column exists
         $column_exists = $wpdb->get_results(
             $wpdb->prepare(
@@ -239,7 +227,6 @@ class Analytics {
             'ChatGPT',
             'OpenAI',
             'Gemini',
-            'Bard',
             'Copilot',
             'Perplexity',
             'Claude',
@@ -254,27 +241,24 @@ class Analytics {
             'Hugging Face',
         ];
         
-        foreach ($bot_names as $bot_name) {
-            // Check if bot already exists
-            $existing = $wpdb->get_var(
-                $wpdb->prepare(
-                    "SELECT id FROM $clicks_table_name WHERE bot_name = %s",
-                    $bot_name
-                )
-            );
-            
-            // If not exists, insert it
-            if (!$existing) {
-                $wpdb->insert(
-                    $clicks_table_name,
-                    [
-                        'bot_name' => $bot_name,
-                        'clicks_30_days' => 0,
-                        'total_clicks' => 0,
-                    ],
-                    ['%s', '%d', '%d']
-                );
+        $in = implode( ',', array_fill( 0, count( $bot_names ), '%s' ) );
+        $sql  = "SELECT bot_name FROM `{$clicks_table_name}` WHERE bot_name IN ($in)";
+        $existing_rows = $wpdb->get_col( call_user_func_array( [ $wpdb, 'prepare' ], array_merge( [ $sql ], $bot_names ) ) );
+        $existing_set    = is_array( $existing_rows ) ? array_flip( $existing_rows ) : [];
+
+        foreach ( $bot_names as $bot_name ) {
+            if ( isset( $existing_set[ $bot_name ] ) ) {
+                continue;
             }
+            $wpdb->insert(
+                $clicks_table_name,
+                [
+                    'bot_name'       => $bot_name,
+                    'clicks_30_days' => 0,
+                    'total_clicks'   => 0,
+                ],
+                [ '%s', '%d', '%d' ]
+            );
         }
     }
 
@@ -284,30 +268,21 @@ class Analytics {
      * @return void
      */
     public function detect_and_log_llm_bot() {
-        // DIRECT DEBUG OUTPUT - will show on all pages regardless of hooks
-        echo '<!-- LLM BOT DETECTION FUNCTION CALLED -->';
-        
-        // Check if we're in a test context
-        $is_test = isset($_GET['llm_test']);
-        
-        // Skip if in admin area or AJAX request (unless it's a test)
+        $is_test = isset($_GET['llm_test'])
+            && is_user_logged_in()
+            && current_user_can('manage_options');
+
         if (!$is_test && (is_admin() || wp_doing_ajax() || wp_doing_cron())) {
-            echo '<!-- SKIPPED: Admin/AJAX/Cron request -->';
             return;
         }
 
         // Check if user agent exists
         if (!isset($_SERVER['HTTP_USER_AGENT'])) {
-            echo '<!-- SKIPPED: No User Agent -->';
             return;
         }
 
         $user_agent = sanitize_text_field($_SERVER['HTTP_USER_AGENT']);
         $bot_name = $this->identify_llm_bot($user_agent);
-        
-        // DIRECT DEBUG OUTPUT - will show on all pages
-        echo '<!-- USER AGENT: ' . esc_html($user_agent) . ' -->';
-        echo '<!-- BOT DETECTED: ' . ($bot_name ? esc_html($bot_name) : 'NONE') . ' -->';
         
         // // Add direct output to page body
         // echo '<div id="llm-bot-debug" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); color: #fff; padding: 20px; z-index: 99999; font-family: monospace; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.5); max-width: 80%;">';
@@ -319,19 +294,16 @@ class Analytics {
         // echo '<button onclick="document.getElementById(\'llm-bot-debug\').style.display=\'none\'" style="background: #ff5722; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px;">Close</button>';
         // echo '</div>';
         
-        // Also log to error log for headless requests
-        error_log('LLM Bot Detection Function Called: ' . ($bot_name ? 'Bot detected: ' . $bot_name : 'No bot detected') . ' | User Agent: ' . $user_agent);
+        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+            error_log( 'LLM Bot Detection Function Called: ' . ( $bot_name ? 'Bot detected: ' . $bot_name : 'No bot detected' ) . ' | User Agent: ' . $user_agent );
+        }
 
         if ($bot_name) {
             // Get current page path - preserve Hebrew characters by URL decoding first
             $page_path = '';
             if (isset($_SERVER['REQUEST_URI'])) {
-                // URL decode to convert %XX encoded characters (including Hebrew) to actual characters
                 $page_path = urldecode($_SERVER['REQUEST_URI']);
-                // Remove any script tags or dangerous HTML but preserve Hebrew
                 $page_path = wp_strip_all_tags($page_path);
-                // Escape special SQL characters
-                $page_path = esc_sql($page_path);
             }
             
             // Get page title if available
@@ -343,8 +315,7 @@ class Analytics {
                 }
             }
             
-            $result = $this->log_bot_visit($bot_name, $user_agent, $page_path, $page_title);
-            echo '<!-- DATABASE INSERT: ' . ($result ? 'SUCCESS' : 'FAILED') . ' -->';
+            $this->log_bot_visit($bot_name, $user_agent, $page_path, $page_title);
         }
     }
 
@@ -359,11 +330,9 @@ class Analytics {
         $bot_patterns = [
             'ChatGPT' => '/ChatGPT|ChatGPT-User|GPTBot|OpenAI|GPT-4/i',
             'Claude' => '/Claude|Anthropic|ClaudeBot/i',
-            'Bard' => '/Bard|Google-Extended|GoogleBot-Extended/i',
-            'Gemini' => '/Gemini|GeminiBot|Gemini-User/i',
+            'Gemini' => '/Gemini|GeminiBot|Gemini-User|Bard|Google-Extended|GoogleBot-Extended/i',
             'Bing' => '/BingBot|BingChat|Sydney/i',
             'Perplexity' => '/Perplexity|PerplexityBot/i',
-            'Cohere' => '/Cohere|CohereBot/i',
             'Llama' => '/Llama|Meta-Llama|LlamaBot/i',
             'Mistral' => '/Mistral|MistralAI/i',
             'Grok' => '/Grok|GrokBot|xAI|X-AI/i',
@@ -430,7 +399,9 @@ class Analytics {
         );
         
         if ($result === false) {
-            error_log('LLM Bot Database Insert Failed: ' . $wpdb->last_error);
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('LLM Bot Database Insert Failed: ' . $wpdb->last_error);
+            }
         } elseif ($is_first_bot_visit) {
             do_action(
                 'llmagnet_first_bot_visit_detected',
@@ -438,7 +409,7 @@ class Analytics {
                     'bot_name'   => $bot_name,
                     'page_path'  => $page_path,
                     'page_title' => $page_title,
-                    'visit_time' => current_time('timestamp'),
+                    'visit_time' => time(),
                     'user_agent' => $user_agent,
                 ]
             );
@@ -520,7 +491,24 @@ class Analytics {
             'callback' => [$this, 'get_page_stats_response'],
             'permission_callback' => function () {
                 return current_user_can('manage_options');
-            }
+            },
+            'args' => [
+                'days' => [
+                    'type' => 'integer',
+                    'default' => 30,
+                    'sanitize_callback' => 'absint',
+                ],
+                'offset' => [
+                    'type' => 'integer',
+                    'default' => 0,
+                    'sanitize_callback' => 'absint',
+                ],
+                'limit' => [
+                    'type' => 'integer',
+                    'default' => 500,
+                    'sanitize_callback' => 'absint',
+                ],
+            ],
         ]);
     }
     
@@ -637,7 +625,7 @@ class Analytics {
         if (!file_exists($reports_dir)) {
             wp_mkdir_p($reports_dir);
             // Block direct directory listing
-            file_put_contents($reports_dir . 'index.php', '<?php // Silence is golden.');
+            Filesystem_Helper::put_contents( $reports_dir . 'index.php', '<?php // Silence is golden.' );
         }
 
         $token         = wp_generate_uuid4();
@@ -645,7 +633,7 @@ class Analytics {
         $filepath      = $reports_dir . $stored_name;
         $download_url  = $reports_url . $stored_name;
 
-        if (file_put_contents($filepath, $binary) === false) {
+        if ( ! Filesystem_Helper::put_contents( $filepath, $binary ) ) {
             return new \WP_Error(
                 'file_write',
                 __('Could not save report file.', 'llmagnet-llm-txt-generator'),
@@ -977,7 +965,7 @@ class Analytics {
         // Save template if provided
         if (isset($params['template'])) {
             $template = sanitize_text_field($params['template']);
-            $allowed_templates = ['classic', 'minimal', 'professional'];
+            $allowed_templates = ['classic', 'minimal', 'gradient', 'professional'];
             if (in_array($template, $allowed_templates)) {
                 update_option('llmagnet_report_template', $template);
             }
@@ -1134,8 +1122,7 @@ class Analytics {
         return [
             'ChatGPT' => '.*chatgpt\.com.*',
             'OpenAI' => '.*openai\.com.*',
-            'Gemini' => '.*gemini\.google\.com.*',
-            'Bard' => '.*bard\.google\.com.*',
+            'Gemini' => '.*gemini\.google\.com.*|.*bard\.google\.com.*',
             'Copilot' => '.*copilot\.microsoft\.com.*|.*edgepilot.*|.*edgeservices.*',
             'Perplexity' => '.*perplexity.*',
             'Claude' => '.*claude\.ai.*',
@@ -1166,11 +1153,6 @@ class Analytics {
         // Get UTM parameters
         $utm_source = isset($_GET['utm_source']) ? sanitize_text_field($_GET['utm_source']) : '';
         
-        // Log all requests with utm_source for debugging
-        if (!empty($utm_source)) {
-            error_log('LLM Bot Click Detected - UTM Source: ' . $utm_source);
-        }
-
         // If no utm_source, don't log
         if (empty($utm_source)) {
             return;
@@ -1188,23 +1170,18 @@ class Analytics {
         foreach ($llm_bot_patterns as $bot_name => $pattern) {
             if (preg_match('/' . $pattern . '/i', $utm_source)) {
                 $matched_bot = $bot_name;
-                error_log('LLM Bot Matched: ' . $bot_name . ' for UTM: ' . $utm_source);
                 break;
             }
         }
 
         // If matched, log the click
         if ($matched_bot) {
-            // Get current page path for click tracking - preserve Hebrew/Unicode characters
             $page_path = '';
             if (isset($_SERVER['REQUEST_URI'])) {
                 $page_path = urldecode($_SERVER['REQUEST_URI']);
                 $page_path = wp_strip_all_tags($page_path);
             }
-            error_log('Logging bot click for: ' . $matched_bot . ' on page: ' . $page_path);
             $this->log_bot_click($matched_bot, $utm_source, $utm_medium, $utm_campaign, $utm_content, $page_path);
-        } else {
-            error_log('No bot match found for UTM: ' . $utm_source);
         }
     }
 
@@ -1221,10 +1198,8 @@ class Analytics {
      */
     private function log_bot_click($bot_source, $utm_source, $utm_medium = '', $utm_campaign = '', $utm_content = '', $page_path = '') {
         global $wpdb;
-        
-        error_log('Database Update - Bot: ' . $bot_source . ', Table: ' . $this->clicks_table_name);
-        
-        // Update the summary table - increment clicks_30_days and total_clicks
+
+        // Summary table: lifetime total_clicks; clicks_30_days kept for legacy (synced via rolling counts in reads)
         $result = $wpdb->query(
             $wpdb->prepare(
                 "UPDATE {$this->clicks_table_name} 
@@ -1235,17 +1210,21 @@ class Analytics {
                 $bot_source
             )
         );
-        
-        error_log('Update Result: ' . ($result !== false ? 'Success' : 'Failed'));
-        
-        if ($result === false) {
+
+        if ($result === false && defined('WP_DEBUG') && WP_DEBUG) {
             error_log('LLM Bot Click Database Update Failed: ' . $wpdb->last_error);
-            error_log('Attempted to update bot: ' . $bot_source);
         } elseif ($result === 0) {
-            error_log('Warning: Update affected 0 rows. Bot name might not exist: ' . $bot_source);
-            // Try to show what's in the table
-            $existing = $wpdb->get_results("SELECT bot_name FROM {$this->clicks_table_name} LIMIT 5");
-            error_log('Existing bots in table: ' . print_r($existing, true));
+            self::populate_bot_names_table();
+            $result = $wpdb->query(
+                $wpdb->prepare(
+                    "UPDATE {$this->clicks_table_name} 
+                    SET clicks_30_days = clicks_30_days + 1, 
+                        total_clicks = total_clicks + 1,
+                        last_click_time = NOW()
+                    WHERE bot_name = %s",
+                    $bot_source
+                )
+            );
         }
         
         // Also log page-level click if page_path is provided
@@ -1274,11 +1253,11 @@ class Analytics {
                 ['%s', '%s']
             );
             
-            if ($page_click_result === false) {
+            if ($page_click_result === false && defined('WP_DEBUG') && WP_DEBUG) {
                 error_log('LLM Bot Page Click Database Insert Failed: ' . $wpdb->last_error);
             }
         }
-        
+
         return $result !== false;
     }
 
@@ -1290,10 +1269,28 @@ class Analytics {
      */
     public function get_total_bot_clicks_last_days($days = 30) {
         global $wpdb;
-        
-        // For now, we're tracking clicks_30_days, so just sum all bots' 30-day clicks
+
+        $days = max(1, min(365, absint($days)));
+
+        $table_exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s",
+                DB_NAME,
+                $this->page_clicks_table_name
+            )
+        );
+
+        if (!$table_exists) {
+            return 0;
+        }
+
         $result = $wpdb->get_var(
-            "SELECT SUM(clicks_30_days) FROM {$this->clicks_table_name}"
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$this->page_clicks_table_name}
+                WHERE click_time >= DATE_SUB(NOW(), INTERVAL %d DAY)",
+                $days
+            )
         );
 
         return intval($result);
@@ -1306,59 +1303,77 @@ class Analytics {
      */
     public function get_bot_stats_for_table() {
         global $wpdb;
-        
+
         $bot_stats = [];
-        
-        // Get all bots from clicks table
-        $bots = $wpdb->get_results(
-            "SELECT bot_name, clicks_30_days FROM {$this->clicks_table_name} ORDER BY clicks_30_days DESC"
+
+        $click_rows = $wpdb->get_results(
+            "SELECT bot_name, COUNT(*) AS c FROM {$this->page_clicks_table_name}
+            WHERE click_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+            GROUP BY bot_name",
+            ARRAY_A
         );
-        
-        foreach ($bots as $bot) {
-            // Get visits for this bot (last 30 days)
-            $visits_30 = $wpdb->get_var(
+        $clicks_last_30 = [];
+        foreach (is_array($click_rows) ? $click_rows : [] as $row) {
+            $clicks_last_30[ $row['bot_name'] ] = (int) $row['c'];
+        }
+
+        $from_visits = $wpdb->get_col(
+            "SELECT DISTINCT bot_name FROM {$this->table_name}
+            WHERE visit_time >= DATE_SUB(NOW(), INTERVAL 90 DAY)"
+        );
+        $from_summary = $wpdb->get_col(
+            "SELECT DISTINCT bot_name FROM {$this->clicks_table_name}"
+        );
+        $bot_names = array_unique(array_merge(
+            is_array($from_visits) ? $from_visits : [],
+            is_array($from_summary) ? $from_summary : [],
+            array_keys($clicks_last_30)
+        ));
+
+        foreach ($bot_names as $bot_name) {
+            $visits_30 = (int) $wpdb->get_var(
                 $wpdb->prepare(
-                    "SELECT COUNT(*) FROM {$this->table_name} 
+                    "SELECT COUNT(*) FROM {$this->table_name}
                     WHERE bot_name = %s AND visit_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
-                    $bot->bot_name
+                    $bot_name
                 )
             );
-            
-            // Get visits for previous 30 days (60-30 days ago)
-            $visits_previous = $wpdb->get_var(
+
+            $visits_previous = (int) $wpdb->get_var(
                 $wpdb->prepare(
-                    "SELECT COUNT(*) FROM {$this->table_name} 
-                    WHERE bot_name = %s AND visit_time >= DATE_SUB(NOW(), INTERVAL 60 DAY) 
+                    "SELECT COUNT(*) FROM {$this->table_name}
+                    WHERE bot_name = %s AND visit_time >= DATE_SUB(NOW(), INTERVAL 60 DAY)
                     AND visit_time < DATE_SUB(NOW(), INTERVAL 30 DAY)",
-                    $bot->bot_name
+                    $bot_name
                 )
             );
-            
-            // Calculate trend percentage
+
             $trend = 0;
             if ($visits_previous > 0) {
                 $trend = (($visits_30 - $visits_previous) / $visits_previous) * 100;
             } elseif ($visits_30 > 0) {
-                $trend = 100; // New bot with visits
+                $trend = 100;
             }
-            
-            // Calculate CTR
-            $ctr = $visits_30 > 0 ? ($bot->clicks_30_days / $visits_30) * 100 : 0;
-            
+
+            $clicks = isset($clicks_last_30[ $bot_name ]) ? $clicks_last_30[ $bot_name ] : 0;
+            $ctr = $visits_30 > 0 ? ( $clicks / $visits_30 ) * 100 : 0;
+
             $bot_stats[] = [
-                'bot_name' => $bot->bot_name,
-                'impressions' => intval($visits_30),
-                'clicks' => intval($bot->clicks_30_days),
+                'bot_name' => $bot_name,
+                'impressions' => $visits_30,
+                'clicks' => $clicks,
                 'ctr' => round($ctr, 2),
                 'trend' => round($trend, 1),
             ];
         }
-        
-        // Sort by impressions descending
-        usort($bot_stats, function($a, $b) {
-            return $b['impressions'] - $a['impressions'];
-        });
-        
+
+        usort(
+            $bot_stats,
+            function ($a, $b) {
+                return $b['impressions'] <=> $a['impressions'];
+            }
+        );
+
         return $bot_stats;
     }
     
@@ -1367,18 +1382,33 @@ class Analytics {
      *
      * @return \WP_REST_Response
      */
-    public function get_page_stats_response() {
+    public function get_page_stats_response( $request = null ) {
         try {
-            $days = isset($_GET['days']) ? intval($_GET['days']) : 30;
-            if ($days < 1) $days = 30;
-            $page_stats = $this->get_page_stats($days);
+            if ( $request instanceof \WP_REST_Request ) {
+                $days = $request->get_param('days');
+                $offset = $request->get_param('offset');
+                $limit = $request->get_param('limit');
+            } else {
+                $days = isset($_GET['days']) ? intval($_GET['days']) : 30;
+                $offset = isset($_GET['offset']) ? intval($_GET['offset']) : 0;
+                $limit = isset($_GET['limit']) ? intval($_GET['limit']) : 500;
+            }
+            if ($days < 1) {
+                $days = 30;
+            }
+            $offset = max(0, absint($offset));
+            $limit = max(1, min(2000, absint($limit) ?: 500));
+
+            $page_stats = $this->get_page_stats($days, $offset, $limit);
             return rest_ensure_response($page_stats);
         } catch (\Exception $e) {
-            error_log('Error in get_page_stats_response: ' . $e->getMessage());
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('Error in get_page_stats_response: ' . $e->getMessage());
+            }
             return rest_ensure_response([
                 'error' => true,
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => (defined('WP_DEBUG') && WP_DEBUG) ? $e->getTraceAsString() : '',
             ], 500);
         }
     }
@@ -1386,9 +1416,12 @@ class Analytics {
     /**
      * Get page statistics - pages that received bot traffic
      *
+     * @param int $range_days Date range for visibility score (days).
+     * @param int $offset     Pagination offset for grouped page rows.
+     * @param int $limit      Max grouped pages to return (default 500, max 2000).
      * @return array Array of page stats with path, title, URL, visits, clicks, CTR, and bots
      */
-    public function get_page_stats($range_days = 30) {
+    public function get_page_stats($range_days = 30, $offset = 0, $limit = 500) {
         global $wpdb;
         
         // Ensure table exists (run migration if needed)
@@ -1423,19 +1456,26 @@ class Analytics {
             dbDelta($sql_page_clicks);
         }
         
-        // Get all unique pages that have received bot visits
-        // Normalize page_path by removing query parameters for grouping
+        $offset = max(0, absint($offset));
+        $limit = max(1, min(2000, absint($limit) ?: 500));
+
+        // Grouped pages (paginated) — avoids loading unbounded rows into PHP
         $pages = $wpdb->get_results(
-            "SELECT 
-                TRIM(SUBSTRING_INDEX(page_path, '?', 1)) as normalized_path,
-                page_path as original_path,
-                MAX(page_title) as page_title,
-                COUNT(*) as bot_visits,
-                GROUP_CONCAT(DISTINCT bot_name) as bots
-            FROM {$this->table_name}
-            WHERE page_path IS NOT NULL AND page_path != ''
-            GROUP BY normalized_path
-            ORDER BY bot_visits DESC",
+            $wpdb->prepare(
+                "SELECT 
+                    TRIM(SUBSTRING_INDEX(page_path, '?', 1)) as normalized_path,
+                    MAX(page_path) as original_path,
+                    MAX(page_title) as page_title,
+                    COUNT(*) as bot_visits,
+                    GROUP_CONCAT(DISTINCT bot_name) as bots
+                FROM {$this->table_name}
+                WHERE page_path IS NOT NULL AND page_path != ''
+                GROUP BY normalized_path
+                ORDER BY bot_visits DESC
+                LIMIT %d OFFSET %d",
+                $limit,
+                $offset
+            ),
             ARRAY_A
         );
         

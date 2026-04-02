@@ -12,7 +12,7 @@ This WordPress plugin generates a `llms.txt` file and associated Markdown files 
 - Option to include full content or excerpts only
 - Automatic regeneration when content is updated
 - **🆕 Premium: LLM Response Images** - Attach images to responses from all Large Language Models (ChatGPT, Claude, Gemini, etc.)
-- **🆕 LLM Bot Analytics** - Track and visualize visits from AI bots like ChatGPT, Claude, Bard, and others
+- **🆕 LLM Bot Analytics** - Track and visualize visits from AI bots like ChatGPT, Claude, Gemini, and others
 - **🆕 Email Reports** - Configure and send analytics reports to monitor LLM bot engagement
 - **🆕 Bot Detection** - Automatically identifies various LLM crawlers visiting your site
 

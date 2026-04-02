@@ -6,7 +6,7 @@ import { copyFileSync, mkdirSync } from 'fs';
 // https://vitejs.dev/config/
 // Relative base so chunks/CSS preload resolve next to admin-shell.js inside the plugin
 // (default "/" would request /js/... from the site root and 404 in WordPress).
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [
     react(),
@@ -85,7 +85,7 @@ export default defineConfig({
   build: {
     outDir: 'assets/react-build',
     emptyOutDir: true,
-    sourcemap: true,
+    sourcemap: mode === 'development',
     rollupOptions: {
       input: {
         index: path.resolve(__dirname, 'src/main.tsx'),
@@ -113,4 +113,4 @@ export default defineConfig({
       external: ['chart.js', 'chart.js/auto'],
     },
   },
-}); 
+}));

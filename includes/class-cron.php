@@ -167,8 +167,8 @@ class Cron {
         $minute = intval($minute);
         
         // Calculate next run time based on frequency
-        $now = current_time('timestamp');
-        $today_send_time = strtotime(current_time('Y-m-d') . " {$hour}:{$minute}:00");
+        $now = time();
+        $today_send_time = strtotime(wp_date('Y-m-d') . " {$hour}:{$minute}:00");
         
         switch ($frequency) {
             case 'daily':

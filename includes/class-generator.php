@@ -149,7 +149,11 @@ class Generator {
      * @return bool
      */
     public function update_settings($settings) {
-        return update_option(self::OPTION_NAME, $settings);
+        $existing = get_option(self::OPTION_NAME, []);
+        if (maybe_serialize($existing) === maybe_serialize($settings)) {
+            return true;
+        }
+        return update_option(self::OPTION_NAME, $settings) !== false;
     }
 
     /**

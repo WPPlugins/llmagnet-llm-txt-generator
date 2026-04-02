@@ -137,7 +137,7 @@ class Robots_Txt {
             return false;
         }
 
-        $content = file_get_contents( $path );
+        $content = Filesystem_Helper::get_contents( $path );
         if ( $content === false ) {
             return false;
         }
@@ -148,7 +148,7 @@ class Robots_Txt {
 
         $addition = "\n# LLMagnet AI Visibility\nllms-txt: " . home_url( '/llms.txt' ) . "\n";
 
-        return file_put_contents( $path, $content . $addition ) !== false;
+        return Filesystem_Helper::put_contents( $path, $content . $addition );
     }
 
     /**

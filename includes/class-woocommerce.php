@@ -50,7 +50,7 @@ class WooCommerce {
      *
      * @var string
      */
-    const DB_VERSION = '2.0.0';
+    const DB_VERSION = '2.1.0';
 
     /**
      * Events table name
@@ -312,6 +312,33 @@ class WooCommerce {
      */
     private function run_migration() {
         self::create_db_tables();
+        self::migrate_product_events_order_item_id();
+    }
+
+    /**
+     * Add order_item_id column for idempotent purchase rows (line-item level).
+     *
+     * @return void
+     */
+    private static function migrate_product_events_order_item_id() {
+        global $wpdb;
+        $table = $wpdb->prefix . 'llm_product_events';
+
+        $exists = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS 
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = 'order_item_id'",
+                DB_NAME,
+                $table
+            )
+        );
+
+        if ( (int) $exists > 0 ) {
+            return;
+        }
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name validated.
+        $wpdb->query( "ALTER TABLE `{$table}` ADD COLUMN order_item_id bigint(20) DEFAULT NULL AFTER product_id" );
     }
 
     /**
@@ -347,6 +374,7 @@ class WooCommerce {
             id bigint(20) NOT NULL AUTO_INCREMENT,
             event_type varchar(20) NOT NULL,
             product_id bigint(20) NOT NULL,
+            order_item_id bigint(20) DEFAULT NULL,
             product_name varchar(500) DEFAULT NULL,
             bot_source varchar(100) DEFAULT NULL,
             session_id varchar(64) DEFAULT NULL,
@@ -452,45 +480,53 @@ class WooCommerce {
 
         global $wpdb;
 
-        // Check if already recorded
-        if ($check_existing) {
-            $exists = $wpdb->get_var($wpdb->prepare(
-                "SELECT id FROM {$this->events_table} WHERE order_id = %d AND event_type = 'purchase' LIMIT 1",
-                $order_id
-            ));
-            if ($exists) {
-                return;
+        $lock_name = 'llmagnet_order_attr_' . absint($order_id);
+        $got_lock = $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 20)', $lock_name));
+        if ((int) $got_lock !== 1) {
+            return;
+        }
+
+        try {
+            if ($check_existing) {
+                $exists = $wpdb->get_var($wpdb->prepare(
+                    "SELECT id FROM {$this->events_table} WHERE order_id = %d AND event_type = 'purchase' LIMIT 1",
+                    $order_id
+                ));
+                if ($exists) {
+                    return;
+                }
             }
-        }
 
-        // Get attribution
-        $attribution = $this->attribution->get_current_attribution();
+            $attribution = $this->attribution->get_current_attribution();
 
-        // Record each line item
-        foreach ($order->get_items() as $item) {
-            $product_id = $item->get_product_id();
-            $product = $item->get_product();
+            foreach ($order->get_items() as $item) {
+                $product_id = $item->get_product_id();
+                $product = $item->get_product();
+                $order_item_id = $item->get_id();
 
-            $wpdb->insert(
-                $this->events_table,
-                [
-                    'event_type' => 'purchase',
-                    'product_id' => $product_id,
-                    'product_name' => $product ? $product->get_name() : '',
-                    'bot_source' => $attribution ? $attribution['bot_source'] : null,
-                    'session_id' => $attribution ? $attribution['session_id'] : null,
-                    'quantity' => $item->get_quantity(),
-                    'order_id' => $order_id,
-                    'revenue' => $item->get_total(),
-                    'currency' => $order->get_currency(),
-                ],
-                ['%s', '%d', '%s', '%s', '%s', '%d', '%d', '%s', '%s']
-            );
-        }
+                $wpdb->insert(
+                    $this->events_table,
+                    [
+                        'event_type' => 'purchase',
+                        'product_id' => $product_id,
+                        'order_item_id' => $order_item_id,
+                        'product_name' => $product ? $product->get_name() : '',
+                        'bot_source' => $attribution ? $attribution['bot_source'] : null,
+                        'session_id' => $attribution ? $attribution['session_id'] : null,
+                        'quantity' => $item->get_quantity(),
+                        'order_id' => $order_id,
+                        'revenue' => $item->get_total(),
+                        'currency' => $order->get_currency(),
+                    ],
+                    ['%s', '%d', '%d', '%s', '%s', '%s', '%d', '%d', '%s', '%s']
+                );
+            }
 
-        // Mark session as converted
-        if ($attribution) {
-            $this->attribution->mark_converted($attribution['session_id']);
+            if ($attribution) {
+                $this->attribution->mark_converted($attribution['session_id']);
+            }
+        } finally {
+            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock_name));
         }
     }
 

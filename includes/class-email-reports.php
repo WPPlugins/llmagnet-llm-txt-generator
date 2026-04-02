@@ -48,8 +48,8 @@ class Email_Reports {
      * All supported bots in the system
      */
     private $all_supported_bots = [
-        'ChatGPT', 'Claude', 'Perplexity', 'Gemini', 'Grok', 
-        'Bard', 'Bing', 'Cohere', 'Llama', 'Mistral', 'DeepSeek', 'Other LLM'
+        'ChatGPT', 'Claude', 'Perplexity', 'Gemini', 'Grok',
+        'Bing', 'Llama', 'Mistral', 'DeepSeek', 'Other LLM'
     ];
 
     /**
@@ -67,9 +67,12 @@ class Email_Reports {
             'is_enterprise' => false,
         ];
 
-        if (function_exists('llmagnet_fs')) {
-            $fs = llmagnet_fs();
-            
+        if (function_exists('lltg_fs')) {
+            $fs = lltg_fs();
+            if (!$fs) {
+                return $plan_info;
+            }
+
             // Determine plan name using is_plan() checks (same as Admin class)
             if ($fs->is_plan('enterprise')) {
                 $plan_info['plan_name'] = 'enterprise';
@@ -162,12 +165,10 @@ class Email_Reports {
         // Get selected template
         $template = get_option('llmagnet_report_template', 'classic');
         
-        // Get company logo (Enterprise only)
-        if ($plan_info['is_enterprise']) {
-            $company_logo = get_option('llmagnet_report_company_logo', null);
-            if ($company_logo && is_array($company_logo) && !empty($company_logo['url'])) {
-                $report_data['company_logo'] = $company_logo['url'];
-            }
+        // Get company logo (all paying users)
+        $company_logo = get_option('llmagnet_report_company_logo', null);
+        if ($company_logo && is_array($company_logo) && !empty($company_logo['url'])) {
+            $report_data['company_logo'] = $company_logo['url'];
         }
         
         // Get frequency for subject line
@@ -370,6 +371,8 @@ class Email_Reports {
         switch ($template) {
             case 'minimal':
                 return $this->generate_minimal_template($data, $site_name, $week_range, $company_logo, $visibility_score);
+            case 'gradient':
+                return $this->generate_gradient_template($data, $site_name, $week_range, $company_logo, $visibility_score);
             case 'professional':
                 return $this->generate_professional_template($data, $site_name, $week_range, $company_logo, $visibility_score);
             case 'classic':
@@ -601,6 +604,108 @@ class Email_Reports {
 </body>
 </html>';
         
+        return $content;
+    }
+
+    /**
+     * Generate Gradient template
+     */
+    private function generate_gradient_template($data, $site_name, $week_range, $company_logo, $visibility_score) {
+        $logo_html = $company_logo ? '<img src="' . esc_url($company_logo) . '" alt="Logo" style="max-height: 44px; max-width: 140px; margin-bottom: 16px; object-fit: contain;" />' : '';
+
+        $visibility_html = '';
+        if ($visibility_score) {
+            $score = isset($visibility_score['score']) ? $visibility_score['score'] : 0;
+            $total_visits = isset($visibility_score['total_visits']) ? $visibility_score['total_visits'] : 0;
+            $unique_pages = isset($visibility_score['unique_pages']) ? $visibility_score['unique_pages'] : 0;
+            $breakdown = isset($visibility_score['breakdown']) ? $visibility_score['breakdown'] : [];
+
+            $visibility_html = '
+            <div style="margin: -24px 24px 0; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 24px; text-align: center; position: relative; z-index: 1;">
+                <h2 style="font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: #9ca3af; margin-bottom: 12px;">Visibility Score</h2>
+                <div style="font-size: 52px; font-weight: 800; line-height: 1; color: ' . $this->get_score_color($score) . ';">' . $score . '</div>
+                <div style="font-size: 12px; color: #6b7280; margin-top: 8px;">' . number_format($total_visits) . ' visits across ' . $unique_pages . ' pages</div>';
+
+            if (!empty($breakdown)) {
+                $visibility_html .= '<div style="display: flex; justify-content: space-between; margin-top: 18px; padding-top: 18px; border-top: 1px solid #f3f4f6;">';
+                $labels = ['frequency' => 'Freq', 'visit_type' => 'Types', 'visit_count' => 'Volume', 'page_status' => 'Health', 'url_type' => 'URL'];
+                foreach ($breakdown as $key => $item) {
+                    $item_score = isset($item['score']) ? $item['score'] : 0;
+                    $label = isset($labels[$key]) ? $labels[$key] : ucfirst($key);
+                    $visibility_html .= '
+                    <div style="text-align: center; flex: 1;">
+                        <div style="font-size: 18px; font-weight: 700; color: ' . $this->get_score_color($item_score) . ';">' . $item_score . '</div>
+                        <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; margin-top: 2px;">' . $label . '</div>
+                    </div>';
+                }
+                $visibility_html .= '</div>';
+            }
+            $visibility_html .= '</div>';
+        }
+
+        $content = '<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #1f2937; max-width: 600px; margin: 0 auto; background-color: #f3f4f6;">
+    <div style="background: #ffffff; border-radius: 12px; overflow: hidden; margin: 20px;">
+        <div style="background: linear-gradient(135deg, #301630 0%, #512756 20%, #000000 40%, #2B1434 60%, #E276F0 80%, #E7AFE7 100%); padding: 32px 28px; color: #ffffff; text-align: center;">
+            ' . $logo_html . '
+            <h1 style="font-size: 22px; font-weight: 700; margin-bottom: 4px; color: #ffffff;">AI Visibility Report</h1>
+            <p style="font-size: 13px; opacity: 0.85; color: #ffffff;">' . esc_html($site_name) . ' &mdash; ' . esc_html($week_range) . '</p>
+        </div>
+        ' . $visibility_html . '
+        <div style="padding: 28px 24px;">
+            <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #a855f7; margin-bottom: 16px;">Weekly Bot Visits</div>
+            <table style="width: 100%; border-collapse: collapse;">';
+
+        if (!empty($data['weekly_stats'])) {
+            $content .= '
+                <tr>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; border-bottom: 2px solid #f3f4f6;">Bot</th>
+                    <th style="text-align: right; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; border-bottom: 2px solid #f3f4f6;">Visits</th>
+                </tr>';
+            foreach ($data['weekly_stats'] as $stat) {
+                $content .= '
+                <tr>
+                    <td style="padding: 12px; border-bottom: 1px solid #f9fafb; font-size: 14px; font-weight: 600; color: #1f2937;">' . esc_html($stat['bot_name']) . '</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #f9fafb; font-size: 14px; font-weight: 700; color: #7c3aed; text-align: right;">' . number_format($stat['visits']) . '</td>
+                </tr>';
+            }
+        }
+
+        $content .= '</table>
+        </div>
+        <div style="padding: 0 24px 28px 24px;">
+            <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #a855f7; margin-bottom: 16px;">All-Time Statistics</div>
+            <table style="width: 100%; border-collapse: collapse;">';
+
+        if (!empty($data['all_time_stats'])) {
+            $content .= '
+                <tr>
+                    <th style="text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; border-bottom: 2px solid #f3f4f6;">Bot</th>
+                    <th style="text-align: right; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; border-bottom: 2px solid #f3f4f6;">Total</th>
+                </tr>';
+            foreach ($data['all_time_stats'] as $stat) {
+                $content .= '
+                <tr>
+                    <td style="padding: 12px; border-bottom: 1px solid #f9fafb; font-size: 14px; font-weight: 600; color: #1f2937;">' . esc_html($stat['bot_name']) . '</td>
+                    <td style="padding: 12px; border-bottom: 1px solid #f9fafb; font-size: 14px; font-weight: 700; color: #7c3aed; text-align: right;">' . number_format($stat['visits']) . '</td>
+                </tr>';
+            }
+        }
+
+        $content .= '</table>
+        </div>
+        <div style="background: #f9fafb; padding: 20px 24px; text-align: center; font-size: 11px; color: #9ca3af;">
+            Powered by <a href="https://llmagnet.com" style="color: #a855f7; text-decoration: none;">LLMagnet</a> AI SEO Optimizer
+        </div>
+    </div>
+</body>
+</html>';
+
         return $content;
     }
 

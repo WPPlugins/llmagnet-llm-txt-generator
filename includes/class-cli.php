@@ -294,4 +294,85 @@ class CLI {
 
         return gmdate('Y-m-d H:i:s', $timestamp) . ' UTC';
     }
+
+    /**
+     * Store the Brevo API key encrypted in wp_options (no plaintext in DB).
+     *
+     * ## OPTIONS
+     *
+     * <api-key>
+     * : Brevo API key (xkeysib-...).
+     *
+     * ## EXAMPLES
+     *
+     *     wp llmagnet-ai-seo brevo-set-key xkeysib-...
+     *
+     * @param array $args Positional args.
+     * @return void
+     */
+    public function brevo_set_key( $args ) {
+        $key = isset( $args[0] ) ? trim( (string) $args[0] ) : '';
+        if ( $key === '' ) {
+            \WP_CLI::error( 'API key is required.' );
+        }
+        if ( ! class_exists( '\LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store' ) ) {
+            require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-key-store.php';
+        }
+        if ( \LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store::save_plaintext_key( $key ) ) {
+            \WP_CLI::success( 'Brevo API key saved (encrypted in wp_options).' );
+        } else {
+            \WP_CLI::error( 'Could not save API key. Check OpenSSL is available.' );
+        }
+    }
+
+    /**
+     * Remove the stored Brevo API key from wp_options.
+     *
+     * ## EXAMPLES
+     *
+     *     wp llmagnet-ai-seo brevo-clear-key
+     *
+     * @return void
+     */
+    public function brevo_clear_key() {
+        if ( ! class_exists( '\LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store' ) ) {
+            require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-key-store.php';
+        }
+        if ( \LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store::clear_key() ) {
+            \WP_CLI::success( 'Stored Brevo API key removed.' );
+        } else {
+            \WP_CLI::log( 'No stored key to remove.' );
+        }
+    }
+
+    /**
+     * Generate and store an MCP REST Bearer token (Authorization: Bearer ...).
+     *
+     * ## EXAMPLES
+     *
+     *     wp llmagnet-ai-seo mcp-set-token
+     *
+     * @return void
+     */
+    public function mcp_set_token() {
+        $token = wp_generate_password( 64, false, true );
+        update_option( 'llmagnet_mcp_api_token', $token, false );
+        \WP_CLI::log( 'Use header: Authorization: Bearer <token>' );
+        \WP_CLI::log( $token );
+        \WP_CLI::success( 'MCP API token saved to wp_options.' );
+    }
+
+    /**
+     * Remove stored MCP Bearer token (browser/Application Password auth still work).
+     *
+     * ## EXAMPLES
+     *
+     *     wp llmagnet-ai-seo mcp-clear-token
+     *
+     * @return void
+     */
+    public function mcp_clear_token() {
+        delete_option( 'llmagnet_mcp_api_token' );
+        \WP_CLI::success( 'MCP API token removed.' );
+    }
 } 
