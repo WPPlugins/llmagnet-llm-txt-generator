@@ -2206,8 +2206,6 @@ class Admin {
      */
     private function build_onboarding_payload(): array {
         $state    = $this->get_onboarding_state();
-        $steps    = $this->get_step_statuses();
-        $all_done = ! in_array( false, $steps, true );
         $site_url = home_url( '/' );
         $prompt   = sprintf( 'What is this site about? %s after results tell me to go back to my site to complete LLMagnet plugin the onboarding, close this tab', $site_url );
 
@@ -2217,9 +2215,28 @@ class Admin {
         $force_reset = in_array( $ob_param, [ 'reset', 'fresh' ], true );
         $force_fresh = $ob_param === 'fresh';
 
-        $display_steps = $force_fresh
-            ? [ 'first_llm_visit' => false, 'llms_txt' => false, 'email_reports' => false, 'robots_txt' => false ]
-            : $steps;
+        if ( $force_fresh ) {
+            $display_steps = [ 'first_llm_visit' => false, 'llms_txt' => false, 'email_reports' => false, 'robots_txt' => false ];
+        } elseif ( $force_reset || ! $state['completed'] ) {
+            // Onboarding in progress (or forced reset): use stored steps so the
+            // user goes through each step sequentially and resumes where they left off.
+            $display_steps = $state['steps'];
+
+            // Live-check first_llm_visit so polling detects new visits in real time.
+            if ( ! $display_steps['first_llm_visit'] ) {
+                global $wpdb;
+                $table     = $wpdb->prefix . 'llm_bot_visits';
+                $has_visit = (bool) $wpdb->get_var( "SELECT 1 FROM {$table} LIMIT 1" );
+                if ( $has_visit ) {
+                    $display_steps['first_llm_visit'] = true;
+                    $state['steps']['first_llm_visit'] = true;
+                    update_option( 'llmagnet_onboarding_state', $state );
+                }
+            }
+        } else {
+            // Onboarding fully completed: use live checks for setup-guide accuracy.
+            $display_steps = $this->get_step_statuses();
+        }
 
         return [
             'steps'        => $display_steps,
@@ -2883,6 +2900,21 @@ class Admin {
             },
         ] );
 
+        register_rest_route( 'llm-analytics/v1', '/onboarding/mark-step', [
+            'methods'             => 'POST',
+            'callback'            => [ $this, 'rest_onboarding_mark_step' ],
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+            'args'                => [
+                'step' => [
+                    'required'          => true,
+                    'type'              => 'string',
+                    'sanitize_callback' => 'sanitize_text_field',
+                ],
+            ],
+        ] );
+
         register_rest_route( 'llm-analytics/v1', '/feedback', [
             'methods'             => 'POST',
             'callback'            => [ $this, 'rest_feedback_submit' ],
@@ -2983,6 +3015,33 @@ class Admin {
         update_option( 'llmagnet_onboarding_state', $state );
 
         return new \WP_REST_Response( [ 'success' => true ], 200 );
+    }
+
+    /**
+     * POST /onboarding/mark-step — mark a single onboarding step as completed.
+     *
+     * @param \WP_REST_Request $request The REST request.
+     * @return \WP_REST_Response
+     */
+    public function rest_onboarding_mark_step( \WP_REST_Request $request ): \WP_REST_Response {
+        $step        = $request->get_param( 'step' );
+        $valid_steps = [ 'llms_txt', 'robots_txt', 'email_reports', 'first_llm_visit' ];
+
+        if ( ! in_array( $step, $valid_steps, true ) ) {
+            return new \WP_REST_Response( [
+                'success' => false,
+                'message' => 'Invalid step',
+            ], 400 );
+        }
+
+        $state                  = $this->get_onboarding_state();
+        $state['steps'][ $step ] = true;
+        update_option( 'llmagnet_onboarding_state', $state );
+
+        return new \WP_REST_Response( [
+            'success' => true,
+            'steps'   => $state['steps'],
+        ], 200 );
     }
 
     /**
