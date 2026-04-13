@@ -48,7 +48,7 @@ class Generator {
         'llms_txt_group_by_type' => true,
         'llms_txt_show_author' => true,
         // LLMs-full.txt settings (Pro+ only)
-        'generate_full' => false,
+        'generate_full' => true,
         'llms_full_max_posts' => 200,
     ];
 

@@ -98,6 +98,7 @@ export default defineConfig(({ mode }) => ({
         'bot-analytics': path.resolve(__dirname, 'src/bot-analytics-main.tsx'),
         reports: path.resolve(__dirname, 'src/reports-main.tsx'),
         'content-settings': path.resolve(__dirname, 'src/content-settings-main.tsx'),
+        'schema-jsonld': path.resolve(__dirname, 'src/schema-jsonld-main.tsx'),
         'system-information': path.resolve(__dirname, 'src/system-information-main.tsx'),
       },
       output: {

@@ -3,7 +3,7 @@ Contributors: llmagnet
 Tags: llm, ai, aio, seo, analytics
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 3.3.6
+Stable tag: 3.3.7
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,6 +18,8 @@ Try now [Free Demo](https://tastewp.com/create/NMS/8.0/6.8.2/llmagnet-llm-txt-ge
 
 With full support for both llms.txt and llms-full.txt formats, seamless integration with RankMath and Yoast SEO, and an intelligent recommendations system, LLMagnet ensures your content is discovered and properly represented by AI crawlers.
 
+**Schema.org JSON-LD** is built in as well: scan your site for existing structured data, review validation and recommendations, generate compliant markup, and publish it from the dashboard. Output is injected as a single JSON-LD block in the page head so it complements—rather than replaces—schema from your SEO plugin, giving search engines and AI assistants clearer signals about your organization, FAQs, and (on supported plans) WooCommerce products.
+
 
 https://www.youtube.com/watch?v=hhN-J5OFTQM
 
@@ -30,6 +32,7 @@ AI bots are already visiting your site. The question is: are they understanding 
 - **Smart Recommendations** – Get actionable suggestions to improve AI visibility
 - **SEO Plugin Compatibility** – Works seamlessly with RankMath and Yoast SEO
 - **WooCommerce Integration** – Track AI-driven product discovery and revenue
+- **Schema.org JSON-LD** – Scan, validate, generate, and publish structured data so machines can read your site reliably
 
 == Key Features ==
 
@@ -40,6 +43,12 @@ AI bots are already visiting your site. The question is: are they understanding 
 * Supports posts, pages, products, and custom post types
 * Smart auto-updates on content changes + daily sync
 * Automatic robots.txt integration for proper AI crawler guidance
+
+= Schema.org JSON-LD =
+* Scan pages for existing JSON-LD and catch invalid or missing structured data
+* Actionable recommendations (for example Organization, LocalBusiness, FAQPage, and related types)
+* Guided wizard to generate markup and publish a single JSON-LD block to the front end without overwriting schema from other plugins
+* WooCommerce-aware recommendations and commerce schema options on supported plans
 
 = Powerful Analytics Dashboard =
 * Track visits from ChatGPT, Claude, Perplexity, Gemini, Grok, and more
@@ -132,6 +141,11 @@ It combines Bot Visibility (70%) – how often AI bots visit your product – wi
 
 == Changelog ==
 
+= 3.3.7 =
+* Schema.org JSON-LD – scan, recommendations, guided generation, and publish structured data from the dashboard
+* Improved experience across the admin UI and workflows
+* Bug fixes and stability improvements
+
 = 3.3.0 =
 * Pages & Posts Content Analysis – AI-readiness scores and content quality analysis for all pages and blog posts, just like WooCommerce products
 * PDF Report Downloads – Export your AI visibility reports as PDF files
@@ -180,6 +194,9 @@ It combines Bot Visibility (70%) – how often AI bots visit your product – wi
 * Initial release
 
 == Upgrade Notice ==
+
+= 3.3.7 =
+Adds Schema.org JSON-LD tools, general experience improvements, and bug fixes. Recommended for all users.
 
 = 3.2.0 =
 Enhanced AI visibility features: llms-full.txt support, RankMath/Yoast compatibility, smart recommendations system, and improved onboarding. Recommended for all users.

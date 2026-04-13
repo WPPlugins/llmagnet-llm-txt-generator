@@ -63,6 +63,19 @@ class Cron {
 
         // Add custom cron schedules
         add_filter('cron_schedules', [$this, 'add_custom_schedules']);
+
+        // Keep email report crons aligned when Freemius plan / license changes
+        add_action('fs_after_account_plan_sync_llmagnet-llm-txt-generator', [__CLASS__, 'reschedule_email_reports_on_plan_change']);
+        add_action('fs_after_license_change_llmagnet-llm-txt-generator', [__CLASS__, 'reschedule_email_reports_on_plan_change'], 10, 2);
+    }
+
+    /**
+     * Reschedule report crons after subscription / trial / license updates
+     *
+     * @return void
+     */
+    public static function reschedule_email_reports_on_plan_change() {
+        self::reschedule_email_reports();
     }
 
     /**
@@ -104,6 +117,10 @@ class Cron {
      * @return void
      */
     public function send_scheduled_email_report() {
+        if (!Email_Reports::can_send_scheduled_email_reports()) {
+            return;
+        }
+
         // Check if email reports is configured
         $emails = get_option('llmagnet_report_email', '');
         if (empty($emails)) {
@@ -154,9 +171,13 @@ class Cron {
      * @return void
      */
     public static function reschedule_email_reports() {
-        // Clear existing scheduled email report
         wp_clear_scheduled_hook('llmagnet_scheduled_email_report');
-        
+        wp_clear_scheduled_hook('llmagnet_weekly_analytics_report');
+
+        if (!Email_Reports::can_send_scheduled_email_reports()) {
+            return;
+        }
+
         // Get frequency setting
         $frequency = get_option('llmagnet_report_frequency', 'weekly');
         $send_time = get_option('llmagnet_report_send_time', '09:00');
@@ -221,6 +242,7 @@ class Cron {
         wp_clear_scheduled_hook('llmagnet_ai_seo_daily_event');
         wp_clear_scheduled_hook('llmagnet_visibility_score_daily');
         wp_clear_scheduled_hook('llmagnet_scheduled_email_report');
+        wp_clear_scheduled_hook('llmagnet_weekly_analytics_report');
         wp_clear_scheduled_hook('llmagnet_lifecycle_email_scan');
         wp_clear_scheduled_hook('llmagnet_brevo_site_identity_sync');
     }

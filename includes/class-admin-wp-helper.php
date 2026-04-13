@@ -31,6 +31,7 @@ class Admin_WP_Helper {
 			'llmagnet_page_llmagnet-ai-seo-bot-analytics'      => 'llmagnet-ai-seo-bot-analytics',
 			'llmagnet_page_llmagnet-ai-seo-reports'            => 'llmagnet-ai-seo-reports',
 			'llmagnet_page_llmagnet-ai-seo-content-settings'   => 'llmagnet-ai-seo-content-settings',
+			'llmagnet_page_llmagnet-ai-seo-schema-jsonld'      => 'llmagnet-ai-seo-schema-jsonld',
 			'llmagnet_page_llmagnet-ai-seo-system-information' => 'llmagnet-ai-seo-system-information',
 		];
 		return $map[ $hook ] ?? null;
@@ -51,6 +52,7 @@ class Admin_WP_Helper {
 			'llmagnet-ai-seo-bot-analytics',
 			'llmagnet-ai-seo-reports',
 			'llmagnet-ai-seo-content-settings',
+			'llmagnet-ai-seo-schema-jsonld',
 			'llmagnet-ai-seo-system-information',
 		];
 		return in_array( $wp_page, $valid, true );

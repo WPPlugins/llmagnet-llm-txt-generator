@@ -185,6 +185,15 @@ class Admin {
             'llmagnet-ai-seo-content-settings',                        // Menu slug
             [$this, 'render_content_settings_page']                     // Callback
         );
+
+        add_submenu_page(
+            'llmagnet-ai-seo-optimizer',
+            esc_html__( 'Schema JSON-LD', 'llmagnet-llm-txt-generator' ),
+            esc_html__( 'Schema JSON-LD', 'llmagnet-llm-txt-generator' ),
+            'manage_options',
+            'llmagnet-ai-seo-schema-jsonld',
+            [ $this, 'render_schema_jsonld_page' ]
+        );
         
         // Overview page removed - now integrated as main dashboard
         // add_submenu_page(
@@ -387,7 +396,7 @@ class Admin {
         // LLMs-full.txt settings (Pro+ only)
         $sanitized['generate_full'] = isset($input['generate_full'])
             ? (bool) $input['generate_full']
-            : false;
+            : true;
 
         $sanitized['llms_full_max_posts'] = isset($input['llms_full_max_posts'])
             ? absint($input['llms_full_max_posts'])
@@ -667,6 +676,7 @@ class Admin {
             'llmagnet_page_llmagnet-ai-seo-bot-analytics',      // Bot Analytics page
             'llmagnet_page_llmagnet-ai-seo-reports',            // Reports page
             'llmagnet_page_llmagnet-ai-seo-content-settings',   // Content Settings page
+            'llmagnet_page_llmagnet-ai-seo-schema-jsonld',       // Schema JSON-LD page
             'llmagnet_page_llmagnet-ai-seo-system-information'  // System Information page
             // 'llmagnet_page_llmagnet-ai-seo-settings'          // Settings page removed
         ])) {
@@ -1292,6 +1302,22 @@ class Admin {
         ?>
         <div class="llmagnet-content-settings-container">
             <?php $this->render_react_app_mount_placeholder('llms-admin-shell-root'); ?>
+        </div>
+        <?php
+    }
+
+    /**
+     * Render Schema JSON-LD page
+     *
+     * @return void
+     */
+    public function render_schema_jsonld_page() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        ?>
+        <div class="llmagnet-schema-jsonld-container">
+            <?php $this->render_react_app_mount_placeholder( 'llms-admin-shell-root' ); ?>
         </div>
         <?php
     }
@@ -2553,6 +2579,10 @@ class Admin {
                 return [
                     'llmagnetContentSettingsData' => $this->build_content_settings_localize_data(),
                 ];
+            case 'llmagnet-ai-seo-schema-jsonld':
+                return [
+                    'llmagnetSchemaData' => $this->build_schema_jsonld_localize_data(),
+                ];
             case 'llmagnet-ai-seo-system-information':
                 return [
                     'llmagnetSystemInfoData' => $this->build_system_information_localize_data(),
@@ -2636,6 +2666,35 @@ class Admin {
      *
      * @return array
      */
+    /**
+     * Schema JSON-LD admin payload.
+     *
+     * @return array<string, mixed>
+     */
+    private function build_schema_jsonld_localize_data(): array {
+        $plan_data = $this->get_plan_data();
+        $published = get_option( Schema_Jsonld::OPTION_PUBLISHED, '' );
+        $decoded   = is_string( $published ) && '' !== $published ? json_decode( $published, true ) : null;
+        $settings  = get_option( Schema_Jsonld::OPTION_SETTINGS, [] );
+        $enabled   = is_array( $settings ) && ! empty( $settings['enabled'] );
+
+        return [
+            'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+            'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
+            'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
+            'siteName'      => get_bloginfo( 'name' ),
+            'siteUrl'       => home_url( '/' ),
+            'planData'      => $plan_data,
+            'analyticsData' => $this->get_analytics_data(),
+            'wooCommerceActive' => class_exists( 'WooCommerce' ),
+            'publishedGraph'  => is_array( $decoded ) ? $decoded : null,
+            'schemaEnabled'   => $enabled,
+            'canFix'          => Schema_Jsonld::can_use_schema_tools(),
+            'canStoreSchema'  => Schema_Jsonld::can_use_commerce_schema(),
+            'restNamespace'   => 'llm-analytics/v1',
+        ];
+    }
+
     private function build_content_settings_localize_data(): array {
         $plan_data = $this->get_plan_data();
         $settings  = get_option(

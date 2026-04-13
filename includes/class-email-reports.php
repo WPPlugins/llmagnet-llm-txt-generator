@@ -53,6 +53,24 @@ class Email_Reports {
     ];
 
     /**
+     * Whether scheduled analytics email reports may run (cron + wp_mail).
+     * Free plan, ended trial, and cancelled/expired licenses are excluded even if recipients are saved.
+     *
+     * @return bool
+     */
+    public static function can_send_scheduled_email_reports() {
+        if (!function_exists('lltg_fs')) {
+            return false;
+        }
+        $fs = lltg_fs();
+        if (!$fs) {
+            return false;
+        }
+
+        return $fs->can_use_premium_code();
+    }
+
+    /**
      * Get user's current plan info
      * Uses the same logic as Admin::get_plan_data() for consistency
      *
@@ -144,6 +162,10 @@ class Email_Reports {
      * @return bool True if email was sent successfully, false otherwise
      */
     public function send_scheduled_report() {
+        if (!self::can_send_scheduled_email_reports()) {
+            return false;
+        }
+
         // Get recipient emails (can be multiple, comma-separated)
         $recipients = $this->get_recipient_emails();
         

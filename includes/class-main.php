@@ -17,6 +17,7 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-robots-txt.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-mcp.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-page-details.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-schema-jsonld.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-news-feed.php';
 
 // Lifecycle emails classes
@@ -103,6 +104,13 @@ class Main {
     private $page_details;
 
     /**
+     * Schema JSON-LD instance
+     *
+     * @var Schema_Jsonld
+     */
+    private $schema_jsonld;
+
+    /**
      * News feed instance
      *
      * @var News_Feed
@@ -167,12 +175,12 @@ class Main {
         // Initialize cron with visibility score instance
         $this->visibility_score = new Visibility_Score();
         $this->visibility_score->init();
-        
-        // Initialize cron with generator and visibility score
-        $this->cron = new Cron($this->generator, $this->visibility_score);
-        
-        // Initialize email reports
+
+        // Initialize email reports before cron so scheduled report callbacks can use the shared instance
         $this->email_reports = new Email_Reports($this->analytics);
+
+        // Initialize cron with generator, visibility score, and email reports
+        $this->cron = new Cron($this->generator, $this->visibility_score, $this->email_reports);
         
         // Initialize lifecycle emails components
         $this->brevo_client = new \LLMagnet\Lifecycle\Brevo_Client();
@@ -215,6 +223,9 @@ class Main {
         // Initialize page details (for page/post scoring and drawer)
         $this->page_details = new Page_Details();
         add_action('rest_api_init', [$this->page_details, 'register_rest_routes']);
+
+        $this->schema_jsonld = new Schema_Jsonld();
+        $this->schema_jsonld->init();
 
         $this->news_feed = new News_Feed();
         add_action('rest_api_init', [$this->news_feed, 'register_rest_routes']);
