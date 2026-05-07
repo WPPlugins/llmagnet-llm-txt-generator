@@ -2676,7 +2676,7 @@ class Admin {
         $published = get_option( Schema_Jsonld::OPTION_PUBLISHED, '' );
         $decoded   = is_string( $published ) && '' !== $published ? json_decode( $published, true ) : null;
         $settings  = get_option( Schema_Jsonld::OPTION_SETTINGS, [] );
-        $enabled   = is_array( $settings ) && ! empty( $settings['enabled'] );
+        $enabled   = ! is_array( $settings ) || ! array_key_exists( 'enabled', $settings ) || ! empty( $settings['enabled'] );
 
         return [
             'ajaxUrl'       => admin_url( 'admin-ajax.php' ),

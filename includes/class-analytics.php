@@ -33,6 +33,13 @@ class Analytics {
     private $page_clicks_table_name;
 
     /**
+     * Whether bot visit detection already ran in this request.
+     *
+     * @var bool
+     */
+    private $bot_visit_detection_ran = false;
+
+    /**
      * Constructor
      */
     public function __construct() {
@@ -48,8 +55,10 @@ class Analytics {
      * @return void
      */
     public function init() {
-        // Single hook per request: detect and log LLM bot visits
+        // Register on init for early plugin boot, and on wp for the current boot path
+        // where this class is initialized during init after priority 1 has passed.
         add_action('init', [$this, 'detect_and_log_llm_bot'], 1);
+        add_action('wp', [$this, 'detect_and_log_llm_bot'], 1);
 
         // Bot clicks from UTM: frontend main query only (not init + wp)
         add_action('wp', [$this, 'detect_and_log_bot_clicks'], 1);
@@ -272,6 +281,10 @@ class Analytics {
             && is_user_logged_in()
             && current_user_can('manage_options');
 
+        if (!$is_test && $this->bot_visit_detection_ran) {
+            return;
+        }
+
         if (!$is_test && (is_admin() || wp_doing_ajax() || wp_doing_cron())) {
             return;
         }
@@ -280,6 +293,8 @@ class Analytics {
         if (!isset($_SERVER['HTTP_USER_AGENT'])) {
             return;
         }
+
+        $this->bot_visit_detection_ran = true;
 
         $user_agent = sanitize_text_field($_SERVER['HTTP_USER_AGENT']);
         $bot_name = $this->identify_llm_bot($user_agent);

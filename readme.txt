@@ -3,7 +3,7 @@ Contributors: llmagnet
 Tags: llm, ai, aio, seo, analytics
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 3.3.7
+Stable tag: 3.3.8
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -140,6 +140,10 @@ It combines Bot Visibility (70%) – how often AI bots visit your product – wi
 5. Email Reports configuration
 
 == Changelog ==
+
+= 3.3.8 =
+* Schema.org JSON-LD now apply automaticly when publish the schema
+* Bug fixes and stability improvements for AI tracking visits from llms
 
 = 3.3.7 =
 * Schema.org JSON-LD – scan, recommendations, guided generation, and publish structured data from the dashboard

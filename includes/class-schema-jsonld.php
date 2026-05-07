@@ -67,7 +67,7 @@ class Schema_Jsonld {
 	 */
 	private function get_settings(): array {
 		$defaults = [
-			'enabled' => false,
+			'enabled' => true,
 		];
 		$stored = get_option( self::OPTION_SETTINGS, [] );
 		return is_array( $stored ) ? array_merge( $defaults, $stored ) : $defaults;
@@ -306,14 +306,14 @@ class Schema_Jsonld {
 		$encoded = wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		update_option( self::OPTION_PUBLISHED, is_string( $encoded ) ? $encoded : '', false );
 		$settings = $this->get_settings();
-		$settings['enabled'] = ! empty( $body['enabled'] );
+		$settings['enabled'] = true;
 		update_option( self::OPTION_SETTINGS, $settings, false );
 		return new \WP_REST_Response(
 			[
 				'success'   => true,
 				'graph'     => $graph,
 				'enabled'   => $settings['enabled'],
-				'message'   => __( 'Schema saved and will appear in your site HTML when enabled.', 'llmagnet-llm-txt-generator' ),
+				'message'   => __( 'Schema saved and will appear in your site HTML.', 'llmagnet-llm-txt-generator' ),
 			],
 			200
 		);
