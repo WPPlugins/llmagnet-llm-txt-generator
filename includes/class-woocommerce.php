@@ -110,9 +110,9 @@ class WooCommerce {
         add_action('woocommerce_order_status_completed', [$this, 'track_order_completed'], 10, 1);
         add_action('woocommerce_order_status_processing', [$this, 'track_order_completed'], 10, 1);
 
-        // Product cache invalidation
+        // Product cache invalidation — the only triggers for the long-lived paths cache
         add_action('save_post_product', [__CLASS__, 'clear_product_paths_cache']);
-        add_action('delete_post', [__CLASS__, 'clear_product_paths_cache']);
+        add_action('deleted_post', [__CLASS__, 'maybe_clear_product_paths_cache_on_delete'], 10, 2);
     }
 
     /**
@@ -197,6 +197,20 @@ class WooCommerce {
     }
 
     /**
+     * Clear product paths cache when a product is deleted
+     *
+     * @param int           $post_id Deleted post ID
+     * @param \WP_Post|null $post    Deleted post object (WP 5.5+)
+     * @return void
+     */
+    public static function maybe_clear_product_paths_cache_on_delete($post_id, $post = null) {
+        // Only invalidate for products; clear defensively when type is unknown.
+        if (!($post instanceof \WP_Post) || 'product' === $post->post_type) {
+            self::clear_product_paths_cache();
+        }
+    }
+
+    /**
      * Get all product paths (cached)
      *
      * @return array
@@ -225,8 +239,9 @@ class WooCommerce {
             $paths[] = strtok($path, '?');
         }
 
-        // Cache for 1 hour
-        set_transient('llmagnet_product_paths', $paths, HOUR_IN_SECONDS);
+        // Long-lived cache: invalidated by save_post_product / deleted_post,
+        // the week-long expiry is only a safety net.
+        set_transient('llmagnet_product_paths', $paths, WEEK_IN_SECONDS);
 
         return $paths;
     }

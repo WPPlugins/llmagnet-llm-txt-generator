@@ -28,6 +28,14 @@ class Attribution {
     const COOKIE_TTL_DAYS = 7;
 
     /**
+     * Option toggling attribution tracking (cookie + session logging).
+     * Stored with autoload off; defaults to enabled to preserve existing behavior.
+     *
+     * @var string
+     */
+    const TRACKING_OPTION = 'llmagnet_attribution_tracking';
+
+    /**
      * Sessions table name
      *
      * @var string
@@ -63,6 +71,21 @@ class Attribution {
     }
 
     /**
+     * Whether attribution tracking is enabled for this site.
+     *
+     * Site owners can disable the visitor-facing attribution cookie either via
+     * the `llmagnet_attribution_tracking` option (REST: POST
+     * llm-analytics/v1/privacy/settings { attribution_enabled: false }) or the
+     * `llmagnet_attribution_tracking_enabled` filter.
+     *
+     * @return bool
+     */
+    public static function is_tracking_enabled() {
+        $enabled = '0' !== (string) get_option(self::TRACKING_OPTION, '1');
+        return (bool) apply_filters('llmagnet_attribution_tracking_enabled', $enabled);
+    }
+
+    /**
      * Check if request has LLM UTM params and set attribution cookie
      *
      * @return void
@@ -70,6 +93,12 @@ class Attribution {
     public function maybe_set_attribution_cookie() {
         // Don't run in admin or during AJAX/cron
         if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
+            return;
+        }
+
+        // Respect the site-level attribution tracking setting: when disabled,
+        // never set new cookies or log new sessions (existing cookies simply expire).
+        if (!self::is_tracking_enabled()) {
             return;
         }
 

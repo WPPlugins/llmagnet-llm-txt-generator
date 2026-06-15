@@ -368,6 +368,9 @@ class Lifecycle_Emails {
 	 * @return void
 	 */
 	public function maybe_schedule_site_identity_sync() {
+		// Brevo contact sync + lifecycle (product/activity) emails are operational,
+		// not marketing, so they are NOT gated by the telemetry opt-in. The
+		// llmagnet_telemetry_consent option only controls Mixpanel usage analytics.
 		if ( ! $this->should_sync_site_identity() ) {
 			return;
 		}

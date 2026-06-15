@@ -7,6 +7,11 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+// Canonical bot/crawler definitions shared with Visibility_Score
+if (!class_exists('LLMagnet_AI_SEO_Optimizer\\Bot_Registry')) {
+    require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-bot-registry.php';
+}
+
 /**
  * Analytics class for tracking LLM bot visits
  */
@@ -63,16 +68,6 @@ class Analytics {
         // Bot clicks from UTM: frontend main query only (not init + wp)
         add_action('wp', [$this, 'detect_and_log_bot_clicks'], 1);
 
-        // Optional admin-only test (?llm_test=1): use REST /test-bot-detection for full tests
-        if (isset($_GET['llm_test']) && is_user_logged_in() && current_user_can('manage_options')) {
-            $this->detect_and_log_llm_bot();
-            if (!headers_sent()) {
-                header('Content-Type: application/json');
-                echo wp_json_encode(['success' => true, 'message' => 'Test completed']);
-                exit;
-            }
-        }
-
         // Register REST API endpoints
         add_action('rest_api_init', [$this, 'register_rest_routes']);
     }
@@ -97,7 +92,10 @@ class Analytics {
             page_title varchar(500) DEFAULT NULL,
             visit_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
             PRIMARY KEY  (id),
-            KEY page_path (page_path(191))
+            KEY page_path (page_path(191)),
+            KEY bot_name (bot_name),
+            KEY visit_time (visit_time),
+            KEY bot_time (bot_name, visit_time)
         ) $charset_collate;";
 
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
@@ -106,10 +104,14 @@ class Analytics {
         // Migrate existing table to add new columns if they don't exist
         self::migrate_db_table();
         
-        // Create bot clicks summary table - tracks total clicks per bot
+        // Create bot clicks summary table - tracks total clicks per bot.
+        // NOTE: bot_name must NOT carry an inline UNIQUE here — combined with
+        // the explicit `UNIQUE KEY bot_name` below it produced
+        // "Duplicate key name 'bot_name'" and the CREATE silently failed,
+        // leaving wp_llm_bot_clicks missing (found at the Phase D gate).
         $sql_clicks = "CREATE TABLE $clicks_table_name (
             id bigint(20) NOT NULL AUTO_INCREMENT,
-            bot_name varchar(100) NOT NULL UNIQUE,
+            bot_name varchar(100) NOT NULL,
             clicks_30_days int DEFAULT 0,
             total_clicks int DEFAULT 0,
             last_click_time datetime,
@@ -221,6 +223,52 @@ class Analytics {
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
             dbDelta($sql_page_clicks);
         }
+
+        self::maybe_upgrade_visit_indexes($table_name);
+    }
+
+    /**
+     * Versioned index upgrade for the bot visits table.
+     *
+     * Ensures the indexes used by the dashboard queries
+     * (bot_name, visit_time, and the combined bot_name+visit_time lookups)
+     * exist on installs created before the schema included them.
+     *
+     * @param string $table_name Validated bot visits table name.
+     * @return void
+     */
+    private static function maybe_upgrade_visit_indexes($table_name) {
+        global $wpdb;
+
+        $target_version = '1.1.0';
+        $installed_version = get_option('llmagnet_analytics_db_version', '1.0.0');
+
+        if (version_compare($installed_version, $target_version, '>=')) {
+            return;
+        }
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name validated above.
+        $indexes = $wpdb->get_results("SHOW INDEX FROM `{$table_name}`", ARRAY_A);
+        $existing_keys = [];
+        foreach ((array) $indexes as $index) {
+            if (isset($index['Key_name'])) {
+                $existing_keys[$index['Key_name']] = true;
+            }
+        }
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name validated above.
+        if (!isset($existing_keys['bot_name'])) {
+            $wpdb->query("ALTER TABLE `{$table_name}` ADD INDEX bot_name (bot_name)");
+        }
+        if (!isset($existing_keys['visit_time'])) {
+            $wpdb->query("ALTER TABLE `{$table_name}` ADD INDEX visit_time (visit_time)");
+        }
+        if (!isset($existing_keys['bot_time'])) {
+            $wpdb->query("ALTER TABLE `{$table_name}` ADD INDEX bot_time (bot_name, visit_time)");
+        }
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+        update_option('llmagnet_analytics_db_version', $target_version, false);
     }
 
     /**
@@ -232,23 +280,7 @@ class Analytics {
         global $wpdb;
         $clicks_table_name = $wpdb->prefix . 'llm_bot_clicks';
         
-        $bot_names = [
-            'ChatGPT',
-            'OpenAI',
-            'Gemini',
-            'Copilot',
-            'Perplexity',
-            'Claude',
-            'Writesonic',
-            'Copy.ai',
-            'DeepSeek',
-            'Nimble',
-            'iAsk',
-            'Aitastic',
-            'BNNgpt',
-            'Chat-GPT.org',
-            'Hugging Face',
-        ];
+        $bot_names = Bot_Registry::get_click_table_bot_names();
         
         $in = implode( ',', array_fill( 0, count( $bot_names ), '%s' ) );
         $sql  = "SELECT bot_name FROM `{$clicks_table_name}` WHERE bot_name IN ($in)";
@@ -277,15 +309,11 @@ class Analytics {
      * @return void
      */
     public function detect_and_log_llm_bot() {
-        $is_test = isset($_GET['llm_test'])
-            && is_user_logged_in()
-            && current_user_can('manage_options');
-
-        if (!$is_test && $this->bot_visit_detection_ran) {
+        if ($this->bot_visit_detection_ran) {
             return;
         }
 
-        if (!$is_test && (is_admin() || wp_doing_ajax() || wp_doing_cron())) {
+        if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
             return;
         }
 
@@ -295,6 +323,12 @@ class Analytics {
         }
 
         $this->bot_visit_detection_ran = true;
+
+        // Fast-fail pre-check: single stripos pass over the compiled needle list.
+        // Bails immediately for regular (non-bot) traffic before any further work.
+        if (!Bot_Registry::matches_ua($_SERVER['HTTP_USER_AGENT'])) {
+            return;
+        }
 
         $user_agent = sanitize_text_field($_SERVER['HTTP_USER_AGENT']);
         $bot_name = $this->identify_llm_bot($user_agent);
@@ -341,27 +375,7 @@ class Analytics {
      * @return string|false Bot name or false if not an LLM bot
      */
     private function identify_llm_bot($user_agent) {
-        // Define patterns for known LLM bots
-        $bot_patterns = [
-            'ChatGPT' => '/ChatGPT|ChatGPT-User|GPTBot|OpenAI|GPT-4/i',
-            'Claude' => '/Claude|Anthropic|ClaudeBot/i',
-            'Gemini' => '/Gemini|GeminiBot|Gemini-User|Bard|Google-Extended|GoogleBot-Extended/i',
-            'Bing' => '/BingBot|BingChat|Sydney/i',
-            'Perplexity' => '/Perplexity|PerplexityBot/i',
-            'Llama' => '/Llama|Meta-Llama|LlamaBot/i',
-            'Mistral' => '/Mistral|MistralAI/i',
-            'Grok' => '/Grok|GrokBot|xAI|X-AI/i',
-            'DeepSeek' => '/DeepSeek|DeepSeekBot|DeepSeekAI/i',
-            'Other LLM' => '/LLM|AI Bot|AI-Bot|AIBot|AI Crawler|AICrawler/i',
-        ];
-
-        foreach ($bot_patterns as $bot => $pattern) {
-            if (preg_match($pattern, $user_agent)) {
-                return $bot;
-            }
-        }
-
-        return false;
+        return Bot_Registry::identify_from_ua($user_agent);
     }
 
     /**
@@ -375,7 +389,26 @@ class Analytics {
      */
     private function log_bot_visit($bot_name, $user_agent, $page_path = '', $page_title = '') {
         global $wpdb;
+
+        // Rate-limit inserts: at most one row per bot+path per window so that a
+        // bot crawl storm cannot hammer the database with hundreds of writes.
+        $rate_limit_window = (int) apply_filters('llmagnet_bot_visit_rate_limit_window', 5 * MINUTE_IN_SECONDS);
+        if ($rate_limit_window > 0) {
+            $rate_limit_key = 'llmagnet_bv_' . md5($bot_name . '|' . $page_path);
+            if (get_transient($rate_limit_key)) {
+                return false;
+            }
+            set_transient($rate_limit_key, 1, $rate_limit_window);
+        }
+
         $is_first_bot_visit = ! (bool) $wpdb->get_var( "SELECT id FROM {$this->table_name} LIMIT 1" );
+
+        $is_new_bot = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$this->table_name} WHERE bot_name = %s",
+                $bot_name
+            )
+        ) === 0;
         
         // Sanitize page path - use wp_strip_all_tags to preserve Hebrew/Unicode characters
         // Don't use sanitize_text_field as it can corrupt non-ASCII characters
@@ -426,6 +459,20 @@ class Analytics {
                     'page_title' => $page_title,
                     'visit_time' => time(),
                     'user_agent' => $user_agent,
+                ]
+            );
+        }
+
+        if ( $result !== false ) {
+            do_action(
+                'llmagnet_bot_visit_logged',
+                [
+                    'bot_name'   => $bot_name,
+                    'page_path'  => $page_path,
+                    'page_title' => $page_title,
+                    'visit_time' => current_time( 'mysql' ),
+                    'user_agent' => $user_agent,
+                    'is_new_bot' => $is_new_bot,
                 ]
             );
         }
@@ -935,7 +982,8 @@ class Analytics {
             'template' => $template,
             'frequency' => $frequency,
             'send_time' => $send_time,
-            'company_logo' => $company_logo
+            'company_logo' => $company_logo,
+            'event_alerts' => Event_Alerts::get_settings(),
         ]);
     }
     
@@ -974,15 +1022,15 @@ class Analytics {
             ]);
         }
         
-        // Store emails as comma-separated string
-        $result = update_option('llmagnet_report_email', implode(', ', $valid_emails));
+        // Store emails as comma-separated string (read by cron/REST only — no autoload)
+        $result = update_option('llmagnet_report_email', implode(', ', $valid_emails), false);
         
         // Save template if provided
         if (isset($params['template'])) {
             $template = sanitize_text_field($params['template']);
             $allowed_templates = ['classic', 'minimal', 'gradient', 'professional'];
             if (in_array($template, $allowed_templates)) {
-                update_option('llmagnet_report_template', $template);
+                update_option('llmagnet_report_template', $template, false);
             }
         }
         
@@ -991,7 +1039,7 @@ class Analytics {
             $frequency = sanitize_text_field($params['frequency']);
             $allowed_frequencies = ['daily', 'weekly', 'monthly', 'quarterly'];
             if (in_array($frequency, $allowed_frequencies)) {
-                update_option('llmagnet_report_frequency', $frequency);
+                update_option('llmagnet_report_frequency', $frequency, false);
             }
         }
         
@@ -1000,7 +1048,7 @@ class Analytics {
             $send_time = sanitize_text_field($params['send_time']);
             // Validate time format (HH:MM)
             if (preg_match('/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/', $send_time)) {
-                update_option('llmagnet_report_send_time', $send_time);
+                update_option('llmagnet_report_send_time', $send_time, false);
             }
         }
         
@@ -1014,11 +1062,20 @@ class Analytics {
                     'url' => esc_url_raw($params['company_logo']['url'] ?? '')
                 ];
                 if ($logo_data['id'] > 0 && !empty($logo_data['url'])) {
-                    update_option('llmagnet_report_company_logo', $logo_data);
+                    update_option('llmagnet_report_company_logo', $logo_data, false);
                 }
             }
         }
         
+        // Event-driven alert toggles (P3-3).
+        if ( isset( $params['event_alerts'] ) && is_array( $params['event_alerts'] ) ) {
+            update_option(
+                Event_Alerts::OPTION,
+                Event_Alerts::sanitize_settings( $params['event_alerts'] ),
+                false
+            );
+        }
+
         // Reschedule email reports if frequency or time changed
         if (isset($params['frequency']) || isset($params['send_time'])) {
             if (class_exists('\\LLMagnet_AI_SEO_Optimizer\\Cron')) {
@@ -1134,23 +1191,7 @@ class Analytics {
      * @return array
      */
     private function get_llm_bot_patterns() {
-        return [
-            'ChatGPT' => '.*chatgpt\.com.*',
-            'OpenAI' => '.*openai\.com.*',
-            'Gemini' => '.*gemini\.google\.com.*|.*bard\.google\.com.*',
-            'Copilot' => '.*copilot\.microsoft\.com.*|.*edgepilot.*|.*edgeservices.*',
-            'Perplexity' => '.*perplexity.*',
-            'Claude' => '.*claude\.ai.*',
-            'Writesonic' => '.*writesonic\.com.*',
-            'Copy.ai' => '.*copy\.ai.*',
-            'DeepSeek' => '.*deepseek\.com.*',
-            'Nimble' => '.*nimble\.ai.*',
-            'iAsk' => '.*iask\.ai.*',
-            'Aitastic' => '.*aitastic\.app.*',
-            'BNNgpt' => '.*bnngpt\.com.*',
-            'Chat-GPT.org' => '.*chat-gpt\.org.*',
-            'Hugging Face' => '.*huggingface\.co.*',
-        ];
+        return Bot_Registry::get_utm_patterns();
     }
 
     /**
@@ -1336,8 +1377,12 @@ class Analytics {
             "SELECT DISTINCT bot_name FROM {$this->table_name}
             WHERE visit_time >= DATE_SUB(NOW(), INTERVAL 90 DAY)"
         );
+        // Bot-name union source: the page-clicks data table (wp_llm_bot_page_clicks).
+        // This previously read the legacy wp_llm_bot_clicks summary table, which is
+        // absent on installs where activation-time dbDelta never created it, logging
+        // a DB error on every call (flagged by Lane D2 at the Phase D gate).
         $from_summary = $wpdb->get_col(
-            "SELECT DISTINCT bot_name FROM {$this->clicks_table_name}"
+            "SELECT DISTINCT bot_name FROM {$this->page_clicks_table_name}"
         );
         $bot_names = array_unique(array_merge(
             is_array($from_visits) ? $from_visits : [],
@@ -1455,7 +1500,7 @@ class Analytics {
         
         if (!$page_clicks_exists) {
             // Table doesn't exist, try to create it
-            error_log('Page clicks table does not exist, attempting to create: ' . $page_clicks_table_name);
+            \llmagnet_aiseo_debug_log('Page clicks table does not exist, attempting to create: ' . $page_clicks_table_name);
             $charset_collate = $wpdb->get_charset_collate();
             $sql_page_clicks = "CREATE TABLE $page_clicks_table_name (
                 id bigint(20) NOT NULL AUTO_INCREMENT,
@@ -1495,7 +1540,7 @@ class Analytics {
         );
         
         if ($wpdb->last_error) {
-            error_log('Database error in get_page_stats: ' . $wpdb->last_error);
+            \llmagnet_aiseo_debug_log('Database error in get_page_stats: ' . $wpdb->last_error);
             throw new \Exception('Database error: ' . $wpdb->last_error);
         }
         

@@ -1,0 +1,2408 @@
+# Copyright (C) 2026 llmagnet
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: LLMagnet AI SEO Optimizer 3.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/llmagnet\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-06-12T19:34:50+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: llmagnet-llm-txt-generator\n"
+
+#. Plugin Name of the plugin
+#: llmagnet-ai-seo-optimizer.php
+msgid "LLMagnet AI SEO Optimizer"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: llmagnet-ai-seo-optimizer.php
+msgid "https://llmagnet.com/"
+msgstr ""
+
+#. Description of the plugin
+#: llmagnet-ai-seo-optimizer.php
+msgid "Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers."
+msgstr ""
+
+#. Author of the plugin
+#: llmagnet-ai-seo-optimizer.php
+msgid "llmagnet"
+msgstr ""
+
+#: includes/class-abilities.php:103
+#: includes/class-admin.php:85
+msgid "LLMagnet AI SEO"
+msgstr ""
+
+#: includes/class-abilities.php:104
+msgid "AI visibility, LLM bot analytics, and llms.txt management for this site."
+msgstr ""
+
+#. translators: %s: internal tool id.
+#: includes/class-abilities.php:302
+#, php-format
+msgid "LLMagnet tool \"%s\" failed unexpectedly."
+msgstr ""
+
+#: includes/class-admin-bar.php:86
+msgid "LLMagnet — AI visibility score not calculated yet"
+msgstr ""
+
+#. translators: %d: score 0-100
+#: includes/class-admin-bar.php:88
+#, php-format
+msgid "LLMagnet — AI visibility score %d of 100"
+msgstr ""
+
+#: includes/class-admin.php:86
+msgid "LLMagnet"
+msgstr ""
+
+#: includes/class-admin.php:97
+#: includes/class-admin.php:98
+msgid "Dashboard"
+msgstr ""
+
+#: includes/class-admin.php:109
+#: includes/class-admin.php:110
+#: src/components/nav-sidebar.tsx:23
+msgid "Pages"
+msgstr ""
+
+#: includes/class-admin.php:119
+#: includes/class-admin.php:120
+#: src/components/dashboard-analytics/bot-summary-table.tsx:7
+#: src/components/nav-sidebar.tsx:24
+msgid "Bot Analytics"
+msgstr ""
+
+#: includes/class-admin.php:133
+#: includes/class-admin.php:134
+#: src/components/nav-sidebar.tsx:45
+msgid "Products"
+msgstr ""
+
+#: includes/class-admin.php:144
+#: includes/class-admin.php:145
+#: src/components/nav-sidebar.tsx:25
+msgid "Reports"
+msgstr ""
+
+#: includes/class-admin.php:154
+#: includes/class-admin.php:155
+#: src/components/nav-sidebar.tsx:26
+msgid "LLMs.txt"
+msgstr ""
+
+#: includes/class-admin.php:163
+#: includes/class-admin.php:164
+#: src/components/nav-sidebar.tsx:30
+msgid "Schema JSON-LD"
+msgstr ""
+
+#: includes/class-admin.php:173
+#: includes/class-admin.php:174
+#: src/components/nav-sidebar.tsx:35
+msgid "Agent Ready"
+msgstr ""
+
+#: includes/class-admin.php:183
+#: includes/class-admin.php:184
+#: src/components/nav-sidebar.tsx:40
+msgid "MCP & AI"
+msgstr ""
+
+#: includes/class-admin.php:195
+#: includes/class-admin.php:196
+msgid "Settings"
+msgstr ""
+
+#: includes/class-admin.php:247
+#: includes/class-admin.php:433
+msgid "LLMS.txt generated successfully!"
+msgstr ""
+
+#: includes/class-admin.php:253
+#: includes/class-admin.php:438
+#: src/App.tsx:36
+#: src/components/status-box.tsx:42
+#: src/dashboard-main.tsx:42
+#: src/overview-main.tsx:34
+msgid "Error generating LLMS.txt. Please check server permissions."
+msgstr ""
+
+#: includes/class-admin.php:407
+msgid "Loading…"
+msgstr ""
+
+#: includes/class-admin.php:420
+#: includes/class-admin.php:451
+#: includes/class-alt-text-manager.php:77
+#: includes/class-alt-text-manager.php:450
+#: includes/class-alt-text-manager.php:531
+#: includes/class-alt-text-manager.php:908
+msgid "Security check failed."
+msgstr ""
+
+#: includes/class-admin.php:425
+#: includes/class-admin.php:456
+#: includes/class-alt-text-manager.php:455
+#: includes/class-alt-text-manager.php:913
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: includes/class-admin.php:463
+msgid "Invalid settings data."
+msgstr ""
+
+#: includes/class-admin.php:477
+#: src/App.tsx:54
+msgid "Settings saved successfully."
+msgstr ""
+
+#: includes/class-admin.php:481
+msgid "Error saving settings."
+msgstr ""
+
+#. translators: %s: file size in MB
+#: includes/class-admin.php:501
+#, php-format
+msgid "llms-full.txt is %sMB. Consider reducing max posts to decrease file size."
+msgstr ""
+
+#. translators: %s: WordPress root directory path
+#: includes/class-admin.php:520
+#, php-format
+msgid "LLMS.txt Generator cannot write to your WordPress root directory (%s). Please check file permissions."
+msgstr ""
+
+#: includes/class-admin.php:593
+msgid "Products Analytics"
+msgstr ""
+
+#: includes/class-admin.php:595
+msgid "WooCommerce is required for Products Analytics. Please install and activate WooCommerce."
+msgstr ""
+
+#: includes/class-agent-audit.php:431
+msgid "robots.txt resolves and is parseable"
+msgstr ""
+
+#: includes/class-agent-audit.php:432
+msgid "Agents start at robots.txt. It must resolve with HTTP 200 and contain valid directives."
+msgstr ""
+
+#: includes/class-agent-audit.php:433
+msgid "Check your host/SEO plugin robots.txt configuration"
+msgstr ""
+
+#: includes/class-agent-audit.php:447
+msgid "Named AI crawler rules in robots.txt"
+msgstr ""
+
+#: includes/class-agent-audit.php:448
+msgid "Explicit User-agent groups for AI crawlers (GPTBot, ClaudeBot, PerplexityBot, …) signal an agent-aware site."
+msgstr ""
+
+#: includes/class-agent-audit.php:449
+msgid "Enable AI crawler rules"
+msgstr ""
+
+#: includes/class-agent-audit.php:465
+msgid "Content-Signal directives"
+msgstr ""
+
+#: includes/class-agent-audit.php:466
+msgid "Content-Signal (search / ai-input / ai-train) states your content-usage preferences for AI systems."
+msgstr ""
+
+#: includes/class-agent-audit.php:467
+msgid "Enable Content-Signal"
+msgstr ""
+
+#: includes/class-agent-audit.php:478
+msgid "XML sitemap with lastmod"
+msgstr ""
+
+#: includes/class-agent-audit.php:479
+msgid "A sitemap with <lastmod> lets agents prioritize fresh content."
+msgstr ""
+
+#: includes/class-agent-audit.php:480
+msgid "Use an SEO plugin sitemap (Yoast, Rank Math, …) that emits lastmod"
+msgstr ""
+
+#: includes/class-agent-audit.php:499
+msgid "/llms.txt resolves"
+msgstr ""
+
+#: includes/class-agent-audit.php:500
+msgid "llms.txt is the entry point AI agents use to understand your site's content."
+msgstr ""
+
+#: includes/class-agent-audit.php:501
+msgid "Generate llms.txt"
+msgstr ""
+
+#: includes/class-agent-audit.php:511
+msgid "/llms-full.txt resolves"
+msgstr ""
+
+#: includes/class-agent-audit.php:512
+msgid "llms-full.txt carries full content for agents that want everything in one fetch."
+msgstr ""
+
+#: includes/class-agent-audit.php:513
+msgid "Generate llms-full.txt"
+msgstr ""
+
+#: includes/class-agent-audit.php:522
+msgid "/.well-known/agent-card.json"
+msgstr ""
+
+#: includes/class-agent-audit.php:523
+msgid "An A2A-style agent card describing the site's machine-usable capabilities."
+msgstr ""
+
+#: includes/class-agent-audit.php:524
+#: includes/class-agent-audit.php:531
+#: includes/class-agent-audit.php:538
+#: includes/class-agent-audit.php:672
+#: includes/class-agent-audit.php:1077
+#: includes/class-agent-audit.php:1341
+msgid "Enable well-known endpoints"
+msgstr ""
+
+#: includes/class-agent-audit.php:529
+msgid "/.well-known/agent-skills"
+msgstr ""
+
+#: includes/class-agent-audit.php:530
+msgid "A machine-readable index of the skills agents can use on this site."
+msgstr ""
+
+#: includes/class-agent-audit.php:536
+msgid "MCP server card discoverable"
+msgstr ""
+
+#: includes/class-agent-audit.php:537
+msgid "/.well-known/mcp.json advertises this site's MCP server to agents."
+msgstr ""
+
+#: includes/class-agent-audit.php:543
+msgid "Link headers advertise machine resources"
+msgstr ""
+
+#: includes/class-agent-audit.php:544
+msgid "HTTP Link headers pointing at llms.txt / the agent card make discovery free for any client."
+msgstr ""
+
+#: includes/class-agent-audit.php:545
+msgid "Enable Link headers"
+msgstr ""
+
+#: includes/class-agent-audit.php:557
+msgid "/.well-known/api-catalog (RFC 9727)"
+msgstr ""
+
+#: includes/class-agent-audit.php:558
+msgid "An API catalog listing the site's programmatic interfaces."
+msgstr ""
+
+#: includes/class-agent-audit.php:559
+msgid "Publish an api-catalog document on your host"
+msgstr ""
+
+#: includes/class-agent-audit.php:569
+msgid "_agents DNS records"
+msgstr ""
+
+#: includes/class-agent-audit.php:570
+msgid "SVCB/HTTPS records under _agents.{domain} for DNS-level agent discovery."
+msgstr ""
+
+#: includes/class-agent-audit.php:571
+msgid "Add _agents records at your DNS host"
+msgstr ""
+
+#: includes/class-agent-audit.php:596
+msgid "JSON-LD on sampled pages"
+msgstr ""
+
+#: includes/class-agent-audit.php:597
+msgid "Structured data is how agents understand entities on your pages."
+msgstr ""
+
+#: includes/class-agent-audit.php:598
+#: includes/class-agent-audit.php:780
+msgid "Use the Schema JSON-LD wizard"
+msgstr ""
+
+#: includes/class-agent-audit.php:624
+msgid "Schema validates"
+msgstr ""
+
+#: includes/class-agent-audit.php:625
+msgid "Invalid structured data is worse than none — agents discard it."
+msgstr ""
+
+#: includes/class-agent-audit.php:626
+msgid "Run a scan on the Schema JSON-LD page"
+msgstr ""
+
+#: includes/class-agent-audit.php:642
+msgid "Open Graph tags"
+msgstr ""
+
+#: includes/class-agent-audit.php:643
+msgid "OG tags give agents (and link unfurlers) a canonical title/description/image per page."
+msgstr ""
+
+#: includes/class-agent-audit.php:644
+msgid "Enable Open Graph fill"
+msgstr ""
+
+#: includes/class-agent-audit.php:651
+msgid "Markdown endpoints (.md)"
+msgstr ""
+
+#: includes/class-agent-audit.php:652
+msgid "Per-page markdown lets agents read clean content without HTML parsing."
+msgstr ""
+
+#: includes/class-agent-audit.php:653
+msgid "Enable markdown endpoints"
+msgstr ""
+
+#: includes/class-agent-audit.php:670
+msgid "/schemamap.xml"
+msgstr ""
+
+#: includes/class-agent-audit.php:671
+msgid "An index mapping URLs to their published schema types."
+msgstr ""
+
+#: includes/class-agent-audit.php:682
+msgid "RSS feed published and linked"
+msgstr ""
+
+#: includes/class-agent-audit.php:683
+msgid "Feeds remain the most widely supported machine-readable content channel."
+msgstr ""
+
+#: includes/class-agent-audit.php:684
+msgid "Restore automatic feed links"
+msgstr ""
+
+#: includes/class-agent-audit.php:694
+msgid "RSS feed resolves with valid XML"
+msgstr ""
+
+#: includes/class-agent-audit.php:695
+msgid "The main feed URL must return HTTP 200 with parseable RSS/Atom XML, not an error page."
+msgstr ""
+
+#: includes/class-agent-audit.php:696
+msgid "Check feed-disabling plugins or theme feed overrides"
+msgstr ""
+
+#: includes/class-agent-audit.php:710
+msgid "Content renders without JavaScript"
+msgstr ""
+
+#: includes/class-agent-audit.php:711
+msgid "Most agents read raw HTML; content that only exists after JS execution is invisible to them."
+msgstr ""
+
+#: includes/class-agent-audit.php:712
+msgid "Ensure your theme/builder server-renders content"
+msgstr ""
+
+#: includes/class-agent-audit.php:732
+msgid "Stable internal URLs"
+msgstr ""
+
+#: includes/class-agent-audit.php:733
+msgid "Sampled internal links must not 404 or chain through multiple redirects."
+msgstr ""
+
+#: includes/class-agent-audit.php:734
+msgid "Fix broken links / redirect chains"
+msgstr ""
+
+#: includes/class-agent-audit.php:778
+msgid "BreadcrumbList markup"
+msgstr ""
+
+#: includes/class-agent-audit.php:779
+msgid "Breadcrumb structured data tells agents where a page sits in your site hierarchy."
+msgstr ""
+
+#: includes/class-agent-audit.php:795
+msgid "rel=\"canonical\" on sampled pages"
+msgstr ""
+
+#: includes/class-agent-audit.php:796
+msgid "Canonical URLs prevent agents from indexing duplicate variants."
+msgstr ""
+
+#: includes/class-agent-audit.php:797
+msgid "Enable canonical fill"
+msgstr ""
+
+#: includes/class-agent-audit.php:804
+msgid "Canonical points at the page itself"
+msgstr ""
+
+#: includes/class-agent-audit.php:805
+msgid "A canonical that points at a different host (or a stale URL) silently hands your content authority elsewhere."
+msgstr ""
+
+#: includes/class-agent-audit.php:806
+msgid "Review canonical settings in your SEO plugin"
+msgstr ""
+
+#: includes/class-agent-audit.php:846
+msgid "HTML5 doctype"
+msgstr ""
+
+#: includes/class-agent-audit.php:847
+msgid "A standards-mode doctype keeps parsers (human and agent) predictable."
+msgstr ""
+
+#: includes/class-agent-audit.php:848
+#: includes/class-agent-audit.php:872
+#: includes/class-agent-audit.php:884
+#: includes/class-agent-audit.php:953
+#: includes/class-agent-audit.php:1287
+msgid "Theme-level fix"
+msgstr ""
+
+#: includes/class-agent-audit.php:858
+msgid "html lang attribute"
+msgstr ""
+
+#: includes/class-agent-audit.php:859
+msgid "The lang attribute tells agents which language model/locale to apply."
+msgstr ""
+
+#: includes/class-agent-audit.php:860
+msgid "Theme-level fix (language_attributes filter)"
+msgstr ""
+
+#: includes/class-agent-audit.php:870
+msgid "Charset declared early"
+msgstr ""
+
+#: includes/class-agent-audit.php:871
+msgid "meta charset must appear in the first 1024 bytes for correct decoding."
+msgstr ""
+
+#: includes/class-agent-audit.php:882
+msgid "Viewport meta (zoomable)"
+msgstr ""
+
+#: includes/class-agent-audit.php:883
+msgid "A viewport meta without user-scalable=no keeps pages usable for everyone."
+msgstr ""
+
+#: includes/class-agent-audit.php:898
+msgid "Unique page titles"
+msgstr ""
+
+#: includes/class-agent-audit.php:899
+msgid "Every page needs a non-empty, unique <title>."
+msgstr ""
+
+#: includes/class-agent-audit.php:900
+msgid "Use an SEO plugin for title management"
+msgstr ""
+
+#: includes/class-agent-audit.php:927
+msgid "Meta description"
+msgstr ""
+
+#: includes/class-agent-audit.php:928
+msgid "Meta descriptions give agents a page summary without reading the body."
+msgstr ""
+
+#: includes/class-agent-audit.php:929
+msgid "Use an SEO plugin for meta descriptions"
+msgstr ""
+
+#: includes/class-agent-audit.php:936
+msgid "Favicon / site icon"
+msgstr ""
+
+#: includes/class-agent-audit.php:937
+msgid "A site icon is part of basic site identity for agents and browsers."
+msgstr ""
+
+#: includes/class-agent-audit.php:938
+msgid "Set a Site Icon under Appearance → Customize"
+msgstr ""
+
+#: includes/class-agent-audit.php:951
+msgid "theme-color meta"
+msgstr ""
+
+#: includes/class-agent-audit.php:952
+msgid "theme-color rounds out machine-readable site identity."
+msgstr ""
+
+#: includes/class-agent-audit.php:963
+msgid "Heading hierarchy"
+msgstr ""
+
+#: includes/class-agent-audit.php:964
+msgid "A single H1 with an orderly heading outline is how agents segment a page."
+msgstr ""
+
+#: includes/class-agent-audit.php:965
+msgid "Theme/content-level fix"
+msgstr ""
+
+#: includes/class-agent-audit.php:986
+msgid "Real 404 responses"
+msgstr ""
+
+#: includes/class-agent-audit.php:987
+msgid "Missing pages must answer HTTP 404, not a soft 200, or agents index junk."
+msgstr ""
+
+#: includes/class-agent-audit.php:988
+msgid "Check theme 404 template / redirect plugins"
+msgstr ""
+
+#: includes/class-agent-audit.php:1000
+msgid "IndexNow"
+msgstr ""
+
+#: includes/class-agent-audit.php:1001
+msgid "IndexNow pings get fresh content to AI-backed search engines within minutes."
+msgstr ""
+
+#: includes/class-agent-audit.php:1002
+msgid "Enable IndexNow"
+msgstr ""
+
+#: includes/class-agent-audit.php:1027
+msgid "HTTPS"
+msgstr ""
+
+#: includes/class-agent-audit.php:1028
+msgid "Agents (and browsers) treat plain-HTTP sites as untrustworthy."
+msgstr ""
+
+#: includes/class-agent-audit.php:1029
+msgid "Enable HTTPS at your host"
+msgstr ""
+
+#: includes/class-agent-audit.php:1036
+msgid "Strict-Transport-Security"
+msgstr ""
+
+#: includes/class-agent-audit.php:1037
+msgid "X-Content-Type-Options"
+msgstr ""
+
+#: includes/class-agent-audit.php:1038
+msgid "Referrer-Policy"
+msgstr ""
+
+#: includes/class-agent-audit.php:1039
+msgid "Permissions-Policy"
+msgstr ""
+
+#: includes/class-agent-audit.php:1042
+msgid "Content-Security-Policy"
+msgstr ""
+
+#: includes/class-agent-audit.php:1043
+msgid "A CSP (even report-only) demonstrates a hardened content pipeline."
+msgstr ""
+
+#: includes/class-agent-audit.php:1044
+msgid "Enable CSP report-only starter"
+msgstr ""
+
+#: includes/class-agent-audit.php:1055
+msgid "No mixed content"
+msgstr ""
+
+#: includes/class-agent-audit.php:1056
+msgid "http:// subresources on an HTTPS page break the security model."
+msgstr ""
+
+#: includes/class-agent-audit.php:1057
+msgid "Update hardcoded http:// asset URLs"
+msgstr ""
+
+#: includes/class-agent-audit.php:1075
+msgid "/.well-known/security.txt (RFC 9116)"
+msgstr ""
+
+#: includes/class-agent-audit.php:1076
+msgid "security.txt tells researchers (and agents) how to report vulnerabilities."
+msgstr ""
+
+#: includes/class-agent-audit.php:1082
+msgid "Web Bot Auth"
+msgstr ""
+
+#: includes/class-agent-audit.php:1083
+msgid "Cryptographic bot authentication (signed agents) is rolling out at the CDN level."
+msgstr ""
+
+#: includes/class-agent-audit.php:1084
+msgid "Requires host/CDN support (e.g. Cloudflare signed agents)"
+msgstr ""
+
+#: includes/class-agent-audit.php:1095
+msgid "Cookie attributes"
+msgstr ""
+
+#: includes/class-agent-audit.php:1096
+msgid "Front-end cookies should carry Secure and SameSite attributes."
+msgstr ""
+
+#: includes/class-agent-audit.php:1097
+msgid "Review plugins that set front-end cookies"
+msgstr ""
+
+#: includes/class-agent-audit.php:1125
+msgid "Response compression"
+msgstr ""
+
+#: includes/class-agent-audit.php:1126
+msgid "gzip/brotli keeps agent fetches (and crawl budgets) cheap."
+msgstr ""
+
+#: includes/class-agent-audit.php:1127
+msgid "Enable compression at your host"
+msgstr ""
+
+#: includes/class-agent-audit.php:1138
+msgid "HTTP/2 or newer"
+msgstr ""
+
+#: includes/class-agent-audit.php:1139
+msgid "Multiplexed transport speeds up multi-resource fetches."
+msgstr ""
+
+#: includes/class-agent-audit.php:1140
+msgid "Host-level configuration"
+msgstr ""
+
+#: includes/class-agent-audit.php:1149
+msgid "Static asset caching"
+msgstr ""
+
+#: includes/class-agent-audit.php:1150
+msgid "Static assets should be cacheable so repeat fetches are free."
+msgstr ""
+
+#: includes/class-agent-audit.php:1151
+msgid "Configure cache headers at your host"
+msgstr ""
+
+#: includes/class-agent-audit.php:1172
+msgid "Modern image formats"
+msgstr ""
+
+#: includes/class-agent-audit.php:1173
+msgid "WebP/AVIF keep pages light for agents and users alike."
+msgstr ""
+
+#: includes/class-agent-audit.php:1174
+msgid "Use an image-optimization plugin"
+msgstr ""
+
+#: includes/class-agent-audit.php:1198
+msgid "Render-blocking scripts"
+msgstr ""
+
+#: includes/class-agent-audit.php:1199
+msgid "Synchronous head scripts slow first paint for users and rendering agents."
+msgstr ""
+
+#: includes/class-agent-audit.php:1200
+msgid "Defer non-critical scripts (performance plugin)"
+msgstr ""
+
+#: includes/class-agent-audit.php:1235
+msgid "Image ALT text"
+msgstr ""
+
+#: includes/class-agent-audit.php:1236
+msgid "ALT text is how agents (and screen readers) understand images."
+msgstr ""
+
+#: includes/class-agent-audit.php:1237
+msgid "Use the LLMagnet ALT-text manager on the dashboard"
+msgstr ""
+
+#: includes/class-agent-audit.php:1260
+msgid "Form labels"
+msgstr ""
+
+#: includes/class-agent-audit.php:1261
+msgid "Inputs need labels or aria-labels for agents to fill forms correctly."
+msgstr ""
+
+#: includes/class-agent-audit.php:1262
+msgid "Theme/form-plugin-level fix"
+msgstr ""
+
+#: includes/class-agent-audit.php:1285
+msgid "Landmark regions"
+msgstr ""
+
+#: includes/class-agent-audit.php:1286
+msgid "<main>/<nav> landmarks help agents segment the page."
+msgstr ""
+
+#: includes/class-agent-audit.php:1300
+msgid "Descriptive link text"
+msgstr ""
+
+#: includes/class-agent-audit.php:1301
+msgid "\"Click here\" links carry zero information for agents scanning anchors."
+msgstr ""
+
+#: includes/class-agent-audit.php:1302
+msgid "Content-level fix"
+msgstr ""
+
+#: includes/class-agent-audit.php:1315
+msgid "No accessibility overlay"
+msgstr ""
+
+#: includes/class-agent-audit.php:1316
+msgid "Overlay widgets interfere with assistive tech and automated agents."
+msgstr ""
+
+#: includes/class-agent-audit.php:1317
+msgid "Remove the overlay; fix accessibility at the source"
+msgstr ""
+
+#: includes/class-agent-audit.php:1339
+msgid "/.well-known/change-password"
+msgstr ""
+
+#: includes/class-agent-audit.php:1340
+msgid "Password managers and agents use this redirect to find the reset flow."
+msgstr ""
+
+#: includes/class-agent-audit.php:1353
+msgid "WebMCP tools"
+msgstr ""
+
+#: includes/class-agent-audit.php:1354
+msgid "navigator.modelContext tools make the site directly operable by browser agents."
+msgstr ""
+
+#: includes/class-agent-audit.php:1355
+msgid "Enable WebMCP"
+msgstr ""
+
+#: includes/class-agent-audit.php:1368
+msgid "OAuth discovery metadata"
+msgstr ""
+
+#: includes/class-agent-audit.php:1369
+msgid "/.well-known/oauth-authorization-server for agent auth flows."
+msgstr ""
+
+#: includes/class-agent-audit.php:1370
+msgid "Requires an OAuth provider plugin"
+msgstr ""
+
+#: includes/class-agent-audit.php:1380
+msgid "Agentic commerce (x402/MPP)"
+msgstr ""
+
+#: includes/class-agent-audit.php:1381
+msgid "Machine-payable endpoints for agent-initiated purchases (emerging)."
+msgstr ""
+
+#: includes/class-agent-audit.php:1382
+msgid "Emerging standard — no WordPress implementation yet"
+msgstr ""
+
+#. translators: %s: HTTP header name.
+#: includes/class-agent-audit.php:1468
+#, php-format
+msgid "%s header"
+msgstr ""
+
+#. translators: %s: HTTP header name.
+#: includes/class-agent-audit.php:1470
+#, php-format
+msgid "The %s security header should be present on front-end responses."
+msgstr ""
+
+#: includes/class-agent-audit.php:1472
+msgid "Enable security headers"
+msgstr ""
+
+#: includes/class-agent-audit.php:1473
+msgid "Configure this header at your host"
+msgstr ""
+
+#: includes/class-agent-readiness-options.php:120
+msgid "LLMagnet agent-readiness feature toggles"
+msgstr ""
+
+#: includes/class-agent-readiness-options.php:128
+msgid "LLMagnet agent-card fields"
+msgstr ""
+
+#: includes/class-agent-readiness-options.php:136
+msgid "LLMagnet front-end HTTP header allowlist"
+msgstr ""
+
+#: includes/class-agent-readiness-options.php:144
+msgid "LLMagnet IndexNow key"
+msgstr ""
+
+#: includes/class-agent-skills-registry.php:115
+#: includes/class-mcp-tools.php:678
+#: includes/class-mcp-tools.php:680
+msgid "Search Site Content"
+msgstr ""
+
+#: includes/class-agent-skills-registry.php:135
+#: includes/class-mcp-tools.php:639
+#: includes/class-mcp-tools.php:641
+msgid "Get Page Content as Markdown"
+msgstr ""
+
+#: includes/class-agent-skills-registry.php:155
+msgid "List Recent Content"
+msgstr ""
+
+#: includes/class-agent-skills-registry.php:180
+msgid "Get Site Information"
+msgstr ""
+
+#: includes/class-agent-skills-registry.php:197
+msgid "Search Products"
+msgstr ""
+
+#: includes/class-alt-text-manager.php:82
+msgid "You do not have permission to upload files."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:87
+msgid "This feature is available for premium users only."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:92
+msgid "No image file uploaded."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:101
+msgid "Invalid file type. Please upload an image file."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:141
+msgid "Image uploaded successfully."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:149
+msgid "Failed to create attachment."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:152
+msgid "Upload failed."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:528
+msgid "Invalid request method. This action requires a POST request."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:1014
+msgid "Invalid image data. Please try the direct link instead."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:1068
+#, php-format
+msgid "Updated alt text for %d images and regenerated llms.txt."
+msgstr ""
+
+#: includes/class-alt-text-manager.php:1076
+msgid "Error regenerating llms.txt after updating alt text."
+msgstr ""
+
+#: includes/class-analytics.php:636
+msgid "Invalid PDF payload."
+msgstr ""
+
+#: includes/class-analytics.php:645
+msgid "PDF is too large or could not be decoded."
+msgstr ""
+
+#: includes/class-analytics.php:655
+msgid "Your user account has no email address."
+msgstr ""
+
+#: includes/class-analytics.php:680
+msgid "Could not save report file."
+msgstr ""
+
+#: includes/class-analytics.php:688
+msgid "Analytics"
+msgstr ""
+
+#. translators: 1: site name, 2: report label
+#: includes/class-analytics.php:696
+#, php-format
+msgid "[%1$s] LLMagnet — %2$s Report"
+msgstr ""
+
+#: includes/class-analytics.php:836
+msgid "Could not send email. Check your WordPress mail configuration."
+msgstr ""
+
+#: includes/class-analytics.php:843
+msgid "Report emailed to your WordPress user address."
+msgstr ""
+
+#: includes/class-dashboard-widget.php:86
+#: includes/class-post-meta.php:313
+msgid "LLMagnet — AI Visibility"
+msgstr ""
+
+#. translators: %s: formatted number of LLM bot visits in the last 30 days
+#: includes/class-dashboard-widget.php:128
+#, php-format
+msgid "%s LLM visits (30d)"
+msgstr ""
+
+#: includes/class-elementor.php:149
+msgid "LLMagnet — AI visibility score"
+msgstr ""
+
+#. translators: %d: score 0-100
+#. translators: %d: score from 0 to 100.
+#: includes/class-elementor.php:151
+#: includes/class-list-table-columns.php:173
+#: includes/class-list-table-columns.php:300
+#: src/components/score-badge.tsx:48
+#, php-format,js-format
+msgid "AI visibility score %d of 100"
+msgstr ""
+
+#: includes/class-elementor.php:152
+#: includes/class-list-table-columns.php:141
+#: includes/class-post-meta.php:345
+#: src/components/score-badge.tsx:32
+msgid "AI visibility score not calculated yet"
+msgstr ""
+
+#: includes/class-elementor.php:153
+msgid "You have unsaved Elementor changes. Save your Elementor changes first — description edits saved here could be overwritten by your next Elementor save."
+msgstr ""
+
+#: includes/class-elementor.php:154
+msgid "Dismiss"
+msgstr ""
+
+#: includes/class-email-reports.php:202
+#, php-format
+msgid "[%s] %s LLM Bot Analytics Report - %s"
+msgstr ""
+
+#: includes/class-email-reports.php:452
+msgid "Top Pages for AI Bots"
+msgstr ""
+
+#: includes/class-email-reports.php:455
+msgid "Page"
+msgstr ""
+
+#: includes/class-email-reports.php:456
+msgid "Visits"
+msgstr ""
+
+#: includes/class-email-reports.php:457
+msgid "Score"
+msgstr ""
+
+#: includes/class-email-reports.php:469
+msgid "View details"
+msgstr ""
+
+#: includes/class-email-reports.php:486
+msgid "Links open the page details drawer in your WordPress admin (login required)."
+msgstr ""
+
+#: includes/class-list-table-columns.php:103
+#: includes/class-list-table-columns.php:261
+msgid "LLM Score"
+msgstr ""
+
+#: includes/class-list-table-columns.php:181
+#: includes/class-list-table-columns.php:302
+#: src/components/score-badge.tsx:65
+#: src/components/score-badge.tsx:77
+msgid "Open LLMagnet to improve this score"
+msgstr ""
+
+#: includes/class-list-table-columns.php:182
+#: includes/class-list-table-columns.php:301
+#: src/components/score-badge.tsx:67
+#: src/components/score-badge.tsx:79
+msgid "Fix"
+msgstr ""
+
+#: includes/class-list-table-columns.php:260
+msgid "Open LLMagnet to view and improve this score"
+msgstr ""
+
+#: includes/class-mcp-admin-rest.php:361
+msgid "No legacy token exists."
+msgstr ""
+
+#: includes/class-mcp-admin-rest.php:372
+msgid "Token not found or already revoked."
+msgstr ""
+
+#: includes/class-mcp-admin-rest.php:449
+msgid "Initialize handshake"
+msgstr ""
+
+#. translators: %s: negotiated MCP protocol version.
+#: includes/class-mcp-admin-rest.php:453
+#, php-format
+msgid "Negotiated protocol version %s."
+msgstr ""
+
+#: includes/class-mcp-admin-rest.php:468
+msgid "List tools"
+msgstr ""
+
+#. translators: %d: number of MCP tools.
+#: includes/class-mcp-admin-rest.php:472
+#, php-format
+msgid "%d tools available."
+msgstr ""
+
+#: includes/class-mcp-admin-rest.php:474
+msgid "tools/list returned an empty tool set."
+msgstr ""
+
+#. translators: %s: tool name.
+#: includes/class-mcp-admin-rest.php:494
+#, php-format
+msgid "Call tool %s"
+msgstr ""
+
+#: includes/class-mcp-admin-rest.php:497
+msgid "Tool executed successfully."
+msgstr ""
+
+#: includes/class-mcp-admin-rest.php:574
+msgid "No valid JSON-RPC response from the MCP handler."
+msgstr ""
+
+#. translators: %d: maximum number of tokens.
+#: includes/class-mcp-tokens.php:75
+#, php-format
+msgid "Token limit reached (%d). Revoke an existing token first."
+msgstr ""
+
+#: includes/class-mcp-tokens.php:84
+msgid "Unnamed token"
+msgstr ""
+
+#: includes/class-mcp-tokens.php:202
+msgid "Legacy CLI token"
+msgstr ""
+
+#: includes/class-mcp-tools.php:333
+#: includes/class-mcp-tools.php:335
+msgid "Get Site Info"
+msgstr ""
+
+#: includes/class-mcp-tools.php:360
+#: includes/class-mcp-tools.php:362
+msgid "Get AI Visibility Score"
+msgstr ""
+
+#: includes/class-mcp-tools.php:387
+#: includes/class-mcp-tools.php:389
+msgid "Get AI Bot Traffic"
+msgstr ""
+
+#: includes/class-mcp-tools.php:418
+#: includes/class-mcp-tools.php:420
+msgid "Get Top Pages for AI Traffic"
+msgstr ""
+
+#: includes/class-mcp-tools.php:436
+#: includes/class-mcp-tools.php:438
+msgid "Get Bot Stats Table"
+msgstr ""
+
+#: includes/class-mcp-tools.php:454
+#: includes/class-mcp-tools.php:456
+msgid "Get AI Visibility Recommendations"
+msgstr ""
+
+#: includes/class-mcp-tools.php:487
+#: includes/class-mcp-tools.php:489
+msgid "Get llms.txt Status"
+msgstr ""
+
+#: includes/class-mcp-tools.php:512
+#: includes/class-mcp-tools.php:514
+msgid "Get Schema JSON-LD Status"
+msgstr ""
+
+#: includes/class-mcp-tools.php:538
+#: includes/class-mcp-tools.php:540
+msgid "Get Page Visibility Score"
+msgstr ""
+
+#: includes/class-mcp-tools.php:581
+#: includes/class-mcp-tools.php:583
+msgid "Get AI Referral Attribution Stats"
+msgstr ""
+
+#: includes/class-mcp-tools.php:614
+#: includes/class-mcp-tools.php:616
+msgid "Get robots.txt AI Crawler Status"
+msgstr ""
+
+#: includes/class-mcp-tools.php:713
+#: includes/class-mcp-tools.php:715
+msgid "Get AI Visit Trends"
+msgstr ""
+
+#: includes/class-mcp-tools.php:759
+#: includes/class-mcp-tools.php:762
+msgid "Regenerate llms.txt"
+msgstr ""
+
+#: includes/class-mcp-tools.php:789
+#: includes/class-mcp-tools.php:792
+msgid "Recalculate AI Visibility Score"
+msgstr ""
+
+#: includes/class-mcp-tools.php:827
+#: includes/class-mcp-tools.php:830
+msgid "Send Analytics Report Email"
+msgstr ""
+
+#: includes/class-mcp-tools.php:865
+#: includes/class-mcp-tools.php:867
+msgid "Get Product AI Traffic Stats"
+msgstr ""
+
+#: includes/class-mcp-tools.php:900
+#: includes/class-mcp-tools.php:902
+msgid "Get AI Revenue Funnel"
+msgstr ""
+
+#. translators: %d HTTP status code
+#: includes/class-news-feed.php:104
+#, php-format
+msgid "Remote server returned HTTP %d"
+msgstr ""
+
+#: includes/class-news-feed.php:117
+msgid "Invalid JSON in news feed."
+msgstr ""
+
+#: includes/class-news-feed.php:132
+msgid "News feed must include a \"notifications\" or \"items\" array."
+msgstr ""
+
+#: includes/class-onboarding.php:356
+msgid "Subject and message are required."
+msgstr ""
+
+#: includes/class-onboarding.php:365
+msgid "Too many feedback submissions. Please try again in about an hour."
+msgstr ""
+
+#: includes/class-onboarding.php:390
+msgid "Could not send feedback. Please try again later."
+msgstr ""
+
+#: includes/class-post-meta.php:245
+#: includes/class-post-meta.php:271
+msgid "Post not found."
+msgstr ""
+
+#: includes/class-post-meta.php:338
+msgid "AI visibility score"
+msgstr ""
+
+#: includes/class-post-meta.php:346
+msgid "Not calculated yet"
+msgstr ""
+
+#: includes/class-post-meta.php:354
+#: includes/class-post-meta.php:520
+#: includes/class-post-meta.php:559
+msgid "Include in llms.txt"
+msgstr ""
+
+#: includes/class-post-meta.php:357
+msgid "When unchecked, this content is left out of llms.txt, llms-full.txt and the markdown docs."
+msgstr ""
+
+#: includes/class-post-meta.php:560
+msgid "Exclude from llms.txt"
+msgstr ""
+
+#. translators: %d: number of posts
+#: includes/class-post-meta.php:623
+#, php-format
+msgid "%d item included in llms.txt."
+msgid_plural "%d items included in llms.txt."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of posts
+#: includes/class-post-meta.php:630
+#, php-format
+msgid "%d item excluded from llms.txt."
+msgid_plural "%d items excluded from llms.txt."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-privacy.php:159
+msgid "Allow LLMagnet to send product telemetry (Brevo contact sync + Mixpanel usage analytics)."
+msgstr ""
+
+#: includes/class-privacy.php:173
+msgid "Number of days to retain AI bot visit and click logs (0 keeps them forever)."
+msgstr ""
+
+#: includes/class-privacy.php:188
+msgid "Enable LLM attribution tracking (first-party cookie on visitors arriving from AI platforms)."
+msgstr ""
+
+#: includes/class-privacy.php:387
+#: includes/class-privacy.php:402
+#: includes/class-privacy.php:428
+msgid "LLMagnet AI Attribution Sessions"
+msgstr ""
+
+#: includes/class-privacy.php:432
+msgid "Session ID"
+msgstr ""
+
+#: includes/class-privacy.php:436
+msgid "AI platform source"
+msgstr ""
+
+#: includes/class-privacy.php:440
+msgid "Landing page"
+msgstr ""
+
+#: includes/class-privacy.php:444
+msgid "UTM medium"
+msgstr ""
+
+#: includes/class-privacy.php:448
+msgid "UTM campaign"
+msgstr ""
+
+#: includes/class-privacy.php:452
+msgid "First visit"
+msgstr ""
+
+#: includes/class-privacy.php:456
+msgid "Last activity"
+msgstr ""
+
+#: includes/class-privacy.php:460
+msgid "Converted to order"
+msgstr ""
+
+#: includes/class-privacy.php:461
+msgid "Yes"
+msgstr ""
+
+#: includes/class-privacy.php:461
+msgid "No"
+msgstr ""
+
+#: includes/class-publish-nudge.php:144
+msgid "See the fixes"
+msgstr ""
+
+#. translators: 1: post title, 2: score 0-100
+#: includes/class-publish-nudge.php:153
+#, php-format
+msgid "\"%1$s\" scores %2$d of 100 for AI visibility — a few quick fixes can improve how AI assistants see it."
+msgstr ""
+
+#: includes/class-robots-txt.php:233
+msgid "Enable the robots.txt AI rules feature before applying the block."
+msgstr ""
+
+#: includes/class-robots-txt.php:244
+msgid "Could not write to robots.txt. File may not exist or is not writable."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:262
+msgid "Schema generation is available on Pro, Plus, and Enterprise."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:294
+msgid "Publishing schema is available on Pro, Plus, and Enterprise."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:316
+msgid "Schema saved and will appear in your site HTML."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:358
+msgid "Homepage"
+msgstr ""
+
+#. translators: %s page slug
+#: includes/class-schema-jsonld.php:363
+#, php-format
+msgid "Page: %s"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:378
+msgid "Recent post"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:393
+#: includes/class-schema-jsonld.php:590
+msgid "Product"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:427
+msgid "Could not load this page to read structured data."
+msgstr ""
+
+#. translators: %d HTTP status
+#: includes/class-schema-jsonld.php:441
+#, php-format
+msgid "Unexpected response (%d)"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:461
+msgid "A JSON-LD block contains invalid JSON."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:484
+msgid "No JSON-LD was found on this page. AI and search engines rely on structured data to understand your content."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:496
+msgid "Multiple JSON-LD blocks detected. If you use another SEO plugin, avoid duplicating the same business or product entities."
+msgstr ""
+
+#. translators: 1: schema type, 2: field name
+#: includes/class-schema-jsonld.php:574
+#, php-format
+msgid "Consider adding \"%2$s\" to your %1$s schema so machines can read key facts reliably."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:584
+msgid "Organization"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:587
+msgid "LocalBusiness"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:593
+msgid "Article"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:600
+msgid "FAQ schema should list question/answer pairs so assistants can reuse them."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:620
+msgid "Add business identity to your site"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:621
+msgid "Organization or LocalBusiness schema helps AI and search engines understand who you are and how to cite you."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:622
+msgid "Use Fix & Publish"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:630
+msgid "Product pages may be missing Product schema"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:631
+msgid "For stores, Product and Offer schema improves how prices and availability appear. This pack is included on Plus and Enterprise."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:632
+msgid "Learn about store schema"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:640
+msgid "Clarify site-wide context"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:641
+msgid "WebSite or WebPage JSON-LD connects your brand, search box, and key pages into one machine-readable graph."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:656
+msgid "Fix invalid JSON-LD"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:657
+msgid "Broken JSON-LD blocks are ignored by crawlers. Use the preview in Fix & Publish to validate before going live."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:736
+msgid "Store/Product schema templates are available on Plus and Enterprise."
+msgstr ""
+
+#: includes/class-schema-jsonld.php:832
+msgid "Example product"
+msgstr ""
+
+#: includes/class-schema-jsonld.php:833
+msgid "Publish a WooCommerce product to replace this placeholder in your graph."
+msgstr ""
+
+#: includes/class-score-store.php:359
+msgid "Comma-separated post IDs."
+msgstr ""
+
+#: includes/class-score-store.php:391
+msgid "No valid post IDs provided."
+msgstr ""
+
+#: includes/class-site-health.php:68
+msgid "AI Visibility"
+msgstr ""
+
+#: includes/class-site-health.php:81
+#: includes/class-site-health.php:148
+msgid "llms.txt is generated and fresh"
+msgstr ""
+
+#: includes/class-site-health.php:86
+#: includes/class-site-health.php:199
+msgid "robots.txt references llms.txt"
+msgstr ""
+
+#: includes/class-site-health.php:91
+#: includes/class-site-health.php:235
+msgid "Images have ALT text"
+msgstr ""
+
+#: includes/class-site-health.php:98
+#: includes/class-site-health.php:276
+msgid "AI visibility scores are calculated"
+msgstr ""
+
+#: includes/class-site-health.php:104
+#: includes/class-site-health.php:341
+msgid "AI bot tracking is working"
+msgstr ""
+
+#: includes/class-site-health.php:151
+msgid "Your llms.txt file exists and is up to date, so AI assistants can discover your most important content."
+msgstr ""
+
+#: includes/class-site-health.php:163
+msgid "llms.txt has not been generated yet"
+msgstr ""
+
+#: includes/class-site-health.php:164
+msgid "llms.txt tells AI assistants (ChatGPT, Claude, Perplexity and others) which content on your site matters. Without it, AI crawlers have to guess."
+msgstr ""
+
+#: includes/class-site-health.php:168
+msgid "Generate your llms.txt"
+msgstr ""
+
+#: includes/class-site-health.php:176
+msgid "llms.txt has not been refreshed in over a week"
+msgstr ""
+
+#. translators: %s: human-readable time since the last refresh
+#: includes/class-site-health.php:179
+#, php-format
+msgid "llms.txt was last written %s ago. The daily regeneration may not be running — check WP-Cron."
+msgstr ""
+
+#: includes/class-site-health.php:185
+msgid "Review content settings and regenerate"
+msgstr ""
+
+#: includes/class-site-health.php:202
+msgid "Your robots.txt points crawlers at your llms.txt file."
+msgstr ""
+
+#: includes/class-site-health.php:215
+msgid "robots.txt does not reference llms.txt"
+msgstr ""
+
+#: includes/class-site-health.php:216
+msgid "Adding an llms.txt line to robots.txt helps AI crawlers discover the file. LLMagnet can inject it for you."
+msgstr ""
+
+#: includes/class-site-health.php:220
+msgid "Enable the robots.txt reference"
+msgstr ""
+
+#: includes/class-site-health.php:238
+msgid "No images missing ALT text were detected by the last scan."
+msgstr ""
+
+#. translators: %d: number of images
+#: includes/class-site-health.php:250
+#, php-format
+msgid "%d image is missing ALT text"
+msgid_plural "%d images are missing ALT text"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-health.php:253
+msgid "ALT text helps AI models and screen readers understand your images, and feeds the content-quality part of your AI visibility score."
+msgstr ""
+
+#: includes/class-site-health.php:257
+msgid "Fix ALT texts in LLMagnet"
+msgstr ""
+
+#: includes/class-site-health.php:285
+msgid "Score storage is unavailable."
+msgstr ""
+
+#: includes/class-site-health.php:311
+msgid "No published content to score yet."
+msgstr ""
+
+#. translators: 1: scored posts, 2: total posts, 3: percentage
+#: includes/class-site-health.php:319
+#, php-format
+msgid "%1$d of %2$d published items have a persisted AI visibility score (%3$d%%)."
+msgstr ""
+
+#: includes/class-site-health.php:327
+msgid "AI visibility scores are still being calculated"
+msgstr ""
+
+#: includes/class-site-health.php:328
+msgid "The hourly backfill computes a small batch per run, so coverage grows on its own. If this number never grows, WP-Cron may not be running."
+msgstr ""
+
+#: includes/class-site-health.php:355
+msgid "AI bot tracking table is missing"
+msgstr ""
+
+#: includes/class-site-health.php:356
+msgid "The bot-visits table was not created. Deactivate and reactivate LLMagnet to recreate it."
+msgstr ""
+
+#. translators: %s: formatted number of visits
+#: includes/class-site-health.php:367
+#, php-format
+msgid "%s AI bot visits were recorded in the last 30 days."
+msgstr ""
+
+#: includes/class-site-health.php:373
+msgid "View bot analytics"
+msgstr ""
+
+#: includes/class-site-health.php:379
+msgid "No AI bot visits recorded yet"
+msgstr ""
+
+#: includes/class-site-health.php:380
+msgid "Tracking is set up, but no AI bot visits have been logged in the last 30 days. New sites can take a while to be discovered; generating llms.txt and keeping it referenced from robots.txt speeds this up. If your site sits behind a full-page cache or proxy that serves bots without hitting PHP, visits cannot be logged."
+msgstr ""
+
+#: includes/class-site-health.php:384
+msgid "Open the LLMagnet overview"
+msgstr ""
+
+#: llmagnet-ai-seo-optimizer.php:95
+msgid "LLMagnet AI SEO Optimizer: Freemius SDK not loaded. Install via Composer or add freemius/start.php."
+msgstr ""
+
+#: llmagnet-ai-seo-optimizer.php:266
+msgid "LLMagnet AI SEO Optimizer is a single-site plugin and does not support WordPress multisite. The plugin writes llms.txt and related files to the site root directory, which would conflict between subsites, so it has been deactivated. Please use it on a standalone (single-site) WordPress installation."
+msgstr ""
+
+#: llmagnet-ai-seo-optimizer.php:267
+msgid "LLMagnet AI SEO Optimizer — multisite not supported"
+msgstr ""
+
+#: src/admin-shell-main.tsx:315
+msgid "Unknown admin page."
+msgstr ""
+
+#: src/analytics-main.tsx:13
+msgid "Analytics data not found."
+msgstr ""
+
+#: src/analytics-main.tsx:19
+#: src/App.tsx:28
+#: src/App.tsx:63
+#: src/App.tsx:75
+#: src/dashboard-main.tsx:34
+#: src/overview-main.tsx:26
+msgid "Unknown error"
+msgstr ""
+
+#: src/App.tsx:12
+msgid "WordPress admin data not found."
+msgstr ""
+
+#: src/App.tsx:63
+msgid "Error saving settings:"
+msgstr ""
+
+#: src/App.tsx:68
+msgid "Error saving settings. Please try again."
+msgstr ""
+
+#: src/App.tsx:104
+msgid "WordPress root directory is not writable. LLMS.txt cannot be generated."
+msgstr ""
+
+#: src/bot-analytics-main.tsx:18
+msgid "Something went wrong loading Bot Analytics."
+msgstr ""
+
+#: src/bot-analytics-main.tsx:29
+msgid "Bot analytics data not found."
+msgstr ""
+
+#: src/components/dashboard-analytics/bot-summary-table.tsx:13
+msgid "View Full Statistics →"
+msgstr ""
+
+#: src/components/dashboard-analytics/bot-summary-table.tsx:19
+msgid "Bot"
+msgstr ""
+
+#: src/components/dashboard-analytics/bot-summary-table.tsx:20
+msgid "Total Visits"
+msgstr ""
+
+#: src/components/dashboard-analytics/bot-summary-table.tsx:21
+msgid "Clicks"
+msgstr ""
+
+#: src/components/dashboard-analytics/bot-summary-table.tsx:22
+msgid "CTR"
+msgstr ""
+
+#: src/components/dashboard-analytics/bot-summary-table.tsx:23
+msgid "Trend"
+msgstr ""
+
+#. translators: %s: bot name.
+#: src/components/dashboard-analytics/bot-summary-table.tsx:41
+#, js-format
+msgid "%s logo"
+msgstr ""
+
+#: src/components/dashboard-analytics/constants.ts:58
+msgid "Last 24 hours"
+msgstr ""
+
+#: src/components/dashboard-analytics/constants.ts:60
+#: src/components/dashboard-analytics/constants.ts:85
+msgid "Last 7 days"
+msgstr ""
+
+#: src/components/dashboard-analytics/constants.ts:62
+msgid "Last 14 days"
+msgstr ""
+
+#: src/components/dashboard-analytics/constants.ts:64
+#: src/components/dashboard-analytics/constants.ts:80
+#: src/components/dashboard-analytics/constants.ts:88
+msgid "Last 30 days"
+msgstr ""
+
+#: src/components/dashboard-analytics/constants.ts:66
+#: src/components/dashboard-analytics/constants.ts:87
+msgid "Last 90 days"
+msgstr ""
+
+#: src/components/dashboard-analytics/constants.ts:68
+msgid "All time (charts aggregate up to 365 days)"
+msgstr ""
+
+#. translators: 1: start date, 2: end date.
+#: src/components/dashboard-analytics/constants.ts:73
+#, js-format
+msgid "Custom: %1$s – %2$s"
+msgstr ""
+
+#: src/components/dashboard-analytics/constants.ts:78
+msgid "Custom range"
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:166
+msgid "Report email address saved successfully."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:174
+msgid "Failed to save email address."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:181
+msgid "Failed to save email address. Please try again."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:722
+msgid "Analytics report has been sent to your email."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:727
+msgid "Failed to send analytics report."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:734
+msgid "Failed to send analytics report. Please try again later."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:876
+msgid "Premium Feature"
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:877
+msgid "Access to real analytics data is available in the premium version."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:883
+msgid "Upgrade Now"
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:891
+msgid "Analytics Reports"
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:894
+msgid "Report Email Address"
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:913
+msgid "Saving..."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:913
+msgid "Save"
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:926
+msgid "Sending..."
+msgstr ""
+
+#: src/components/dashboard-analytics/index.tsx:926
+msgid "Send Analytics Report Now"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:26
+msgid "Select Models"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:28
+#: src/components/dashboard-analytics/time-range-filter.tsx:107
+#: src/components/dashboard-analytics/time-range-filter.tsx:111
+msgid "All Models"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:31
+#, js-format
+msgid "%d Models"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:35
+msgid "Bot Traffic"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:127
+msgid "Available in Plus & Enterprise plans"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:157
+msgid "Upgrade"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:183
+#: src/components/dashboard-analytics/time-range-filter.tsx:221
+msgid "Last 7 Days"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:184
+#: src/components/dashboard-analytics/time-range-filter.tsx:233
+msgid "Last 30 Days"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:185
+#: src/components/dashboard-analytics/time-range-filter.tsx:245
+msgid "Last 90 Days"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:187
+#: src/components/dashboard-analytics/time-range-filter.tsx:291
+msgid "Custom Range"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:200
+msgid "Select Date Range"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:205
+msgid "Close date picker"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:265
+msgid "This Quarter"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:285
+msgid "This Year"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:294
+msgid "From"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:309
+msgid "To"
+msgstr ""
+
+#: src/components/dashboard-analytics/time-range-filter.tsx:341
+msgid "Apply Custom Range"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:6
+msgid "Content length"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:7
+msgid "Heading structure"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:8
+#: src/components/editor/diagnostics-checklist.tsx:19
+msgid "Image ALT coverage"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:9
+msgid "Excerpt"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:10
+msgid "Tags & categories"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:11
+msgid "Readability"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:16
+msgid "Description length"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:17
+msgid "Tags"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:18
+msgid "Category assigned"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:24
+msgid "Passed"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:27
+msgid "Needs improvement"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:29
+msgid "Missing"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:40
+msgid "AI bot visibility (70% of score)"
+msgstr ""
+
+#. translators: 1: checklist item label, 2: max points it contributes to the 0-100 score
+#: src/components/editor/diagnostics-checklist.tsx:54
+#, js-format
+msgid "%1$s is worth up to %2$s points of the total score"
+msgstr ""
+
+#: src/components/editor/diagnostics-checklist.tsx:73
+msgid "Recommendations"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:36
+msgid "Please fill in both subject and description."
+msgstr ""
+
+#: src/components/feedback-modal.tsx:42
+msgid "Could not send feedback (missing API settings). Please reload the page."
+msgstr ""
+
+#. translators: %d: HTTP status code.
+#: src/components/feedback-modal.tsx:61
+#, js-format
+msgid "Request failed (%d)"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:78
+msgid "Network error. Please try again."
+msgstr ""
+
+#: src/components/feedback-modal.tsx:161
+#: src/components/nav-sidebar.tsx:254
+#: src/components/nav-sidebar.tsx:255
+#: src/components/nav-sidebar.tsx:281
+msgid "Feedback / bugs"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:170
+msgid "Close feedback dialog"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:189
+msgid "Thanks — your feedback was sent."
+msgstr ""
+
+#: src/components/feedback-modal.tsx:190
+msgid "Subject"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:198
+msgid "Have something to say?"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:224
+msgid "Description"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:233
+msgid "Describe your request"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:251
+msgid "We attach technical details (WordPress, PHP, plugin version, your account, and recent debug log if available) to help us reproduce issues."
+msgstr ""
+
+#: src/components/feedback-modal.tsx:271
+msgid "Cancel"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:291
+msgid "Sending…"
+msgstr ""
+
+#: src/components/feedback-modal.tsx:291
+msgid "Submit feedback"
+msgstr ""
+
+#: src/components/nav-sidebar.tsx:22
+msgid "Overview"
+msgstr ""
+
+#: src/components/nav-sidebar.tsx:203
+#: src/components/nav-sidebar.tsx:204
+msgid "Expand menu"
+msgstr ""
+
+#: src/components/nav-sidebar.tsx:203
+#: src/components/nav-sidebar.tsx:204
+msgid "Collapse menu"
+msgstr ""
+
+#: src/components/news-drawer.tsx:136
+msgid "News & updates"
+msgstr ""
+
+#. translators: %s: formatted date.
+#: src/components/news-drawer.tsx:139
+#, js-format
+msgid "Updated %s"
+msgstr ""
+
+#: src/components/news-drawer.tsx:152
+msgid "Close news drawer"
+msgstr ""
+
+#: src/components/news-drawer.tsx:166
+msgid "News feed is not available. Check your connection or"
+msgstr ""
+
+#: src/components/news-drawer.tsx:170
+msgid "in"
+msgstr ""
+
+#: src/components/news-drawer.tsx:182
+msgid "No announcements right now."
+msgstr ""
+
+#: src/components/news-drawer.tsx:190
+msgid "Update"
+msgstr ""
+
+#: src/components/news-drawer.tsx:296
+msgid "Read more"
+msgstr ""
+
+#: src/components/page-drawer.tsx:200
+msgid "Page details"
+msgstr ""
+
+#: src/components/page-drawer.tsx:830
+#: src/components/product-drawer.tsx:844
+msgid "Remove tag"
+msgstr ""
+
+#: src/components/product-drawer.tsx:230
+msgid "Product details"
+msgstr ""
+
+#: src/components/score-badge.tsx:33
+msgid "Score not calculated yet"
+msgstr ""
+
+#: src/components/screen-loader.tsx:8
+#: src/components/screen-loader.tsx:27
+msgid "Loading"
+msgstr ""
+
+#: src/components/settings-form.tsx:57
+msgid "General Settings"
+msgstr ""
+
+#: src/components/settings-form.tsx:58
+msgid "Configure which content should be included in the llms.txt file and associated Markdown exports."
+msgstr ""
+
+#: src/components/settings-form.tsx:61
+msgid "Content Types to Include"
+msgstr ""
+
+#: src/components/settings-form.tsx:75
+msgid "Content Export"
+msgstr ""
+
+#: src/components/settings-form.tsx:85
+msgid "Include full content (unchecked = excerpt only)"
+msgstr ""
+
+#: src/components/settings-form.tsx:89
+msgid "Time Period"
+msgstr ""
+
+#: src/components/settings-form.tsx:96
+msgid "Number of days of content to include"
+msgstr ""
+
+#: src/components/settings-form.tsx:101
+msgid "Number of days of content to include (0 = all content)"
+msgstr ""
+
+#: src/components/settings-form.tsx:105
+msgid "Cleanup on Uninstall"
+msgstr ""
+
+#: src/components/settings-form.tsx:115
+msgid "Delete llms.txt and llms-docs/ directory when plugin is uninstalled"
+msgstr ""
+
+#: src/components/settings-form.tsx:130
+msgid "Save Changes"
+msgstr ""
+
+#: src/components/status-box.tsx:23
+msgid "Success"
+msgstr ""
+
+#: src/components/status-box.tsx:33
+#: src/components/status-box.tsx:41
+msgid "Error"
+msgstr ""
+
+#: src/components/status-box.tsx:53
+msgid "LLMS.txt Status"
+msgstr ""
+
+#: src/components/status-box.tsx:60
+msgid "Root Directory:"
+msgstr ""
+
+#: src/components/status-box.tsx:64
+msgid "Writable"
+msgstr ""
+
+#: src/components/status-box.tsx:64
+msgid "Not Writable"
+msgstr ""
+
+#: src/components/status-box.tsx:70
+msgid "Last Generated:"
+msgstr ""
+
+#: src/components/status-box.tsx:72
+msgid "Never"
+msgstr ""
+
+#: src/components/status-box.tsx:84
+msgid "Generating..."
+msgstr ""
+
+#: src/components/status-box.tsx:87
+msgid "Generate Now"
+msgstr ""
+
+#: src/components/top-bar.tsx:53
+msgid "Failed to load news"
+msgstr ""
+
+#: src/components/top-bar.tsx:69
+msgid "Network error"
+msgstr ""
+
+#: src/components/top-bar.tsx:97
+msgid "News and updates (unread items)"
+msgstr ""
+
+#: src/components/top-bar.tsx:97
+msgid "News and updates"
+msgstr ""
+
+#: src/content-settings-main.tsx:11
+msgid "Content settings data not found."
+msgstr ""
+
+#: src/dashboard-main.tsx:20
+#: src/overview-main.tsx:12
+msgid "No data available"
+msgstr ""
+
+#: src/dashboard-main.tsx:69
+msgid "Dashboard data not found."
+msgstr ""
+
+#: src/overview-main.tsx:39
+msgid "Overview data not found."
+msgstr ""
+
+#: src/pages-main.tsx:18
+msgid "Something went wrong loading Pages Analytics."
+msgstr ""
+
+#: src/pages-main.tsx:29
+msgid "Pages data not found."
+msgstr ""
+
+#: src/products-main.tsx:11
+msgid "Products data not found."
+msgstr ""
+
+#: src/products-main.tsx:15
+msgid "WooCommerce Required"
+msgstr ""
+
+#: src/products-main.tsx:16
+msgid "Products analytics requires WooCommerce to be installed and activated."
+msgstr ""
+
+#: src/products-main.tsx:17
+msgid "Once WooCommerce is active, you'll be able to track product views, add-to-cart events, and revenue from LLM traffic."
+msgstr ""
+
+#: src/reports-main.tsx:10
+msgid "Reports data not found."
+msgstr ""
+
+#: src/schema-jsonld-main.tsx:10
+msgid "Schema data not loaded."
+msgstr ""
+
+#: src/system-information-main.tsx:10
+msgid "System information data not found."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Report settings saved successfully."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Failed to save settings."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Failed to save settings. Please try again."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Analytics report has been sent to your email."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Failed to send analytics report."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Failed to send analytics report. Please try again later."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Analytics Reports is a premium feature. Please"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "upgrade"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "to access this functionality."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Email Report Settings"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Report Recipients"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Add multiple email addresses separated by commas (e.g., admin@example.com, team@example.com)"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Report Frequency"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Daily"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Weekly"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Monthly"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Quarterly"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Send Time"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Company Logo"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Enterprise"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Add your company logo to email reports. Available for Enterprise users only."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Change Logo"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Remove"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Select Logo"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Upgrade to Enterprise to add your company logo"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Event alerts (opt-in)"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Immediate emails when notable AI traffic events occur. Uses the report recipients above."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "New product crawled within an hour of publish"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Bot traffic drops more than 40% week-over-week"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "A new AI bot type is detected on your site"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Save Settings"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Send Report Now"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Send an analytics report immediately to the recipients above."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Email Template"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Template:"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Classic"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Minimal"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Gradient"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Professional"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Loading email preview..."
+msgstr ""

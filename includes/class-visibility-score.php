@@ -14,6 +14,11 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+// Canonical bot/crawler definitions shared with Analytics
+if (!class_exists('LLMagnet_AI_SEO_Optimizer\\Bot_Registry')) {
+    require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-bot-registry.php';
+}
+
 /**
  * Visibility Score Calculator class
  */
@@ -43,45 +48,6 @@ class Visibility_Score {
         'visit_count' => 0.25, // C) Visit Count
         'page_status' => 0.10, // D) Page Status
         'url_type'    => 0.20, // E) URL Type
-    ];
-
-    /**
-     * Bot type classification
-     * user_search_ai = AI used by end users (answer engines)
-     * crawler_ai = generic AI crawlers
-     * unknown = unclassified
-     *
-     * @var array
-     */
-    private $bot_type_map = [
-        // User-facing AI search/answer engines (highest value)
-        'ChatGPT'     => 'user_search_ai',
-        'Perplexity'  => 'user_search_ai',
-        'Claude'      => 'user_search_ai',
-        'Gemini'      => 'user_search_ai',
-        'Copilot'     => 'user_search_ai',
-        'Grok'        => 'user_search_ai',
-        'DeepSeek'    => 'user_search_ai',
-        
-        // Crawlers/indexers (medium value)
-        'OpenAI'      => 'crawler_ai',
-        'Bing'        => 'crawler_ai',
-        'Llama'       => 'crawler_ai',
-        'Mistral'     => 'crawler_ai',
-        
-        // Unknown/other (low value)
-        'Other LLM'   => 'unknown',
-    ];
-
-    /**
-     * Bot type score multipliers
-     *
-     * @var array
-     */
-    private $bot_type_multipliers = [
-        'user_search_ai' => 1.0,
-        'crawler_ai'     => 0.6,
-        'unknown'        => 0.2,
     ];
 
     /**
@@ -619,7 +585,7 @@ class Visibility_Score {
             return ['score' => 0, 'details' => 'No visits'];
         }
         
-        // Count visits by bot type
+        // Count visits by bot type (classification from the shared bot registry)
         $type_counts = [
             'user_search_ai' => 0,
             'crawler_ai' => 0,
@@ -627,16 +593,16 @@ class Visibility_Score {
         ];
         
         foreach ($visits as $visit) {
-            $bot_name = $visit['bot_name'];
-            $bot_type = $this->bot_type_map[$bot_name] ?? 'unknown';
+            $bot_type = Bot_Registry::get_bot_type($visit['bot_name']);
             $type_counts[$bot_type]++;
         }
         
         // Calculate weighted score
+        $multipliers = Bot_Registry::get_bot_type_multipliers();
         $score = 100 * (
-            $this->bot_type_multipliers['user_search_ai'] * ($type_counts['user_search_ai'] / $total) +
-            $this->bot_type_multipliers['crawler_ai'] * ($type_counts['crawler_ai'] / $total) +
-            $this->bot_type_multipliers['unknown'] * ($type_counts['unknown'] / $total)
+            $multipliers['user_search_ai'] * ($type_counts['user_search_ai'] / $total) +
+            $multipliers['crawler_ai'] * ($type_counts['crawler_ai'] / $total) +
+            $multipliers['unknown'] * ($type_counts['unknown'] / $total)
         );
         
         $score = round(max(0, min(100, $score)));
@@ -1040,7 +1006,7 @@ class Visibility_Score {
      * @return string Bot type
      */
     public function get_bot_type($bot_name) {
-        return $this->bot_type_map[$bot_name] ?? 'unknown';
+        return Bot_Registry::get_bot_type($bot_name);
     }
 
     /**
@@ -1049,7 +1015,7 @@ class Visibility_Score {
      * @return array Bot type map
      */
     public function get_bot_type_map() {
-        return $this->bot_type_map;
+        return Bot_Registry::get_bot_type_map();
     }
 
     /**

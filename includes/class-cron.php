@@ -52,14 +52,27 @@ class Cron {
      * @return void
      */
     public function init() {
-        // Add cron hook for daily generation (includes llms-full.txt via generate_all)
-        add_action('llmagnet_ai_seo_daily_event', [$this->generator, 'generate_all']);
+        // Add cron hook for daily generation (batched: llms.txt + llms-full.txt
+        // immediately, markdown exports in cursor-tracked batches per tick)
+        add_action('llmagnet_ai_seo_daily_event', [$this->generator, 'start_batched_generation']);
+
+        // Add cron hook for processing one markdown generation batch
+        add_action(Generator::BATCH_EVENT, [$this->generator, 'process_generation_batch']);
         
         // Add cron hook for daily visibility score calculation
         add_action('llmagnet_visibility_score_daily', [$this, 'calculate_visibility_score']);
         
         // Add cron hook for scheduled email reports
         add_action('llmagnet_scheduled_email_report', [$this, 'send_scheduled_email_report']);
+
+        // Per-post score store: backfill listener, stale-on-save invalidation,
+        // batch REST endpoint (adoption plan Phase 0.1/0.2). Guarded require so
+        // the wiring works regardless of class-main.php integration order;
+        // Score_Store::boot() is idempotent.
+        if (!class_exists(__NAMESPACE__ . '\\Score_Store')) {
+            require_once __DIR__ . '/class-score-store.php';
+        }
+        Score_Store::boot();
 
         // Add custom cron schedules
         add_filter('cron_schedules', [$this, 'add_custom_schedules']);
@@ -163,6 +176,18 @@ class Cron {
             $next_run = strtotime('tomorrow 04:00:00');
             wp_schedule_event($next_run, 'daily', 'llmagnet_lifecycle_email_scan');
         }
+
+        // Schedule daily privacy/data-retention pruning (bot visit + click logs)
+        if (!wp_next_scheduled('llmagnet_privacy_data_prune')) {
+            $next_run = strtotime('tomorrow 02:30:00');
+            wp_schedule_event($next_run, 'daily', 'llmagnet_privacy_data_prune');
+        }
+
+        // Schedule hourly per-post score backfill (25 posts/run — see
+        // Score_Store::run_backfill(), adoption plan Phase 0.1)
+        if (!wp_next_scheduled('llmagnet_score_backfill')) {
+            wp_schedule_event(time() + MINUTE_IN_SECONDS, 'hourly', 'llmagnet_score_backfill');
+        }
     }
 
     /**
@@ -240,10 +265,13 @@ class Cron {
      */
     public static function clear_scheduled_event() {
         wp_clear_scheduled_hook('llmagnet_ai_seo_daily_event');
+        wp_clear_scheduled_hook(Generator::BATCH_EVENT);
         wp_clear_scheduled_hook('llmagnet_visibility_score_daily');
         wp_clear_scheduled_hook('llmagnet_scheduled_email_report');
         wp_clear_scheduled_hook('llmagnet_weekly_analytics_report');
         wp_clear_scheduled_hook('llmagnet_lifecycle_email_scan');
         wp_clear_scheduled_hook('llmagnet_brevo_site_identity_sync');
+        wp_clear_scheduled_hook('llmagnet_privacy_data_prune');
+        wp_clear_scheduled_hook('llmagnet_score_backfill');
     }
 } 

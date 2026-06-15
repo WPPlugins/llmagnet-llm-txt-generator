@@ -179,7 +179,7 @@ class Product_Details {
 
             return new \WP_REST_Response($result, 200);
         } catch (\Exception $e) {
-            error_log('Product Details Error: ' . $e->getMessage());
+            \llmagnet_aiseo_debug_log('Product Details Error: ' . $e->getMessage());
             return new \WP_REST_Response([
                 'success' => false,
                 'error' => 'Failed to load product details',
@@ -235,8 +235,8 @@ class Product_Details {
 
             return new \WP_REST_Response($result, 200);
         } catch (\Exception $e) {
-            error_log('Product Update Error: ' . $e->getMessage());
-            error_log('Stack trace: ' . $e->getTraceAsString());
+            \llmagnet_aiseo_debug_log('Product Update Error: ' . $e->getMessage());
+            \llmagnet_aiseo_debug_log('Stack trace: ' . $e->getTraceAsString());
             
             return new \WP_REST_Response([
                 'success' => false,
@@ -338,39 +338,39 @@ class Product_Details {
      */
     public function get_product_details($product_id, $range_days = 30) {
         // Debug logging
-        error_log("Product Details: Fetching product ID: {$product_id}");
+        \llmagnet_aiseo_debug_log("Product Details: Fetching product ID: {$product_id}");
         
         // Ensure product_id is an integer
         $product_id = absint($product_id);
         
         if (!$product_id || $product_id <= 0) {
-            error_log("Product Details: Invalid product ID");
+            \llmagnet_aiseo_debug_log("Product Details: Invalid product ID");
             return new \WP_Error('invalid_product_id', 'Invalid product ID', ['status' => 400]);
         }
         
         // Check if post exists first
         $post = get_post($product_id);
         if (!$post) {
-            error_log("Product Details: Post not found for ID {$product_id}");
+            \llmagnet_aiseo_debug_log("Product Details: Post not found for ID {$product_id}");
             return new \WP_Error('product_not_found', 'Product not found', ['status' => 404]);
         }
         
-        error_log("Product Details: Post found, type: {$post->post_type}, status: {$post->post_status}");
+        \llmagnet_aiseo_debug_log("Product Details: Post found, type: {$post->post_type}, status: {$post->post_status}");
         
         // Validate product type
         if ($post->post_type !== 'product') {
-            error_log("Product Details: Post is not a product, type is: {$post->post_type}");
+            \llmagnet_aiseo_debug_log("Product Details: Post is not a product, type is: {$post->post_type}");
             return new \WP_Error('not_a_product', 'Post is not a product', ['status' => 400]);
         }
 
         // Get WooCommerce product object
         $product = wc_get_product($product_id);
         if (!$product) {
-            error_log("Product Details: wc_get_product returned false for ID {$product_id}");
+            \llmagnet_aiseo_debug_log("Product Details: wc_get_product returned false for ID {$product_id}");
             return new \WP_Error('product_not_found', 'Product not found in WooCommerce', ['status' => 404]);
         }
         
-        error_log("Product Details: Successfully loaded product: {$product->get_name()}");
+        \llmagnet_aiseo_debug_log("Product Details: Successfully loaded product: {$product->get_name()}");
 
         // Get product basic info
         $product_data = [
@@ -561,6 +561,13 @@ class Product_Details {
 
         // Cache for 1 hour
         set_transient($cache_key, $score_data, HOUR_IN_SECONDS);
+
+        // Persist the canonical 30-day score to post meta (Score_Store
+        // listens — adoption plan Phase 0.1). Only the default range is
+        // stored; other ranges remain transient-only variants.
+        if (30 === (int) $range_days) {
+            do_action('llmagnet_post_score_calculated', (int) $product_id, (int) $final_score, $score_data);
+        }
 
         return $score_data;
     }
@@ -877,6 +884,46 @@ class Product_Details {
      */
     private function generate_recommendations($product_id, $product, $bot_visibility, $content_quality) {
         $recommendations = [];
+        $edit_url        = get_edit_post_link( $product_id, 'raw' );
+        $schema_url      = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-schema-jsonld' );
+        $content_url     = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-content-settings' );
+        $agent_ready_url = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-agent-ready' );
+        $permalink       = get_permalink( $product_id );
+        $visit_stats     = $this->get_product_bot_visit_stats( $product_id, 30 );
+        $post            = get_post( $product_id );
+        $long_length     = strlen( strip_tags( $post->post_content ) );
+
+        if ( ! Readiness_Recommendations::is_in_llms_txt( $product_id ) ) {
+            $recommendations[] = Readiness_Recommendations::item(
+                'llms_txt_excluded',
+                __( 'This product is not included in llms.txt exports — AI shopping agents may miss it.', 'llmagnet-llm-txt-generator' ),
+                __( 'Review content settings', 'llmagnet-llm-txt-generator' ),
+                $content_url
+            );
+        }
+
+        $schema_types = $permalink ? Readiness_Recommendations::schema_types_for_url( $permalink ) : [];
+        if ( empty( $schema_types ) || ! in_array( 'Product', $schema_types, true ) ) {
+            $recommendations[] = Readiness_Recommendations::item(
+                'schema_product_missing',
+                __( 'No Product schema detected — add structured data so AI assistants can quote price, SKU, and availability.', 'llmagnet-llm-txt-generator' ),
+                __( 'Add Product schema', 'llmagnet-llm-txt-generator' ),
+                $schema_url
+            );
+        }
+
+        if ( $visit_stats['total'] > 0 && $long_length < 500 ) {
+            $recommendations[] = Readiness_Recommendations::item(
+                'thin_product_crawled',
+                sprintf(
+                    /* translators: 1: bot count */
+                    __( 'Crawled by %d AI bot(s) but the description is thin. Expand product details for richer AI answers.', 'llmagnet-llm-txt-generator' ),
+                    $visit_stats['unique_bots']
+                ),
+                __( 'Edit product', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
+        }
 
         // ALT text recommendations
         $images = $this->get_product_images($product);
@@ -890,20 +937,41 @@ class Product_Details {
 
         if ($total_images > 0 && $images_with_alt < $total_images) {
             $missing_alts = $total_images - $images_with_alt;
-            $recommendations[] = "Add ALT text to {$missing_alts} product image" . ($missing_alts > 1 ? 's' : '') . " to improve accessibility and SEO";
+            $recommendations[] = Readiness_Recommendations::item(
+                'missing_alt_text',
+                sprintf(
+                    /* translators: %d: number of images */
+                    _n(
+                        'Add ALT text to %d product image.',
+                        'Add ALT text to %d product images.',
+                        $missing_alts,
+                        'llmagnet-llm-txt-generator'
+                    ),
+                    $missing_alts
+                ),
+                __( 'Edit product', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
-        // Description recommendations
-        $post = get_post($product_id);
         $short_length = strlen(strip_tags($post->post_excerpt));
-        $long_length = strlen(strip_tags($post->post_content));
 
         if ($short_length < 150) {
-            $recommendations[] = "Add a short description (150-300 characters) to improve product visibility";
+            $recommendations[] = Readiness_Recommendations::item(
+                'short_description',
+                __( 'Add a short description (150–300 characters) to improve product visibility in AI answers.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit product', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
         if ($long_length < 500) {
-            $recommendations[] = "Expand long description to at least 500 characters with detailed product information";
+            $recommendations[] = Readiness_Recommendations::item(
+                'long_description',
+                __( 'Expand the long description to at least 500 characters with detailed product information.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit product', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
         // Tags recommendations
@@ -911,7 +979,12 @@ class Product_Details {
         $tag_count = ($tags && !is_wp_error($tags)) ? count($tags) : 0;
 
         if ($tag_count < 3) {
-            $recommendations[] = "Add more product tags (recommended: 3-8 tags) to help categorization";
+            $recommendations[] = Readiness_Recommendations::item(
+                'tags_low',
+                __( 'Add more product tags (recommended: 3–8) to help AI categorization.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit product', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
         // Category recommendations
@@ -919,15 +992,57 @@ class Product_Details {
         $category_count = ($categories && !is_wp_error($categories)) ? count($categories) : 0;
 
         if ($category_count === 0) {
-            $recommendations[] = "Assign at least one category to organize your product catalog";
+            $recommendations[] = Readiness_Recommendations::item(
+                'category_missing',
+                __( 'Assign at least one category to organize your product catalog for AI discovery.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit product', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
-        // Bot traffic recommendations
-        if ($bot_visibility['components']['visit_count'] < 30) {
-            $recommendations[] = "Optimize product title and description to attract more LLM bot traffic";
+        if ($bot_visibility['components']['visit_count'] < 30 && empty( $visit_stats['total'] ) ) {
+            $recommendations[] = Readiness_Recommendations::item(
+                'low_bot_traffic',
+                __( 'No recent AI bot traffic on this product. Check llms.txt inclusion and robots.txt discovery.', 'llmagnet-llm-txt-generator' ),
+                __( 'Open Agent Ready', 'llmagnet-llm-txt-generator' ),
+                $agent_ready_url
+            );
         }
 
         return $recommendations;
+    }
+
+    /**
+     * Bot visit counts for a product path (last N days).
+     *
+     * @param int $product_id Product ID.
+     * @param int $range_days Range in days.
+     * @return array{total: int, unique_bots: int}
+     */
+    private function get_product_bot_visit_stats( $product_id, $range_days = 30 ) {
+        global $wpdb;
+
+        $post_path = str_replace( home_url(), '', get_permalink( $product_id ) );
+        $post_path = strtok( $post_path, '?' );
+        $start_date = date( 'Y-m-d H:i:s', strtotime( "-{$range_days} days" ) );
+
+        $rows = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT bot_name FROM {$this->visits_table}
+                WHERE page_path = %s AND visit_time >= %s",
+                $post_path,
+                $start_date
+            )
+        );
+
+        if ( empty( $rows ) ) {
+            return [ 'total' => 0, 'unique_bots' => 0 ];
+        }
+
+        return [
+            'total'       => count( $rows ),
+            'unique_bots' => count( array_unique( $rows ) ),
+        ];
     }
 
     /**

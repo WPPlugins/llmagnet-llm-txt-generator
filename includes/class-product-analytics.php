@@ -955,7 +955,7 @@ class Product_Analytics {
             $score_data = $product_details->calculate_visibility_score($product_id, $days);
             
             if (is_wp_error($score_data)) {
-                error_log('LLMagnet: Error calculating product visibility score for product ' . $product_id . ': ' . $score_data->get_error_message());
+                \llmagnet_aiseo_debug_log('LLMagnet: Error calculating product visibility score for product ' . $product_id . ': ' . $score_data->get_error_message());
                 return [
                     'total' => 0,
                     'breakdown' => null,
@@ -965,7 +965,7 @@ class Product_Analytics {
             return $score_data;
             
         } catch (\Exception $e) {
-            error_log('LLMagnet: Exception calculating product visibility score for product ' . $product_id . ': ' . $e->getMessage());
+            \llmagnet_aiseo_debug_log('LLMagnet: Exception calculating product visibility score for product ' . $product_id . ': ' . $e->getMessage());
             return [
                 'total' => 0,
                 'breakdown' => null,

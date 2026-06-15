@@ -7,6 +7,10 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! class_exists( __NAMESPACE__ . '\\Markdown_Converter' ) ) {
+    require_once __DIR__ . '/class-markdown-converter.php';
+}
+
 /**
  * Generator class for creating and updating llms.txt and Markdown files
  */
@@ -24,6 +28,20 @@ class Generator {
      * @var string
      */
     const TRANSIENT_NAME = 'llmagnet_ai_seo_optimizer_last_run';
+
+    /**
+     * Option name for the batched-generation cursor state
+     *
+     * @var string
+     */
+    const CURSOR_OPTION = 'llmagnet_generation_cursor';
+
+    /**
+     * Cron hook used to process one generation batch
+     *
+     * @var string
+     */
+    const BATCH_EVENT = 'llmagnet_generation_batch_event';
 
     /**
      * Default settings
@@ -67,9 +85,9 @@ class Generator {
         $generator = new self();
         $generator->generate_all();
 
-        // Store default settings if not already set
+        // Store default settings if not already set (no autoload — can hold image arrays)
         if (!get_option(self::OPTION_NAME)) {
-            update_option(self::OPTION_NAME, $generator->default_settings);
+            update_option(self::OPTION_NAME, $generator->default_settings, false);
         }
     }
 
@@ -79,8 +97,9 @@ class Generator {
      * @return void
      */
     public static function deactivate() {
-        // Clear scheduled hook
+        // Clear scheduled hooks
         wp_clear_scheduled_hook('llmagnet_ai_seo_daily_event');
+        wp_clear_scheduled_hook(self::BATCH_EVENT);
     }
 
     /**
@@ -136,7 +155,7 @@ class Generator {
         
         // Save migrated settings
         if ($migrated) {
-            update_option(self::OPTION_NAME, $settings);
+            update_option(self::OPTION_NAME, $settings, false);
         }
         
         return $settings;
@@ -153,7 +172,7 @@ class Generator {
         if (maybe_serialize($existing) === maybe_serialize($settings)) {
             return true;
         }
-        return update_option(self::OPTION_NAME, $settings) !== false;
+        return update_option(self::OPTION_NAME, $settings, false) !== false;
     }
 
     /**
@@ -180,10 +199,45 @@ class Generator {
             return;
         }
 
-        // Regenerating files for post
-        
-        // Regenerate files immediately without checking the cooldown period
-        $this->generate_all();
+        // Debounced: regenerate only the changed post's markdown file and the
+        // llms.txt index instead of the entire corpus. llms-full.txt is
+        // refreshed by the daily cron run.
+        $this->regenerate_post($post);
+    }
+
+    /**
+     * Regenerate the markdown file for a single post plus the llms.txt index
+     *
+     * @param \WP_Post $post Post object
+     * @return bool
+     */
+    public function regenerate_post($post) {
+        if (!$this->init_filesystem()) {
+            return false;
+        }
+
+        $this->create_llms_docs_directory();
+
+        $settings = $this->get_settings();
+        $docs_dir = $this->get_root_path() . 'llms-docs/';
+
+        if ('1' === get_post_meta($post->ID, '_llmagnet_exclude_from_llms', true)) {
+            // Post opted out of the exports (adoption §2.1): remove its
+            // markdown file now instead of waiting for the daily prune.
+            global $wp_filesystem;
+            $file = $docs_dir . sanitize_title($post->post_name) . '.md';
+            if ($wp_filesystem->exists($file)) {
+                $wp_filesystem->delete($file);
+            }
+        } else {
+            $this->write_post_markdown($post, $settings, $docs_dir);
+        }
+
+        $result = $this->write_llms_txt();
+
+        set_transient(self::TRANSIENT_NAME, time(), DAY_IN_SECONDS);
+
+        return $result;
     }
 
     /**
@@ -198,7 +252,6 @@ class Generator {
         set_transient(self::TRANSIENT_NAME, time(), DAY_IN_SECONDS);
 
         // Initialize WordPress filesystem
-        global $wp_filesystem;
         if (!$this->init_filesystem()) {
             return false;
         }
@@ -207,20 +260,7 @@ class Generator {
         $this->create_llms_docs_directory();
 
         // Generate llms.txt file
-        $llms_txt_content = $this->generate_llms_txt_content();
-        
-        // Ensure content is properly encoded as UTF-8
-        if (!mb_check_encoding($llms_txt_content, 'UTF-8')) {
-            $llms_txt_content = mb_convert_encoding($llms_txt_content, 'UTF-8', mb_detect_encoding($llms_txt_content));
-        }
-        
-        // Add UTF-8 BOM to ensure file is recognized as UTF-8
-        $llms_txt_content = "\xEF\xBB\xBF" . $llms_txt_content;
-        
-        $llms_txt_path = $this->get_root_path() . 'llms.txt';
-        $result = $wp_filesystem->put_contents($llms_txt_path, $llms_txt_content, FS_CHMOD_FILE);
-        
-        if (false === $result) {
+        if (!$this->write_llms_txt()) {
             return false;
         }
 
@@ -231,6 +271,151 @@ class Generator {
         $this->generate_llms_full();
         
         return true;
+    }
+
+    /**
+     * Build and write the llms.txt index file
+     *
+     * @return bool
+     */
+    private function write_llms_txt() {
+        global $wp_filesystem;
+
+        $llms_txt_content = $this->generate_llms_txt_content();
+
+        // Ensure content is properly encoded as UTF-8
+        if (!mb_check_encoding($llms_txt_content, 'UTF-8')) {
+            $llms_txt_content = mb_convert_encoding($llms_txt_content, 'UTF-8', mb_detect_encoding($llms_txt_content));
+        }
+
+        // Add UTF-8 BOM to ensure file is recognized as UTF-8
+        $llms_txt_content = "\xEF\xBB\xBF" . $llms_txt_content;
+
+        $llms_txt_path = $this->get_root_path() . 'llms.txt';
+
+        return false !== $wp_filesystem->put_contents($llms_txt_path, $llms_txt_content, FS_CHMOD_FILE);
+    }
+
+    /**
+     * Start a batched generation run (daily cron entry point)
+     *
+     * Writes the bounded llms.txt / llms-full.txt files immediately, then
+     * processes the per-post markdown exports in batches of N posts per cron
+     * tick using a stored cursor so large sites never regenerate everything
+     * in a single request.
+     *
+     * @return bool
+     */
+    public function start_batched_generation() {
+        set_transient(self::TRANSIENT_NAME, time(), DAY_IN_SECONDS);
+
+        if (!$this->init_filesystem()) {
+            return false;
+        }
+
+        $this->create_llms_docs_directory();
+        $this->write_llms_txt();
+        $this->generate_llms_full();
+
+        // Reset the cursor and process the first markdown batch in this tick.
+        update_option(self::CURSOR_OPTION, ['offset' => 0, 'started' => time()], false);
+        $this->process_generation_batch();
+
+        return true;
+    }
+
+    /**
+     * Process one batch of markdown exports (cron tick worker)
+     *
+     * Batch size is filterable via `llmagnet_generation_batch_size` and the
+     * total run is capped by `llmagnet_max_posts_per_generation`.
+     *
+     * @return void
+     */
+    public function process_generation_batch() {
+        $state = get_option(self::CURSOR_OPTION, false);
+        if (!is_array($state) || !isset($state['offset'])) {
+            return; // No batch run in progress.
+        }
+
+        if (!$this->init_filesystem()) {
+            return;
+        }
+
+        $this->create_llms_docs_directory();
+
+        $batch_size = max(1, (int) apply_filters('llmagnet_generation_batch_size', 200));
+        $offset = max(0, (int) $state['offset']);
+        $max_posts = $this->get_max_posts_per_generation();
+
+        if ($offset >= $max_posts) {
+            $this->finish_batched_generation($state);
+            return;
+        }
+
+        $batch_size = min($batch_size, $max_posts - $offset);
+        $settings = $this->get_settings();
+        $docs_dir = $this->get_root_path() . 'llms-docs/';
+        $posts = $this->get_posts_to_export($batch_size, $offset);
+
+        foreach ($posts as $post) {
+            $this->write_post_markdown($post, $settings, $docs_dir);
+        }
+
+        if (count($posts) < $batch_size) {
+            $this->finish_batched_generation($state);
+            return;
+        }
+
+        $state['offset'] = $offset + $batch_size;
+        update_option(self::CURSOR_OPTION, $state, false);
+
+        if (!wp_next_scheduled(self::BATCH_EVENT)) {
+            wp_schedule_single_event(time() + MINUTE_IN_SECONDS, self::BATCH_EVENT);
+        }
+    }
+
+    /**
+     * Finish a batched generation run: prune orphaned markdown files and clear the cursor
+     *
+     * Files written or touched during the run carry an mtime >= the run start,
+     * so anything older belongs to a post that is no longer exported.
+     *
+     * @param array $state Batch run state (offset, started)
+     * @return void
+     */
+    private function finish_batched_generation($state) {
+        global $wp_filesystem;
+
+        if (!empty($state['started'])) {
+            $docs_dir = $this->get_root_path() . 'llms-docs/';
+            $files = glob($docs_dir . '*.md');
+            foreach ((array) $files as $file) {
+                if ((int) $wp_filesystem->mtime($file) < (int) $state['started']) {
+                    $wp_filesystem->delete($file);
+                }
+            }
+        }
+
+        delete_option(self::CURSOR_OPTION);
+    }
+
+    /**
+     * Hard ceiling on the number of posts a single generation run may export
+     *
+     * @return int
+     */
+    public function get_max_posts_per_generation() {
+        /**
+         * Filters the maximum number of posts included in a generation run.
+         *
+         * Safety valve for very large sites.
+         *
+         * @param int $max_posts Default 1000.
+         */
+        $max_posts = (int) apply_filters('llmagnet_max_posts_per_generation', 1000);
+
+        return max(1, $max_posts);
     }
 
     /**
@@ -295,6 +480,29 @@ class Generator {
     }
 
     /**
+     * Meta query fragment excluding posts opted out of the llms.txt exports
+     * via the `_llmagnet_exclude_from_llms` meta (registered in
+     * class-post-meta.php — adoption plan §2.1). Absence of the meta means
+     * included, so the common case adds no meta rows.
+     *
+     * @return array
+     */
+    private function get_exclude_meta_query(): array {
+        return [
+            'relation' => 'OR',
+            [
+                'key'     => '_llmagnet_exclude_from_llms',
+                'compare' => 'NOT EXISTS',
+            ],
+            [
+                'key'     => '_llmagnet_exclude_from_llms',
+                'value'   => '1',
+                'compare' => '!=',
+            ],
+        ];
+    }
+
+    /**
      * Build the structured header block for llms.txt
      *
      * @return string
@@ -338,6 +546,7 @@ class Generator {
             'posts_per_page' => $max,
             'orderby'        => 'modified',
             'order'          => 'DESC',
+            'meta_query'     => $this->get_exclude_meta_query(),
         ]);
         
         if (!$query->have_posts()) {
@@ -386,6 +595,7 @@ class Generator {
             'posts_per_page' => $max,
             'orderby'        => 'modified',
             'order'          => 'DESC',
+            'meta_query'     => $this->get_exclude_meta_query(),
         ]);
         
         if (!$query->have_posts()) {
@@ -454,6 +664,7 @@ class Generator {
             'posts_per_page' => $max,
             'orderby'        => 'modified',
             'order'          => 'DESC',
+            'meta_query'     => $this->get_exclude_meta_query(),
         ]);
         
         foreach ($query->posts as $post) {
@@ -555,17 +766,20 @@ class Generator {
             $image_count = 0;
             $images_without_alt = [];
             
-            // Get all posts from selected post types
+            // Get posts from selected post types (bounded by the generation ceiling)
+            $max_posts = $this->get_max_posts_per_generation();
             foreach ($post_types as $post_type) {
                 // First, get posts with featured images
                 $posts_with_featured_images = get_posts([
                     'post_type' => $post_type,
-                    'posts_per_page' => -1,
+                    'posts_per_page' => $max_posts,
                     'meta_query' => [
+                        'relation' => 'AND',
                         [
                             'key' => '_thumbnail_id', // Featured image
                             'compare' => 'EXISTS',
                         ],
+                        $this->get_exclude_meta_query(),
                     ],
                 ]);
                 
@@ -600,10 +814,10 @@ class Generator {
                     }
                 }
                 
-                // Now get all posts to extract content images
+                // Now get posts to extract content images
                 $all_posts = get_posts([
                     'post_type' => $post_type,
-                    'posts_per_page' => -1,
+                    'posts_per_page' => $max_posts,
                     'post_status' => 'publish',
                 ]);
                 
@@ -736,11 +950,11 @@ class Generator {
                 }
             }
             
-            // Store the image count for display in the dashboard
-            update_option('llmagnet_ai_seo_optimizer_image_count', $image_count);
+            // Store the image count for display in the dashboard (rarely read — no autoload)
+            update_option('llmagnet_ai_seo_optimizer_image_count', $image_count, false);
             
-            // Store images without alt text
-            update_option('llmagnet_ai_seo_optimizer_images_without_alt', $images_without_alt);
+            // Store images without alt text (potentially large — no autoload)
+            update_option('llmagnet_ai_seo_optimizer_images_without_alt', $images_without_alt, false);
         }
         
         return $content;
@@ -971,9 +1185,14 @@ class Generator {
     /**
      * Get posts to export as Markdown
      *
+     * Bounded by the `llmagnet_max_posts_per_generation` ceiling. Ordered by
+     * ID so batched runs paginate over a stable set.
+     *
+     * @param int|null $limit  Maximum posts to return (null = up to the ceiling)
+     * @param int      $offset Pagination offset for batched runs
      * @return array
      */
-    public function get_posts_to_export() {
+    public function get_posts_to_export($limit = null, $offset = 0) {
         $settings = $this->get_settings();
         
         // Ensure attachments are not included
@@ -982,10 +1201,20 @@ class Generator {
             $post_types = array_diff($post_types, ['attachment']);
         }
         
+        $max_posts = $this->get_max_posts_per_generation();
+        if (null === $limit || (int) $limit > $max_posts) {
+            $limit = $max_posts;
+        }
+        
         $args = [
             'post_type' => $post_types,
             'post_status' => 'publish',
-            'posts_per_page' => -1,
+            'posts_per_page' => (int) $limit,
+            'offset' => max(0, (int) $offset),
+            'orderby' => 'ID',
+            'order' => 'ASC',
+            // Respect the per-post llms.txt exclude toggle (adoption §2.1)
+            'meta_query' => $this->get_exclude_meta_query(),
         ];
         
         // Add date filter if set
@@ -1011,148 +1240,94 @@ class Generator {
         $settings = $this->get_settings();
         $docs_dir = $this->get_root_path() . 'llms-docs/';
         
-        // Clear existing files
+        // Remove markdown files that no longer correspond to an exported post
+        $expected = [];
+        foreach ($posts as $post) {
+            $expected[$docs_dir . sanitize_title($post->post_name) . '.md'] = true;
+        }
         $existing_files = glob($docs_dir . '*.md');
-        foreach ($existing_files as $file) {
-            $wp_filesystem->delete($file);
+        foreach ((array) $existing_files as $file) {
+            if (!isset($expected[$file])) {
+                $wp_filesystem->delete($file);
+            }
         }
         
-        // Generate new files
+        // Generate new files (unchanged posts are skipped)
         foreach ($posts as $post) {
-            $slug = sanitize_title($post->post_name);
-            $filename = $docs_dir . $slug . '.md';
-            
-            // Generate Markdown content
-            $content = "# {$post->post_title}\n\n";
-            
-            // Add post meta
-            $content .= "*Published:* " . get_the_date('F j, Y', $post->ID) . "\n";
-            $content .= "*URL:* " . get_permalink($post->ID) . "\n\n";
-            
-            // Add content
-            if ($settings['full_content']) {
-                $post_content = $post->post_content;
-            } else {
-                $post_content = $post->post_excerpt ?: wp_trim_words($post->post_content, 55, '...');
-            }
-            
-            // Convert to Markdown
-            $content .= $this->html_to_markdown($post_content);
-            
-            // Ensure content is properly encoded as UTF-8
-            if (!mb_check_encoding($content, 'UTF-8')) {
-                $content = mb_convert_encoding($content, 'UTF-8', mb_detect_encoding($content));
-            }
-            
-            // Add UTF-8 BOM to ensure file is recognized as UTF-8
-            $content = "\xEF\xBB\xBF" . $content;
-            
-            // Write to file
-            $wp_filesystem->put_contents($filename, $content, FS_CHMOD_FILE);
+            $this->write_post_markdown($post, $settings, $docs_dir);
         }
         
         return true;
     }
 
     /**
+     * Write the markdown export file for a single post
+     *
+     * Skips the (expensive) regeneration when the existing file is at least
+     * as new as the post's last modification.
+     *
+     * @param \WP_Post $post     Post object
+     * @param array    $settings Plugin settings
+     * @param string   $docs_dir Trailing-slashed llms-docs directory path
+     * @return bool
+     */
+    private function write_post_markdown($post, $settings, $docs_dir) {
+        global $wp_filesystem;
+        
+        $slug = sanitize_title($post->post_name);
+        $filename = $docs_dir . $slug . '.md';
+        
+        // Skip unchanged posts: file mtime (UTC) >= post_modified (GMT)
+        $modified_gmt = get_post_modified_time('U', true, $post);
+        if ($modified_gmt && $wp_filesystem->exists($filename) && (int) $wp_filesystem->mtime($filename) >= (int) $modified_gmt) {
+            // Refresh mtime so batch-run orphan pruning keeps this file.
+            $wp_filesystem->touch($filename);
+            return true;
+        }
+        
+        // Generate Markdown content
+        $content = "# {$post->post_title}\n\n";
+        
+        // Add post meta
+        $content .= "*Published:* " . get_the_date('F j, Y', $post->ID) . "\n";
+        $content .= "*URL:* " . get_permalink($post->ID) . "\n\n";
+        
+        // Add content
+        if ($settings['full_content']) {
+            $post_content = $post->post_content;
+        } else {
+            $post_content = $post->post_excerpt ?: wp_trim_words($post->post_content, 55, '...');
+        }
+        
+        // Convert to Markdown
+        $content .= $this->html_to_markdown($post_content);
+        
+        // Ensure content is properly encoded as UTF-8
+        if (!mb_check_encoding($content, 'UTF-8')) {
+            $content = mb_convert_encoding($content, 'UTF-8', mb_detect_encoding($content));
+        }
+        
+        // Add UTF-8 BOM to ensure file is recognized as UTF-8
+        $content = "\xEF\xBB\xBF" . $content;
+        
+        // Write to file
+        return false !== $wp_filesystem->put_contents($filename, $content, FS_CHMOD_FILE);
+    }
+
+    /**
      * Convert HTML to Markdown
+     *
+     * Delegates to the shared Markdown_Converter (agent-readiness F5 /
+     * dependency D4) so /llms-docs/ exports, the {permalink}.md endpoints,
+     * and the MCP/WebMCP read tools all produce identical markdown.
+     * Shortcode processing is enabled because this receives raw
+     * post_content (not `the_content`-filtered HTML).
      *
      * @param string $content HTML content
      * @return string
      */
     private function html_to_markdown($content) {
-        // Check if Parsedown exists
-        if (class_exists('Parsedown')) {
-            // We can't use Parsedown directly for HTML to Markdown conversion
-            // This is a simplified conversion
-        }
-        
-        // Simple HTML to Markdown conversion
-        $content = $this->simple_html_to_markdown($content);
-        
-        return $content;
-    }
-
-    /**
-     * Simple HTML to Markdown conversion
-     *
-     * @param string $content HTML content
-     * @return string
-     */
-    private function simple_html_to_markdown($content) {
-        // Process shortcodes
-        $content = do_shortcode($content);
-        
-        // Strip HTML comments
-        $content = preg_replace('/<!--(.|\s)*?-->/', '', $content);
-        
-        // Fix common special characters issues
-        $character_replacements = [
-            '&mdash;' => '--', // Em dash
-            '&ndash;' => '-', // En dash
-            '&rsquo;' => "'", // Right single quote
-            '&lsquo;' => "'", // Left single quote
-            '&rdquo;' => "\"", // Right double quote
-            '&ldquo;' => "\"", // Left double quote
-            '&hellip;' => '...', // Ellipsis
-            '&bull;' => '*', // Bullet
-            '&amp;' => '&', // Ampersand
-            '&nbsp;' => ' ', // Non-breaking space
-            '&gt;' => '>', // Greater than
-            '&lt;' => '<', // Less than
-            '&copy;' => '(c)', // Copyright
-            '&reg;' => '(r)', // Registered trademark
-            '&trade;' => '(tm)', // Trademark
-            '&euro;' => 'EUR', // Euro
-            '&pound;' => 'GBP', // Pound
-            '&yen;' => 'JPY', // Yen
-            '&cent;' => 'c', // Cent
-            '&#8217;' => "'", // Curly single quote (numeric)
-            '&#8211;' => '-', // En dash (numeric)
-            '&#8212;' => '--', // Em dash (numeric)
-            '&#8230;' => '...', // Ellipsis (numeric)
-        ];
-        
-        // Replace HTML entities with UTF-8 characters
-        $content = str_replace(array_keys($character_replacements), array_values($character_replacements), $content);
-        
-        // Convert headings
-        $content = preg_replace('/<h1[^>]*>(.*?)<\/h1>/i', '# $1', $content);
-        $content = preg_replace('/<h2[^>]*>(.*?)<\/h2>/i', '## $1', $content);
-        $content = preg_replace('/<h3[^>]*>(.*?)<\/h3>/i', '### $1', $content);
-        $content = preg_replace('/<h4[^>]*>(.*?)<\/h4>/i', '#### $1', $content);
-        $content = preg_replace('/<h5[^>]*>(.*?)<\/h5>/i', '##### $1', $content);
-        $content = preg_replace('/<h6[^>]*>(.*?)<\/h6>/i', '###### $1', $content);
-        
-        // Convert bold and italic
-        $content = preg_replace('/<strong[^>]*>(.*?)<\/strong>/i', '**$1**', $content);
-        $content = preg_replace('/<b[^>]*>(.*?)<\/b>/i', '**$1**', $content);
-        $content = preg_replace('/<em[^>]*>(.*?)<\/em>/i', '*$1*', $content);
-        $content = preg_replace('/<i[^>]*>(.*?)<\/i>/i', '*$1*', $content);
-        
-        // Convert links
-        $content = preg_replace('/<a[^>]*href=["\'](.*?)["\'][^>]*>(.*?)<\/a>/i', '[$2]($1)', $content);
-        
-        // Convert lists
-        $content = preg_replace('/<ul[^>]*>(.*?)<\/ul>/is', '$1', $content);
-        $content = preg_replace('/<ol[^>]*>(.*?)<\/ol>/is', '$1', $content);
-        $content = preg_replace('/<li[^>]*>(.*?)<\/li>/i', '- $1', $content);
-        
-        // Convert paragraphs and line breaks
-        $content = preg_replace('/<p[^>]*>(.*?)<\/p>/i', "$1\n\n", $content);
-        $content = preg_replace('/<br[^>]*>/i', "\n", $content);
-        
-        // Strip remaining HTML tags
-        $content = wp_strip_all_tags($content);
-        
-        // Decode any remaining HTML entities
-        $content = html_entity_decode($content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        
-        // Clean up whitespace
-        $content = preg_replace('/\n\s+\n/', "\n\n", $content);
-        $content = preg_replace('/\n{3,}/', "\n\n", $content);
-        
-        return trim($content);
+        return Markdown_Converter::convert((string) $content, true);
     }
 
     /**
@@ -1208,6 +1383,7 @@ class Generator {
             'posts_per_page' => $max_posts,
             'orderby'        => 'modified',
             'order'          => 'DESC',
+            'meta_query'     => $this->get_exclude_meta_query(),
         ]);
 
         $post_count = count($query->posts);
@@ -1228,12 +1404,12 @@ class Generator {
 
         if ($result) {
             $file_size = strlen($content);
-            update_option('llmagnet_llms_full_post_count', $post_count);
-            update_option('llmagnet_llms_full_file_size', $file_size);
+            update_option('llmagnet_llms_full_post_count', $post_count, false);
+            update_option('llmagnet_llms_full_file_size', $file_size, false);
 
             if ($file_size > 5 * 1024 * 1024) {
                 $size_mb = round($file_size / (1024 * 1024), 1);
-                update_option('llmagnet_llms_full_size_warning', $size_mb);
+                update_option('llmagnet_llms_full_size_warning', $size_mb, false);
             } else {
                 delete_option('llmagnet_llms_full_size_warning');
             }

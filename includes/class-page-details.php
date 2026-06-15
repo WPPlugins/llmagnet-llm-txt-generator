@@ -161,7 +161,7 @@ class Page_Details {
 
             return new \WP_REST_Response($result, 200);
         } catch (\Exception $e) {
-            error_log('Page Details Error: ' . $e->getMessage());
+            \llmagnet_aiseo_debug_log('Page Details Error: ' . $e->getMessage());
             return new \WP_REST_Response([
                 'success' => false,
                 'error' => 'Failed to load page details',
@@ -206,7 +206,7 @@ class Page_Details {
 
             return new \WP_REST_Response($result, 200);
         } catch (\Exception $e) {
-            error_log('Page Update Error: ' . $e->getMessage());
+            \llmagnet_aiseo_debug_log('Page Update Error: ' . $e->getMessage());
             return new \WP_REST_Response([
                 'success' => false,
                 'error' => 'Failed to update page',
@@ -470,6 +470,13 @@ class Page_Details {
 
         // Cache for 1 hour
         set_transient($cache_key, $score_data, HOUR_IN_SECONDS);
+
+        // Persist the canonical 30-day score to post meta (Score_Store
+        // listens — adoption plan Phase 0.1). Only the default range is
+        // stored; other ranges remain transient-only variants.
+        if (30 === (int) $range_days) {
+            do_action('llmagnet_post_score_calculated', (int) $post_id, (int) $final_score, $score_data);
+        }
 
         return $score_data;
     }
@@ -870,6 +877,46 @@ class Page_Details {
      */
     private function generate_recommendations($post_id, $post, $bot_visibility, $content_quality) {
         $recommendations = [];
+        $edit_url        = get_edit_post_link( $post_id, 'raw' );
+        $schema_url      = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-schema-jsonld' );
+        $content_url     = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-content-settings' );
+        $agent_ready_url = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-agent-ready' );
+        $permalink       = get_permalink( $post_id );
+        $word_count      = str_word_count( wp_strip_all_tags( $post->post_content ) );
+        $visit_stats     = $this->get_page_bot_visit_stats( $post_id, 30 );
+
+        if ( ! Readiness_Recommendations::is_in_llms_txt( $post_id ) ) {
+            $recommendations[] = Readiness_Recommendations::item(
+                'llms_txt_excluded',
+                __( 'This page is not included in llms.txt exports — AI crawlers may miss it.', 'llmagnet-llm-txt-generator' ),
+                __( 'Review content settings', 'llmagnet-llm-txt-generator' ),
+                $content_url
+            );
+        }
+
+        $schema_types = $permalink ? Readiness_Recommendations::schema_types_for_url( $permalink ) : [];
+        if ( empty( $schema_types ) ) {
+            $recommendations[] = Readiness_Recommendations::item(
+                'schema_missing',
+                __( 'No structured data (schema.org) detected for this page.', 'llmagnet-llm-txt-generator' ),
+                __( 'Add schema in JSON-LD', 'llmagnet-llm-txt-generator' ),
+                $schema_url
+            );
+        }
+
+        if ( $visit_stats['total'] > 0 && $word_count < 300 ) {
+            $recommendations[] = Readiness_Recommendations::item(
+                'thin_content_crawled',
+                sprintf(
+                    /* translators: 1: bot count, 2: word count */
+                    __( 'Crawled by %1$d AI bot(s) but content is thin (%2$d words). Expand the page body for better AI answers.', 'llmagnet-llm-txt-generator' ),
+                    $visit_stats['unique_bots'],
+                    $word_count
+                ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
+        }
 
         // ALT text recommendations
         $images = $this->get_content_images($post_id);
@@ -883,41 +930,139 @@ class Page_Details {
 
         if ($total_images > 0 && $images_with_alt < $total_images) {
             $missing_alts = $total_images - $images_with_alt;
-            $recommendations[] = "Add ALT text to {$missing_alts} image" . ($missing_alts > 1 ? 's' : '') . " to improve accessibility and SEO";
+            $recommendations[] = Readiness_Recommendations::item(
+                'missing_alt_text',
+                sprintf(
+                    /* translators: %d: number of images */
+                    _n(
+                        'Add ALT text to %d image to improve accessibility and AI context.',
+                        'Add ALT text to %d images to improve accessibility and AI context.',
+                        $missing_alts,
+                        'llmagnet-llm-txt-generator'
+                    ),
+                    $missing_alts
+                ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
         // Heading structure
         $headings = $this->parse_heading_structure($post->post_content);
         if (empty($headings)) {
-            $recommendations[] = "Add H2 and H3 headings to structure your content for better readability";
+            $recommendations[] = Readiness_Recommendations::item(
+                'headings_missing',
+                __( 'Add H2 and H3 headings to structure your content for better readability.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         } elseif ($content_quality['components']['heading_structure'] < 80) {
-            $recommendations[] = "Improve heading hierarchy — use H2 for main sections and H3 for subsections";
+            $recommendations[] = Readiness_Recommendations::item(
+                'headings_hierarchy',
+                __( 'Improve heading hierarchy — use H2 for main sections and H3 for subsections.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
         // Excerpt
         $excerpt = trim($post->post_excerpt);
         if (empty($excerpt)) {
-            $recommendations[] = "Add an excerpt (120-160 characters) to control how this page appears in search results";
+            $recommendations[] = Readiness_Recommendations::item(
+                'excerpt_missing',
+                __( 'Add an excerpt (120–160 characters) to control how this page appears in AI summaries.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         } elseif (strlen($excerpt) < 120) {
-            $recommendations[] = "Extend your excerpt to 120-160 characters for optimal search result appearance";
+            $recommendations[] = Readiness_Recommendations::item(
+                'excerpt_short',
+                __( 'Extend your excerpt to 120–160 characters for optimal AI snippet appearance.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
         // Content length
-        $word_count = str_word_count(wp_strip_all_tags($post->post_content));
         if ($word_count < 300) {
-            $recommendations[] = "Content is short ({$word_count} words). Aim for 800+ words for better LLM visibility";
+            $recommendations[] = Readiness_Recommendations::item(
+                'content_short',
+                sprintf(
+                    /* translators: %d: word count */
+                    __( 'Content is short (%d words). Aim for 800+ words for better LLM visibility.', 'llmagnet-llm-txt-generator' ),
+                    $word_count
+                ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         } elseif ($word_count < 800) {
-            $recommendations[] = "Expand content from {$word_count} to 800+ words for improved LLM visibility";
+            $recommendations[] = Readiness_Recommendations::item(
+                'content_expand',
+                sprintf(
+                    /* translators: %d: word count */
+                    __( 'Expand content from %d to 800+ words for improved LLM visibility.', 'llmagnet-llm-txt-generator' ),
+                    $word_count
+                ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
         }
 
         // Tags
         $tags = get_the_terms($post_id, 'post_tag');
         $tag_count = ($tags && !is_wp_error($tags)) ? count($tags) : 0;
         if ($tag_count < 3) {
-            $recommendations[] = "Add more tags (recommended: 3-8) to improve categorization";
+            $recommendations[] = Readiness_Recommendations::item(
+                'tags_low',
+                __( 'Add more tags (recommended: 3–8) to improve categorization for AI systems.', 'llmagnet-llm-txt-generator' ),
+                __( 'Edit page', 'llmagnet-llm-txt-generator' ),
+                $edit_url ?: $content_url
+            );
+        }
+
+        if ( empty( $visit_stats['total'] ) && $word_count >= 300 ) {
+            $recommendations[] = Readiness_Recommendations::item(
+                'no_bot_traffic',
+                __( 'No AI bot visits detected in the last 30 days. Ensure llms.txt and robots.txt are configured.', 'llmagnet-llm-txt-generator' ),
+                __( 'Open Agent Ready', 'llmagnet-llm-txt-generator' ),
+                $agent_ready_url
+            );
         }
 
         return $recommendations;
+    }
+
+    /**
+     * Bot visit counts for a page path (last N days).
+     *
+     * @param int $post_id    Post ID.
+     * @param int $range_days Range in days.
+     * @return array{total: int, unique_bots: int}
+     */
+    private function get_page_bot_visit_stats( $post_id, $range_days = 30 ) {
+        global $wpdb;
+
+        $post_path = str_replace( home_url(), '', get_permalink( $post_id ) );
+        $post_path = strtok( $post_path, '?' );
+        $start_date = date( 'Y-m-d H:i:s', strtotime( "-{$range_days} days" ) );
+
+        $rows = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT bot_name FROM {$this->visits_table}
+                WHERE page_path = %s AND visit_time >= %s",
+                $post_path,
+                $start_date
+            )
+        );
+
+        if ( empty( $rows ) ) {
+            return [ 'total' => 0, 'unique_bots' => 0 ];
+        }
+
+        return [
+            'total'       => count( $rows ),
+            'unique_bots' => count( array_unique( $rows ) ),
+        ];
     }
 
     /**

@@ -170,7 +170,7 @@ class Email_Reports {
         $recipients = $this->get_recipient_emails();
         
         if (empty($recipients)) {
-            error_log('LLMagnet: No recipients configured for email reports');
+            \llmagnet_aiseo_debug_log('LLMagnet: No recipients configured for email reports');
             return false;
         }
         
@@ -215,9 +215,9 @@ class Email_Reports {
             $sent = wp_mail($recipient, $subject, $content, $headers);
             
             if ($sent) {
-                error_log('LLMagnet analytics report sent to ' . $recipient . ' using template: ' . $template . ' (plan: ' . $plan_info['plan_name'] . ')');
+                \llmagnet_aiseo_debug_log('LLMagnet analytics report sent to ' . $recipient . ' using template: ' . $template . ' (plan: ' . $plan_info['plan_name'] . ')');
             } else {
-                error_log('Failed to send LLMagnet analytics report to ' . $recipient);
+                \llmagnet_aiseo_debug_log('Failed to send LLMagnet analytics report to ' . $recipient);
                 $all_sent = false;
             }
         }
@@ -353,12 +353,140 @@ class Email_Reports {
             'daily_stats' => $daily_stats,
             'all_time_stats' => $all_time_stats,
             'visibility_score' => $visibility_score,
+            'top_pages' => $this->get_top_pages($last_week_start, $last_week_end),
             'period' => [
                 'start' => $start_date,
                 'end' => $end_date,
                 'week_range' => $week_range,
             ],
         ];
+    }
+
+    /**
+     * Top pages by AI bot visits in the period, with per-page score and a
+     * drawer deep link (Admin_WP_Helper::drawer_url — adoption plan §5.8:
+     * email → drawer in one click).
+     *
+     * @param int $start Period start (Unix).
+     * @param int $end   Period end (Unix).
+     * @return array[] Each: title, path, visits, score (int|null), drawer_url.
+     */
+    private function get_top_pages($start, $end) {
+        global $wpdb;
+        $table_name = $wpdb->prefix . 'llm_bot_visits';
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT page_path, COUNT(*) as visits
+                FROM {$table_name}
+                WHERE visit_time BETWEEN FROM_UNIXTIME(%d) AND FROM_UNIXTIME(%d)
+                GROUP BY page_path
+                ORDER BY visits DESC
+                LIMIT 10",
+                $start,
+                $end
+            ),
+            ARRAY_A
+        );
+
+        if (empty($rows)) {
+            return [];
+        }
+
+        $top_pages = [];
+        foreach ($rows as $row) {
+            $path = isset($row['page_path']) ? (string) $row['page_path'] : '';
+            if ('' === $path) {
+                continue;
+            }
+
+            $post_id = url_to_postid(home_url($path));
+            if (!$post_id) {
+                continue;
+            }
+
+            $score = null;
+            if (class_exists('\\LLMagnet_AI_SEO_Optimizer\\Score_Store')) {
+                $stored = Score_Store::get($post_id);
+                if (null !== $stored) {
+                    $score = (int) $stored['score'];
+                }
+            }
+
+            $drawer_url = '';
+            if (class_exists('\\LLMagnet_AI_SEO_Optimizer\\Admin_WP_Helper')) {
+                $drawer_url = Admin_WP_Helper::drawer_url($post_id);
+            }
+
+            $top_pages[] = [
+                'title' => get_the_title($post_id),
+                'path' => $path,
+                'visits' => (int) $row['visits'],
+                'score' => $score,
+                'drawer_url' => $drawer_url,
+            ];
+
+            if (count($top_pages) >= 5) {
+                break;
+            }
+        }
+
+        return $top_pages;
+    }
+
+    /**
+     * "Top pages" section with drawer deep links, shared by all templates
+     * (neutral inline styling so it blends with each of them).
+     *
+     * @param array $data Report data.
+     * @return string HTML ('' when there is nothing to show).
+     */
+    private function generate_top_pages_section($data) {
+        $top_pages = isset($data['top_pages']) && is_array($data['top_pages']) ? $data['top_pages'] : [];
+        if (empty($top_pages)) {
+            return '';
+        }
+
+        $html = '
+    <div style="margin: 25px 0;">
+        <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #333;">' . esc_html__('Top Pages for AI Bots', 'llmagnet-llm-txt-generator') . '</h3>
+        <table style="width: 100%; border-collapse: collapse; background-color: #ffffff;">
+            <tr>
+                <th style="padding: 8px 10px; border-bottom: 2px solid #e5e7eb; text-align: left; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">' . esc_html__('Page', 'llmagnet-llm-txt-generator') . '</th>
+                <th style="padding: 8px 10px; border-bottom: 2px solid #e5e7eb; text-align: right; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">' . esc_html__('Visits', 'llmagnet-llm-txt-generator') . '</th>
+                <th style="padding: 8px 10px; border-bottom: 2px solid #e5e7eb; text-align: right; font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">' . esc_html__('Score', 'llmagnet-llm-txt-generator') . '</th>
+                <th style="padding: 8px 10px; border-bottom: 2px solid #e5e7eb;"></th>
+            </tr>';
+
+        foreach ($top_pages as $page) {
+            $score_html = '&mdash;';
+            if (null !== $page['score']) {
+                $score_html = '<span style="font-weight: 700; color: ' . $this->get_score_color((int) $page['score']) . ';">' . (int) $page['score'] . '</span>';
+            }
+
+            $link_html = '';
+            if (!empty($page['drawer_url'])) {
+                $link_html = '<a href="' . esc_url($page['drawer_url']) . '" style="color: #7c3aed; text-decoration: none; font-weight: 600; font-size: 13px;">' . esc_html__('View details', 'llmagnet-llm-txt-generator') . ' &rarr;</a>';
+            }
+
+            $html .= '
+            <tr>
+                <td style="padding: 10px; border-bottom: 1px solid #f3f4f6; font-size: 13px; color: #1f2937;">
+                    <span style="font-weight: 600;">' . esc_html($page['title'] ? $page['title'] : $page['path']) . '</span><br />
+                    <span style="font-size: 11px; color: #9ca3af;">' . esc_html($page['path']) . '</span>
+                </td>
+                <td style="padding: 10px; border-bottom: 1px solid #f3f4f6; text-align: right; font-size: 13px; font-weight: 600; color: #1f2937;">' . number_format($page['visits']) . '</td>
+                <td style="padding: 10px; border-bottom: 1px solid #f3f4f6; text-align: right; font-size: 13px;">' . $score_html . '</td>
+                <td style="padding: 10px; border-bottom: 1px solid #f3f4f6; text-align: right;">' . $link_html . '</td>
+            </tr>';
+        }
+
+        $html .= '
+        </table>
+        <p style="margin: 8px 0 0 0; font-size: 11px; color: #9ca3af;">' . esc_html__('Links open the page details drawer in your WordPress admin (login required).', 'llmagnet-llm-txt-generator') . '</p>
+    </div>';
+
+        return $html;
     }
 
     /**
@@ -490,7 +618,10 @@ class Email_Reports {
         } else {
             $content .= '<p>No LLM bot visits were recorded for the week of ' . esc_html($week_range) . '.</p>';
         }
-        
+
+        // Top pages with drawer deep links (adoption plan §5.8).
+        $content .= $this->generate_top_pages_section($data);
+
         // All-time stats
         if (!empty($data['all_time_stats'])) {
             $content .= '
@@ -597,7 +728,12 @@ class Email_Reports {
         }
         
         $content .= '</table>
-    </div>
+    </div>';
+
+        // Top pages with drawer deep links (adoption plan §5.8).
+        $content .= $this->generate_top_pages_section($data);
+
+        $content .= '
     <div style="margin: 40px 0;">
         <div style="font-size: 18px; font-weight: 400; color: #34495e; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; border-left: 4px solid #2c3e50; padding-left: 15px;">All-Time Total</div>
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">';
@@ -699,7 +835,15 @@ class Email_Reports {
         }
 
         $content .= '</table>
-        </div>
+        </div>';
+
+        // Top pages with drawer deep links (adoption plan §5.8).
+        $top_pages_html = $this->generate_top_pages_section($data);
+        if ($top_pages_html) {
+            $content .= '<div style="padding: 0 24px;">' . $top_pages_html . '</div>';
+        }
+
+        $content .= '
         <div style="padding: 0 24px 28px 24px;">
             <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #a855f7; margin-bottom: 16px;">All-Time Statistics</div>
             <table style="width: 100%; border-collapse: collapse;">';
@@ -816,7 +960,12 @@ class Email_Reports {
         }
         
         $content .= '</table>
-    </div>
+    </div>';
+
+        // Top pages with drawer deep links (adoption plan §5.8).
+        $content .= $this->generate_top_pages_section($data);
+
+        $content .= '
     <div style="margin: 35px 0;">
         <h2 style="font-size: 22px; font-weight: 400; color: #1a1a1a; margin-bottom: 20px; border-bottom: 2px solid #1a1a1a; padding-bottom: 8px;">Cumulative Statistics</h2>
         <table style="width: 100%; border-collapse: collapse; margin: 25px 0; font-size: 14px;">';
