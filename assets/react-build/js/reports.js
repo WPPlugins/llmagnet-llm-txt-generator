@@ -1,4 +1,4 @@
-import{r as n,j as t}from"./index-c775c11b.js";import{B as D,q as J}from"./mixpanel-f2075ead.js";import{R as Y}from"./data-skeleton-823cdfbd.js";import{_ as i}from"./i18n-3da0f2b8.js";import{i as X,u as Q}from"./use-bootstrap-bf389ba8.js";const s="llmagnet-llm-txt-generator";function K({apiRoot:c,apiNamespace:m,isPremium:u=!1,planData:d}){const w=d?d.plan_name!=="free"||d.is_trial:u,v=(d==null?void 0:d.plan_name)==="enterprise",[_,z]=n.useState(""),[k,L]=n.useState("weekly"),[R,T]=n.useState("09:00"),[p,j]=n.useState(null),[$,E]=n.useState(!1),[S,g]=n.useState(null),[h,C]=n.useState(!1),[N,b]=n.useState(null),[A,P]=n.useState(""),[x,q]=n.useState("classic"),[B,M]=n.useState(!0),[f,y]=n.useState({product_crawled:!1,traffic_drop:!1,new_bot_detected:!1});n.useEffect(()=>{w&&(async()=>{var a;try{const e=await fetch(`${c}${m}/report-email`,{headers:{"X-WP-Nonce":((a=window.wpApiSettings)==null?void 0:a.nonce)||""}});if(e.ok){const o=await e.json();o.email&&z(o.email),o.template&&q(o.template),o.frequency&&L(o.frequency),o.send_time&&T(o.send_time),o.company_logo&&j(o.company_logo),o.event_alerts&&y({product_crawled:!!o.event_alerts.product_crawled,traffic_drop:!!o.event_alerts.traffic_drop,new_bot_detected:!!o.event_alerts.new_bot_detected})}}catch(e){console.error("Error fetching report settings:",e)}finally{M(!1)}})()},[w,c,m]);const V=(r={})=>{var a;return fetch(`${c}${m}/report-email`,{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":((a=window.wpApiSettings)==null?void 0:a.nonce)||""},body:JSON.stringify({email:_,template:x,frequency:k,send_time:R,company_logo:p,event_alerts:f,...r})})},U=async()=>{if(!$){E(!0),g(null);try{const r=await V();if(!r.ok)throw new Error(`Error: ${r.status}`);const a=await r.json();a.success?(D(k,x,!!p),J({has_email_reports:!!_}),g({type:"success",text:i("Report settings saved successfully.",s)})):g({type:"error",text:a.message||i("Failed to save settings.",s)})}catch(r){console.error("Error saving report settings:",r),g({type:"error",text:i("Failed to save settings. Please try again.",s)})}finally{E(!1),setTimeout(()=>{g(null)},3e3)}}},F=()=>{var a;if(!v)return;const r=(a=window.wp)==null?void 0:a.media({title:"Select Company Logo",button:{text:"Use this logo"},multiple:!1,library:{type:"image"}});r.on("select",()=>{const e=r.state().get("selection").first().toJSON();j({id:e.id,url:e.url})}),r.open()},O=()=>{j(null)},W=async r=>{q(r);try{await V({template:r})}catch(a){console.error("Error saving template:",a)}},I=async()=>{var r;if(!h){C(!0),b(null);try{const a=await fetch(`${c}${m}/send-report`,{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":((r=window.wpApiSettings)==null?void 0:r.nonce)||""}});if(!a.ok)throw new Error(`Error: ${a.status}`);const e=await a.json();e.success?b({type:"success",text:i("Analytics report has been sent to your email.",s)}):b({type:"error",text:e.message||i("Failed to send analytics report.",s)})}catch(a){console.error("Error sending report:",a),b({type:"error",text:i("Failed to send analytics report. Please try again later.",s)})}finally{C(!1),setTimeout(()=>{b(null)},5e3)}}};if(!w)return t.jsxs("div",{className:"wrap",children:[t.jsx("h1",{className:"text-2xl font-semibold text-gray-900 mb-4",children:i("Analytics Reports",s)}),t.jsx("div",{className:"bg-white border border-gray-200 shadow-sm p-6 rounded-md",children:t.jsxs("p",{className:"text-gray-600",children:[i("Analytics Reports is a premium feature. Please",s)," ",t.jsx("a",{href:"/wp-admin/admin.php?page=llmagnet-ai-seo-optimizer-pricing",style:{color:"#7C3AED",fontWeight:600},children:i("upgrade",s)})," ",i("to access this functionality.",s)]})})]});const H={site_name:"My Website",week_range:"Jan 15 - Jan 21, 2024",company_logo:(p==null?void 0:p.url)||null,weekly_stats:[{bot_name:"ChatGPT",visits:1250},{bot_name:"Claude",visits:890},{bot_name:"Perplexity",visits:645},{bot_name:"Gemini",visits:432},{bot_name:"Grok",visits:321}],all_time_stats:[{bot_name:"ChatGPT",visits:15230},{bot_name:"Claude",visits:10890},{bot_name:"Perplexity",visits:7645},{bot_name:"Gemini",visits:5432},{bot_name:"Grok",visits:3321}],visibility_score:{score:72,total_visits:3538,unique_pages:24,breakdown:{frequency:{score:85,weight:25,label:"Crawl Frequency"},visit_type:{score:68,weight:20,label:"Visit Types"},visit_count:{score:75,weight:25,label:"Visit Volume"},page_status:{score:90,weight:15,label:"Page Health"},url_type:{score:55,weight:15,label:"URL Structure"}}}},l=r=>r>=75?"#22c55e":r>=50?"#eab308":"#ef4444",G=r=>{const a={classic:e=>`
+import{r as c,j as o,_ as i,s as b}from"./index-9c2c3e00.js";import{B as Y,q as X}from"./mixpanel-f2075ead.js";import{R as Q}from"./data-skeleton-7ea2d889.js";import{i as K,u as Z}from"./use-bootstrap-d6127ccf.js";const s="llmagnet-llm-txt-generator";function ee({apiRoot:d,apiNamespace:g,isPremium:_=!1,planData:p}){const $=p?p.plan_name!=="free"||p.is_trial:_,y=(p==null?void 0:p.plan_name)==="enterprise",[k,A]=c.useState(""),[j,T]=c.useState("weekly"),[R,E]=c.useState("09:00"),[m,S]=c.useState(null),[N,C]=c.useState(!1),[z,v]=c.useState(null),[f,V]=c.useState(!1),[L,x]=c.useState(null),[P,M]=c.useState(""),[h,q]=c.useState("classic"),[O,W]=c.useState(!0),[u,w]=c.useState({product_crawled:!1,traffic_drop:!1,new_bot_detected:!1});c.useEffect(()=>{$&&(async()=>{var t;try{const n=await fetch(`${d}${g}/report-email`,{headers:{"X-WP-Nonce":((t=window.wpApiSettings)==null?void 0:t.nonce)||""}});if(n.ok){const e=await n.json();e.email&&A(e.email),e.template&&q(e.template),e.frequency&&T(e.frequency),e.send_time&&E(e.send_time),e.company_logo&&S(e.company_logo),e.event_alerts&&w({product_crawled:!!e.event_alerts.product_crawled,traffic_drop:!!e.event_alerts.traffic_drop,new_bot_detected:!!e.event_alerts.new_bot_detected})}}catch(n){console.error("Error fetching report settings:",n)}finally{W(!1)}})()},[$,d,g]);const B=(r={})=>{var t;return fetch(`${d}${g}/report-email`,{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":((t=window.wpApiSettings)==null?void 0:t.nonce)||""},body:JSON.stringify({email:k,template:h,frequency:j,send_time:R,company_logo:m,event_alerts:u,...r})})},U=async()=>{if(!N){C(!0),v(null);try{const r=await B();if(!r.ok)throw new Error(`Error: ${r.status}`);const t=await r.json();t.success?(Y(j,h,!!m),X({has_email_reports:!!k}),v({type:"success",text:i("Report settings saved successfully.",s)})):v({type:"error",text:t.message||i("Failed to save settings.",s)})}catch(r){console.error("Error saving report settings:",r),v({type:"error",text:i("Failed to save settings. Please try again.",s)})}finally{C(!1),setTimeout(()=>{v(null)},3e3)}}},F=()=>{var t;if(!y)return;const r=(t=window.wp)==null?void 0:t.media({title:i("Select Company Logo",s),button:{text:i("Use this logo",s)},multiple:!1,library:{type:"image"}});r.on("select",()=>{const n=r.state().get("selection").first().toJSON();S({id:n.id,url:n.url})}),r.open()},I=()=>{S(null)},G=async r=>{q(r);try{await B({template:r})}catch(t){console.error("Error saving template:",t)}},H=async()=>{var r;if(!f){V(!0),x(null);try{const t=await fetch(`${d}${g}/send-report`,{method:"POST",headers:{"Content-Type":"application/json","X-WP-Nonce":((r=window.wpApiSettings)==null?void 0:r.nonce)||""}});if(!t.ok)throw new Error(`Error: ${t.status}`);const n=await t.json();n.success?x({type:"success",text:i("Analytics report has been sent to your email.",s)}):x({type:"error",text:n.message||i("Failed to send analytics report.",s)})}catch(t){console.error("Error sending report:",t),x({type:"error",text:i("Failed to send analytics report. Please try again later.",s)})}finally{V(!1),setTimeout(()=>{x(null)},5e3)}}};if(!$)return o.jsxs("div",{className:"wrap",children:[o.jsx("h1",{className:"text-2xl font-semibold text-gray-900 mb-4",children:i("Analytics Reports",s)}),o.jsx("div",{className:"bg-white border border-gray-200 shadow-sm p-6 rounded-md",children:o.jsxs("p",{className:"text-gray-600",children:[i("Analytics Reports is a premium feature. Please",s)," ",o.jsx("a",{href:"/wp-admin/admin.php?page=llmagnet-ai-seo-optimizer-pricing",style:{color:"#7C3AED",fontWeight:600},children:i("upgrade",s)})," ",i("to access this functionality.",s)]})})]});const D={site_name:i("My Website",s),week_range:"Jan 15 - Jan 21, 2024",company_logo:(m==null?void 0:m.url)||null,weekly_stats:[{bot_name:"ChatGPT",visits:1250},{bot_name:"Claude",visits:890},{bot_name:"Perplexity",visits:645},{bot_name:"Gemini",visits:432},{bot_name:"Grok",visits:321}],all_time_stats:[{bot_name:"ChatGPT",visits:15230},{bot_name:"Claude",visits:10890},{bot_name:"Perplexity",visits:7645},{bot_name:"Gemini",visits:5432},{bot_name:"Grok",visits:3321}],visibility_score:{score:72,total_visits:3538,unique_pages:24,breakdown:{frequency:{score:85,weight:25,label:i("Crawl Frequency",s)},visit_type:{score:68,weight:20,label:i("Visit Types",s)},visit_count:{score:75,weight:25,label:i("Visit Volume",s)},page_status:{score:90,weight:15,label:i("Page Health",s)},url_type:{score:55,weight:15,label:i("URL Structure",s)}}}},a=r=>r>=75?"#22c55e":r>=50?"#eab308":"#ef4444",J=r=>{const t={companyLogoAlt:i("Company Logo",s),logoAlt:i("Logo",s),llmBotAnalyticsReport:i("LLM Bot Analytics Report",s),aiVisibilityScore:i("AI Visibility Score",s),frequency:i("Frequency",s),visitTypes:i("Visit Types",s),volume:i("Volume",s),health:i("Health",s),url:i("URL",s),weeklySummary:i("Weekly Summary",s),botName:i("Bot Name",s),visits:i("Visits",s),allTimeBotVisits:i("All-Time Bot Visits",s),totalVisits:i("Total Visits",s),footerAutomated:i("This is an automated report generated by LLMagnet AI SEO Optimizer.",s),llmBotAnalytics:i("LLM Bot Analytics",s),weeklyVisits:i("Weekly Visits",s),bot:i("Bot",s),allTimeTotal:i("All-Time Total",s),total:i("Total",s),aiVisibilityReport:i("AI Visibility Report",s),visibilityScore:i("Visibility Score",s),weeklyBotVisits:i("Weekly Bot Visits",s),allTimeStatistics:i("All-Time Statistics",s),poweredBy:i("Powered by",s),dearAdministrator:i("Dear Administrator,",s),introLetter:i("Please find below the comprehensive analytics report for LLM bot visits to your website. This report covers your AI Visibility Score, weekly performance metrics, and cumulative all-time statistics.",s),weeklyPerformance:i("Weekly Performance Metrics",s),cumulativeStats:i("Cumulative Statistics",s),closingLetter:i("Should you require any additional information or have questions regarding this report, please do not hesitate to contact us.",s),respectfully:i("Respectfully,",s),automatedReporting:i("Automated Reporting System",s),weekOf:i("Week of",s),productName:i("LLMagnet AI SEO Optimizer",s),aiSeoOptimizer:i("AI SEO Optimizer",s),freq:i("Freq",s),types:i("Types",s),vol:i("Vol",s),visitsAcrossPages:(e,l)=>b(i("%1$s visits across %2$d pages",s),e,l),visitsPages:(e,l)=>b(i("%1$s visits • %2$d pages",s),e,l),weeklySummaryBody:e=>b(i("This report shows LLM bot visits to your website during the week of %s.",s),e),botVisitsWeek:e=>b(i("Bot Visits for the Week of %s",s),e),weekOfRange:e=>b(i("Week of %s",s),e),totalVisitsAcrossPages:(e,l)=>b(i("%1$s total visits across %2$d pages",s),e,l)},n={classic:e=>`
         <!DOCTYPE html>
         <html>
           <head>
@@ -91,65 +91,65 @@ import{r as n,j as t}from"./index-c775c11b.js";import{B as D,q as J}from"./mixpa
             <div class="header">
               ${e.company_logo?`
                 <div style="margin-bottom: 15px;">
-                  <img src="${e.company_logo}" alt="Company Logo" style="max-height: 50px; max-width: 150px; object-fit: contain;" />
+                  <img src="${e.company_logo}" alt="${t.companyLogoAlt}" style="max-height: 50px; max-width: 150px; object-fit: contain;" />
                 </div>
               `:""}
-              <h1>LLM Bot Analytics Report</h1>
-              <p>${e.site_name} - Week of ${e.week_range}</p>
+              <h1>${t.llmBotAnalyticsReport}</h1>
+              <p>${e.site_name} - ${t.weekOfRange(e.week_range)}</p>
             </div>
             <div class="visibility-score-box">
-              <h2>AI Visibility Score</h2>
-              <div class="score-circle" style="background-color: ${l(e.visibility_score.score)};">${e.visibility_score.score}</div>
-              <div style="font-size: 14px; opacity: 0.9;">${e.visibility_score.total_visits.toLocaleString()} visits across ${e.visibility_score.unique_pages} pages</div>
+              <h2>${t.aiVisibilityScore}</h2>
+              <div class="score-circle" style="background-color: ${a(e.visibility_score.score)};">${e.visibility_score.score}</div>
+              <div style="font-size: 14px; opacity: 0.9;">${t.visitsAcrossPages(e.visibility_score.total_visits.toLocaleString(),e.visibility_score.unique_pages)}</div>
               <div class="score-details">
                 <div class="score-item">
-                  <div class="score-item-value" style="color: ${l(e.visibility_score.breakdown.frequency.score)};">${e.visibility_score.breakdown.frequency.score}</div>
-                  <div class="score-item-label">Frequency</div>
+                  <div class="score-item-value" style="color: ${a(e.visibility_score.breakdown.frequency.score)};">${e.visibility_score.breakdown.frequency.score}</div>
+                  <div class="score-item-label">${t.frequency}</div>
                 </div>
                 <div class="score-item">
-                  <div class="score-item-value" style="color: ${l(e.visibility_score.breakdown.visit_type.score)};">${e.visibility_score.breakdown.visit_type.score}</div>
-                  <div class="score-item-label">Visit Types</div>
+                  <div class="score-item-value" style="color: ${a(e.visibility_score.breakdown.visit_type.score)};">${e.visibility_score.breakdown.visit_type.score}</div>
+                  <div class="score-item-label">${t.visitTypes}</div>
                 </div>
                 <div class="score-item">
-                  <div class="score-item-value" style="color: ${l(e.visibility_score.breakdown.visit_count.score)};">${e.visibility_score.breakdown.visit_count.score}</div>
-                  <div class="score-item-label">Volume</div>
+                  <div class="score-item-value" style="color: ${a(e.visibility_score.breakdown.visit_count.score)};">${e.visibility_score.breakdown.visit_count.score}</div>
+                  <div class="score-item-label">${t.volume}</div>
                 </div>
                 <div class="score-item">
-                  <div class="score-item-value" style="color: ${l(e.visibility_score.breakdown.page_status.score)};">${e.visibility_score.breakdown.page_status.score}</div>
-                  <div class="score-item-label">Health</div>
+                  <div class="score-item-value" style="color: ${a(e.visibility_score.breakdown.page_status.score)};">${e.visibility_score.breakdown.page_status.score}</div>
+                  <div class="score-item-label">${t.health}</div>
                 </div>
                 <div class="score-item">
-                  <div class="score-item-value" style="color: ${l(e.visibility_score.breakdown.url_type.score)};">${e.visibility_score.breakdown.url_type.score}</div>
-                  <div class="score-item-label">URL</div>
+                  <div class="score-item-value" style="color: ${a(e.visibility_score.breakdown.url_type.score)};">${e.visibility_score.breakdown.url_type.score}</div>
+                  <div class="score-item-label">${t.url}</div>
                 </div>
               </div>
             </div>
             <div class="summary">
-              <h2>Weekly Summary</h2>
-              <p>This report shows LLM bot visits to your website during the week of ${e.week_range}.</p>
+              <h2>${t.weeklySummary}</h2>
+              <p>${t.weeklySummaryBody(e.week_range)}</p>
             </div>
-            <h3>Bot Visits for the Week of ${e.week_range}</h3>
+            <h3>${t.botVisitsWeek(e.week_range)}</h3>
             <table>
-              <tr><th>Bot Name</th><th>Visits</th></tr>
-              ${e.weekly_stats.map(o=>`
+              <tr><th>${t.botName}</th><th>${t.visits}</th></tr>
+              ${e.weekly_stats.map(l=>`
                 <tr>
-                  <td class="bot-name">${o.bot_name}</td>
-                  <td class="visits">${o.visits.toLocaleString()}</td>
+                  <td class="bot-name">${l.bot_name}</td>
+                  <td class="visits">${l.visits.toLocaleString()}</td>
                 </tr>
               `).join("")}
             </table>
-            <h3>All-Time Bot Visits</h3>
+            <h3>${t.allTimeBotVisits}</h3>
             <table>
-              <tr><th>Bot Name</th><th>Total Visits</th></tr>
-              ${e.all_time_stats.map(o=>`
+              <tr><th>${t.botName}</th><th>${t.totalVisits}</th></tr>
+              ${e.all_time_stats.map(l=>`
                 <tr>
-                  <td class="bot-name">${o.bot_name}</td>
-                  <td class="visits">${o.visits.toLocaleString()}</td>
+                  <td class="bot-name">${l.bot_name}</td>
+                  <td class="visits">${l.visits.toLocaleString()}</td>
                 </tr>
               `).join("")}
             </table>
             <div class="footer">
-              <p>This is an automated report generated by LLMagnet AI SEO Optimizer.</p>
+              <p>${t.footerAutomated}</p>
             </div>
           </body>
         </html>
@@ -291,71 +291,71 @@ import{r as n,j as t}from"./index-c775c11b.js";import{B as D,q as J}from"./mixpa
             <div class="header">
               ${e.company_logo?`
                 <div style="margin-bottom: 20px; text-align: center;">
-                  <img src="${e.company_logo}" alt="Company Logo" style="max-height: 40px; max-width: 120px; object-fit: contain;" />
+                  <img src="${e.company_logo}" alt="${t.companyLogoAlt}" style="max-height: 40px; max-width: 120px; object-fit: contain;" />
                 </div>
               `:""}
-              <h1>LLM Bot Analytics</h1>
+              <h1>${t.llmBotAnalytics}</h1>
               <p>${e.site_name} • ${e.week_range}</p>
             </div>
             <div class="visibility-score">
-              <h2>AI Visibility Score</h2>
-              <div class="score-value" style="color: ${l(e.visibility_score.score)};">${e.visibility_score.score}</div>
-              <div class="score-meta">${e.visibility_score.total_visits.toLocaleString()} visits • ${e.visibility_score.unique_pages} pages</div>
+              <h2>${t.aiVisibilityScore}</h2>
+              <div class="score-value" style="color: ${a(e.visibility_score.score)};">${e.visibility_score.score}</div>
+              <div class="score-meta">${t.visitsPages(e.visibility_score.total_visits.toLocaleString(),e.visibility_score.unique_pages)}</div>
               <div class="score-breakdown">
                 <div class="score-breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.frequency.score)};">${e.visibility_score.breakdown.frequency.score}</div>
-                  <div class="label">Freq</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.frequency.score)};">${e.visibility_score.breakdown.frequency.score}</div>
+                  <div class="label">${t.freq}</div>
                 </div>
                 <div class="score-breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.visit_type.score)};">${e.visibility_score.breakdown.visit_type.score}</div>
-                  <div class="label">Types</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.visit_type.score)};">${e.visibility_score.breakdown.visit_type.score}</div>
+                  <div class="label">${t.types}</div>
                 </div>
                 <div class="score-breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.visit_count.score)};">${e.visibility_score.breakdown.visit_count.score}</div>
-                  <div class="label">Vol</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.visit_count.score)};">${e.visibility_score.breakdown.visit_count.score}</div>
+                  <div class="label">${t.vol}</div>
                 </div>
                 <div class="score-breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.page_status.score)};">${e.visibility_score.breakdown.page_status.score}</div>
-                  <div class="label">Health</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.page_status.score)};">${e.visibility_score.breakdown.page_status.score}</div>
+                  <div class="label">${t.health}</div>
                 </div>
                 <div class="score-breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.url_type.score)};">${e.visibility_score.breakdown.url_type.score}</div>
-                  <div class="label">URL</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.url_type.score)};">${e.visibility_score.breakdown.url_type.score}</div>
+                  <div class="label">${t.url}</div>
                 </div>
               </div>
             </div>
             <div class="section">
-              <div class="section-title">Weekly Visits</div>
+              <div class="section-title">${t.weeklyVisits}</div>
               <table>
                 <tr>
-                  <th>Bot</th>
-                  <th style="text-align: right;">Visits</th>
+                  <th>${t.bot}</th>
+                  <th style="text-align: right;">${t.visits}</th>
                 </tr>
-                ${e.weekly_stats.map(o=>`
+                ${e.weekly_stats.map(l=>`
                   <tr>
-                    <td class="bot-name">${o.bot_name}</td>
-                    <td class="visits" style="text-align: right;">${o.visits.toLocaleString()}</td>
+                    <td class="bot-name">${l.bot_name}</td>
+                    <td class="visits" style="text-align: right;">${l.visits.toLocaleString()}</td>
                   </tr>
                 `).join("")}
               </table>
             </div>
             <div class="section">
-              <div class="section-title">All-Time Total</div>
+              <div class="section-title">${t.allTimeTotal}</div>
               <table>
                 <tr>
-                  <th>Bot</th>
-                  <th style="text-align: right;">Total</th>
+                  <th>${t.bot}</th>
+                  <th style="text-align: right;">${t.total}</th>
                 </tr>
-                ${e.all_time_stats.map(o=>`
+                ${e.all_time_stats.map(l=>`
                   <tr>
-                    <td class="bot-name">${o.bot_name}</td>
-                    <td class="visits" style="text-align: right;">${o.visits.toLocaleString()}</td>
+                    <td class="bot-name">${l.bot_name}</td>
+                    <td class="visits" style="text-align: right;">${l.visits.toLocaleString()}</td>
                   </tr>
                 `).join("")}
               </table>
             </div>
             <div class="footer">
-              LLMagnet AI SEO Optimizer
+              ${t.productName}
             </div>
           </body>
         </html>
@@ -442,71 +442,71 @@ import{r as n,j as t}from"./index-c775c11b.js";import{B as D,q as J}from"./mixpa
           <body>
             <div class="email-wrap">
               <div class="header">
-                ${e.company_logo?`<img src="${e.company_logo}" alt="Logo" />`:""}
-                <h1>AI Visibility Report</h1>
+                ${e.company_logo?`<img src="${e.company_logo}" alt="${t.logoAlt}" />`:""}
+                <h1>${t.aiVisibilityReport}</h1>
                 <p>${e.site_name} &mdash; ${e.week_range}</p>
               </div>
 
               <div class="score-card">
-                <h2>Visibility Score</h2>
-                <div class="score-number" style="color: ${l(e.visibility_score.score)};">
+                <h2>${t.visibilityScore}</h2>
+                <div class="score-number" style="color: ${a(e.visibility_score.score)};">
                   ${e.visibility_score.score}
                 </div>
                 <div class="score-meta">
-                  ${e.visibility_score.total_visits.toLocaleString()} visits across ${e.visibility_score.unique_pages} pages
+                  ${t.visitsAcrossPages(e.visibility_score.total_visits.toLocaleString(),e.visibility_score.unique_pages)}
                 </div>
                 <div class="score-grid">
                   <div class="score-grid-item">
-                    <div class="val" style="color:${l(e.visibility_score.breakdown.frequency.score)}">${e.visibility_score.breakdown.frequency.score}</div>
-                    <div class="lbl">Freq</div>
+                    <div class="val" style="color:${a(e.visibility_score.breakdown.frequency.score)}">${e.visibility_score.breakdown.frequency.score}</div>
+                    <div class="lbl">${t.freq}</div>
                   </div>
                   <div class="score-grid-item">
-                    <div class="val" style="color:${l(e.visibility_score.breakdown.visit_type.score)}">${e.visibility_score.breakdown.visit_type.score}</div>
-                    <div class="lbl">Types</div>
+                    <div class="val" style="color:${a(e.visibility_score.breakdown.visit_type.score)}">${e.visibility_score.breakdown.visit_type.score}</div>
+                    <div class="lbl">${t.types}</div>
                   </div>
                   <div class="score-grid-item">
-                    <div class="val" style="color:${l(e.visibility_score.breakdown.visit_count.score)}">${e.visibility_score.breakdown.visit_count.score}</div>
-                    <div class="lbl">Volume</div>
+                    <div class="val" style="color:${a(e.visibility_score.breakdown.visit_count.score)}">${e.visibility_score.breakdown.visit_count.score}</div>
+                    <div class="lbl">${t.volume}</div>
                   </div>
                   <div class="score-grid-item">
-                    <div class="val" style="color:${l(e.visibility_score.breakdown.page_status.score)}">${e.visibility_score.breakdown.page_status.score}</div>
-                    <div class="lbl">Health</div>
+                    <div class="val" style="color:${a(e.visibility_score.breakdown.page_status.score)}">${e.visibility_score.breakdown.page_status.score}</div>
+                    <div class="lbl">${t.health}</div>
                   </div>
                   <div class="score-grid-item">
-                    <div class="val" style="color:${l(e.visibility_score.breakdown.url_type.score)}">${e.visibility_score.breakdown.url_type.score}</div>
-                    <div class="lbl">URL</div>
+                    <div class="val" style="color:${a(e.visibility_score.breakdown.url_type.score)}">${e.visibility_score.breakdown.url_type.score}</div>
+                    <div class="lbl">${t.url}</div>
                   </div>
                 </div>
               </div>
 
               <div class="section">
-                <div class="section-title">Weekly Bot Visits</div>
+                <div class="section-title">${t.weeklyBotVisits}</div>
                 <table>
-                  <tr><th>Bot</th><th>Visits</th></tr>
-                  ${e.weekly_stats.map(o=>`
+                  <tr><th>${t.bot}</th><th>${t.visits}</th></tr>
+                  ${e.weekly_stats.map(l=>`
                     <tr>
-                      <td class="bot-name">${o.bot_name}</td>
-                      <td class="visits">${o.visits.toLocaleString()}</td>
+                      <td class="bot-name">${l.bot_name}</td>
+                      <td class="visits">${l.visits.toLocaleString()}</td>
                     </tr>
                   `).join("")}
                 </table>
               </div>
 
               <div class="section" style="padding-top: 0;">
-                <div class="section-title">All-Time Statistics</div>
+                <div class="section-title">${t.allTimeStatistics}</div>
                 <table>
-                  <tr><th>Bot</th><th>Total</th></tr>
-                  ${e.all_time_stats.map(o=>`
+                  <tr><th>${t.bot}</th><th>${t.total}</th></tr>
+                  ${e.all_time_stats.map(l=>`
                     <tr>
-                      <td class="bot-name">${o.bot_name}</td>
-                      <td class="visits">${o.visits.toLocaleString()}</td>
+                      <td class="bot-name">${l.bot_name}</td>
+                      <td class="visits">${l.visits.toLocaleString()}</td>
                     </tr>
                   `).join("")}
                 </table>
               </div>
 
               <div class="footer">
-                Powered by <a href="https://llmagnet.com">LLMagnet</a> AI SEO Optimizer
+                ${t.poweredBy} <a href="https://llmagnet.com">LLMagnet</a> ${t.aiSeoOptimizer}
               </div>
             </div>
           </body>
@@ -663,84 +663,84 @@ import{r as n,j as t}from"./index-c775c11b.js";import{B as D,q as J}from"./mixpa
             <div class="letterhead">
               ${e.company_logo?`
                 <div style="margin-bottom: 20px;">
-                  <img src="${e.company_logo}" alt="Company Logo" style="max-height: 60px; max-width: 180px; object-fit: contain;" />
+                  <img src="${e.company_logo}" alt="${t.companyLogoAlt}" style="max-height: 60px; max-width: 180px; object-fit: contain;" />
                 </div>
               `:""}
-              <h1>LLM Bot Analytics Report</h1>
+              <h1>${t.llmBotAnalyticsReport}</h1>
               <div class="subtitle">${e.site_name}</div>
             </div>
-            <div class="date">Week of ${e.week_range}</div>
+            <div class="date">${t.weekOfRange(e.week_range)}</div>
             <div class="intro">
-              Dear Administrator,<br><br>
-              Please find below the comprehensive analytics report for LLM bot visits to your website. This report covers your AI Visibility Score, weekly performance metrics, and cumulative all-time statistics.
+              ${t.dearAdministrator}<br><br>
+              ${t.introLetter}
             </div>
             <div class="visibility-section">
-              <h2>AI Visibility Score</h2>
+              <h2>${t.aiVisibilityScore}</h2>
               <div class="visibility-main">
-                <div class="score" style="color: ${l(e.visibility_score.score)};">${e.visibility_score.score}</div>
-                <div class="score-label">${e.visibility_score.total_visits.toLocaleString()} total visits across ${e.visibility_score.unique_pages} pages</div>
+                <div class="score" style="color: ${a(e.visibility_score.score)};">${e.visibility_score.score}</div>
+                <div class="score-label">${t.totalVisitsAcrossPages(e.visibility_score.total_visits.toLocaleString(),e.visibility_score.unique_pages)}</div>
               </div>
               <div class="visibility-breakdown">
                 <div class="breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.frequency.score)};">${e.visibility_score.breakdown.frequency.score}</div>
-                  <div class="label">Frequency</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.frequency.score)};">${e.visibility_score.breakdown.frequency.score}</div>
+                  <div class="label">${t.frequency}</div>
                 </div>
                 <div class="breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.visit_type.score)};">${e.visibility_score.breakdown.visit_type.score}</div>
-                  <div class="label">Visit Types</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.visit_type.score)};">${e.visibility_score.breakdown.visit_type.score}</div>
+                  <div class="label">${t.visitTypes}</div>
                 </div>
                 <div class="breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.visit_count.score)};">${e.visibility_score.breakdown.visit_count.score}</div>
-                  <div class="label">Volume</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.visit_count.score)};">${e.visibility_score.breakdown.visit_count.score}</div>
+                  <div class="label">${t.volume}</div>
                 </div>
                 <div class="breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.page_status.score)};">${e.visibility_score.breakdown.page_status.score}</div>
-                  <div class="label">Health</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.page_status.score)};">${e.visibility_score.breakdown.page_status.score}</div>
+                  <div class="label">${t.health}</div>
                 </div>
                 <div class="breakdown-item">
-                  <div class="value" style="color: ${l(e.visibility_score.breakdown.url_type.score)};">${e.visibility_score.breakdown.url_type.score}</div>
-                  <div class="label">URL</div>
+                  <div class="value" style="color: ${a(e.visibility_score.breakdown.url_type.score)};">${e.visibility_score.breakdown.url_type.score}</div>
+                  <div class="label">${t.url}</div>
                 </div>
               </div>
             </div>
             <div class="report-section">
-              <h2>Weekly Performance Metrics</h2>
+              <h2>${t.weeklyPerformance}</h2>
               <table>
                 <tr>
-                  <th>Bot Name</th>
-                  <th style="text-align: right;">Visits</th>
+                  <th>${t.botName}</th>
+                  <th style="text-align: right;">${t.visits}</th>
                 </tr>
-                ${e.weekly_stats.map(o=>`
+                ${e.weekly_stats.map(l=>`
                   <tr>
-                    <td class="bot-name">${o.bot_name}</td>
-                    <td class="visits" style="text-align: right;">${o.visits.toLocaleString()}</td>
+                    <td class="bot-name">${l.bot_name}</td>
+                    <td class="visits" style="text-align: right;">${l.visits.toLocaleString()}</td>
                   </tr>
                 `).join("")}
               </table>
             </div>
             <div class="report-section">
-              <h2>Cumulative Statistics</h2>
+              <h2>${t.cumulativeStats}</h2>
               <table>
                 <tr>
-                  <th>Bot Name</th>
-                  <th style="text-align: right;">Total Visits</th>
+                  <th>${t.botName}</th>
+                  <th style="text-align: right;">${t.totalVisits}</th>
                 </tr>
-                ${e.all_time_stats.map(o=>`
+                ${e.all_time_stats.map(l=>`
                   <tr>
-                    <td class="bot-name">${o.bot_name}</td>
-                    <td class="visits" style="text-align: right;">${o.visits.toLocaleString()}</td>
+                    <td class="bot-name">${l.bot_name}</td>
+                    <td class="visits" style="text-align: right;">${l.visits.toLocaleString()}</td>
                   </tr>
                 `).join("")}
               </table>
             </div>
             <div class="closing">
-              Should you require any additional information or have questions regarding this report, please do not hesitate to contact us.
+              ${t.closingLetter}
             </div>
             <div class="signature">
-              Respectfully,<br>
-              LLMagnet AI SEO Optimizer<br>
-              Automated Reporting System
+              ${t.respectfully}<br>
+              ${t.productName}<br>
+              ${t.automatedReporting}
             </div>
           </body>
         </html>
-      `};return a[r]||a.classic};return n.useEffect(()=>{const a=G(x)(H),e=new Blob([a],{type:"text/html"}),o=URL.createObjectURL(e);return P(o),()=>{URL.revokeObjectURL(o)}},[x,p,v]),t.jsx("div",{className:"wrap",style:{maxWidth:"1200px",margin:"auto",paddingTop:"1.5rem",paddingLeft:"1.5rem",paddingRight:"1.5rem"},children:t.jsxs("div",{className:"grid grid-cols-1 lg:grid-cols-2 gap-6",children:[t.jsxs("div",{className:"bg-white p-6",style:{boxShadow:"0px 5.4px 10.79px 0px rgba(0, 0, 0, 0.03)"},children:[t.jsx("h2",{className:"text-xl font-semibold text-gray-900 mb-6",children:i("Email Report Settings",s)}),B?t.jsx(Y,{}):t.jsxs("div",{className:"flex flex-col gap-6",children:[t.jsxs("div",{children:[t.jsx("label",{htmlFor:"report-email",className:"block text-base font-medium text-gray-800 mb-2",children:i("Report Recipients",s)}),t.jsx("p",{className:"text-sm text-gray-500 mb-3",children:i("Add multiple email addresses separated by commas (e.g., admin@example.com, team@example.com)",s)}),t.jsx("input",{id:"report-email",type:"text",value:_,onChange:r=>z(r.target.value),className:"w-full rounded border-solid bg-white px-3 py-2 text-sm !border !border-gray-300 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500",placeholder:"admin@example.com, team@example.com"})]}),t.jsxs("div",{className:"grid grid-cols-2 gap-4",children:[t.jsxs("div",{children:[t.jsx("label",{htmlFor:"report-frequency",className:"block text-base font-medium text-gray-800 mb-2",children:i("Report Frequency",s)}),t.jsxs("select",{id:"report-frequency",value:k,onChange:r=>L(r.target.value),className:"w-full rounded border-solid bg-white px-3 py-2 text-sm !border !border-gray-300 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500",children:[t.jsx("option",{value:"daily",children:i("Daily",s)}),t.jsx("option",{value:"weekly",children:i("Weekly",s)}),t.jsx("option",{value:"monthly",children:i("Monthly",s)}),t.jsx("option",{value:"quarterly",children:i("Quarterly",s)})]})]}),t.jsxs("div",{children:[t.jsx("label",{htmlFor:"report-time",className:"block text-base font-medium text-gray-800 mb-2",children:i("Send Time",s)}),t.jsx("input",{id:"report-time",type:"time",value:R,onChange:r=>T(r.target.value),className:"w-full rounded border-solid bg-white px-3 py-2 text-sm !border !border-gray-300 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500"})]})]}),t.jsxs("div",{children:[t.jsxs("div",{className:"flex items-center gap-2 mb-2",children:[t.jsx("label",{className:"block text-base font-medium text-gray-800",children:i("Company Logo",s)}),!v&&t.jsxs("a",{href:"/wp-admin/admin.php?page=llmagnet-ai-seo-optimizer-pricing",className:"inline-flex items-center gap-1 text-xs py-0.5 px-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full hover:opacity-90 hover:text-white transition-opacity no-underline",children:[t.jsx("svg",{className:"w-3 h-3",fill:"none",viewBox:"0 0 24 24",stroke:"currentColor",children:t.jsx("path",{strokeLinecap:"round",strokeLinejoin:"round",strokeWidth:2,d:"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"})}),i("Enterprise",s)]})]}),t.jsx("p",{className:"text-sm text-gray-500 mb-3",children:i("Add your company logo to email reports. Available for Enterprise users only.",s)}),v?t.jsx("div",{className:"flex items-center gap-4",children:p?t.jsxs("div",{className:"flex items-center gap-3",children:[t.jsx("div",{className:"w-16 h-16 border border-gray-200 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center",children:t.jsx("img",{src:p.url,alt:"Company Logo",className:"max-w-full max-h-full object-contain"})}),t.jsxs("div",{className:"flex flex-col gap-2",children:[t.jsx("button",{onClick:F,className:"text-sm text-purple-600 hover:text-purple-700 font-medium",children:i("Change Logo",s)}),t.jsx("button",{onClick:O,className:"text-sm text-red-500 hover:text-red-600",children:i("Remove",s)})]})]}):t.jsxs("button",{onClick:F,className:"inline-flex items-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-sm text-gray-600 hover:border-purple-400 hover:text-purple-600 transition-colors",children:[t.jsx("svg",{className:"w-5 h-5",fill:"none",viewBox:"0 0 24 24",stroke:"currentColor",children:t.jsx("path",{strokeLinecap:"round",strokeLinejoin:"round",strokeWidth:2,d:"M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"})}),i("Select Logo",s)]})}):t.jsxs("div",{className:"flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-lg border border-gray-200",children:[t.jsx("svg",{className:"w-5 h-5 text-gray-400",fill:"none",viewBox:"0 0 24 24",stroke:"currentColor",children:t.jsx("path",{strokeLinecap:"round",strokeLinejoin:"round",strokeWidth:2,d:"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"})}),t.jsx("span",{className:"text-sm text-gray-500",children:i("Upgrade to Enterprise to add your company logo",s)})]})]}),t.jsxs("div",{className:"border-t border-gray-100 pt-6",children:[t.jsx("h3",{className:"text-base font-medium text-gray-800 mb-2",children:i("Event alerts (opt-in)",s)}),t.jsx("p",{className:"text-sm text-gray-500 mb-4",children:i("Immediate emails when notable AI traffic events occur. Uses the report recipients above.",s)}),t.jsxs("div",{className:"space-y-3",children:[t.jsxs("label",{className:"flex items-start gap-3 text-sm text-gray-700",children:[t.jsx("input",{type:"checkbox",className:"mt-1",checked:f.product_crawled,onChange:r=>y(a=>({...a,product_crawled:r.target.checked}))}),t.jsx("span",{children:i("New product crawled within an hour of publish",s)})]}),t.jsxs("label",{className:"flex items-start gap-3 text-sm text-gray-700",children:[t.jsx("input",{type:"checkbox",className:"mt-1",checked:f.traffic_drop,onChange:r=>y(a=>({...a,traffic_drop:r.target.checked}))}),t.jsx("span",{children:i("Bot traffic drops more than 40% week-over-week",s)})]}),t.jsxs("label",{className:"flex items-start gap-3 text-sm text-gray-700",children:[t.jsx("input",{type:"checkbox",className:"mt-1",checked:f.new_bot_detected,onChange:r=>y(a=>({...a,new_bot_detected:r.target.checked}))}),t.jsx("span",{children:i("A new AI bot type is detected on your site",s)})]})]})]}),t.jsxs("div",{className:"pt-4",children:[t.jsx("button",{onClick:U,disabled:$,className:"inline-flex items-center px-6 py-2.5 text-sm font-medium rounded-lg text-white bg-gray-900 hover:bg-gray-800 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors",children:$?i("Saving...",s):i("Save Settings",s)}),S&&t.jsx("p",{className:`mt-2 text-sm ${S.type==="success"?"text-green-600":"text-red-600"}`,children:S.text})]}),t.jsxs("div",{className:"border-t border-gray-100 pt-6",children:[t.jsx("h3",{className:"text-base font-medium text-gray-800 mb-2",children:i("Send Report Now",s)}),t.jsx("p",{className:"text-sm text-gray-500 mb-4",children:i("Send an analytics report immediately to the recipients above.",s)}),t.jsxs("div",{className:"flex flex-col items-start",children:[t.jsx("button",{onClick:I,disabled:h,className:`inline-block px-6 py-3 bg-gray-900 text-white rounded-full font-medium hover:bg-gray-800 transition-colors ${h?"opacity-70 cursor-not-allowed":""}`,children:h?i("Sending...",s):i("Send Analytics Report Now",s)}),N&&t.jsx("div",{className:`mt-3 p-3 rounded text-sm ${N.type==="success"?"bg-green-50 text-green-700":"bg-red-50 text-red-700"}`,children:N.text})]})]})]})]}),t.jsxs("div",{className:"bg-white p-6",style:{boxShadow:"0px 5.4px 10.79px 0px rgba(0, 0, 0, 0.03)"},children:[t.jsxs("div",{className:"flex justify-between items-center mb-6",children:[t.jsx("h2",{className:"text-xl font-semibold text-gray-900",children:i("Email Template",s)}),t.jsxs("div",{className:"flex items-center gap-2",children:[t.jsx("label",{htmlFor:"template-select",className:"text-sm text-gray-600",children:i("Template:",s)}),t.jsxs("select",{id:"template-select",value:x,onChange:r=>W(r.target.value),className:"rounded border-solid bg-white px-3 py-1.5 text-sm !border !border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500",children:[t.jsx("option",{value:"classic",children:i("Classic",s)}),t.jsx("option",{value:"minimal",children:i("Minimal",s)}),t.jsx("option",{value:"gradient",children:i("Gradient",s)}),t.jsx("option",{value:"professional",children:i("Professional",s)})]})]})]}),t.jsx("div",{className:"rounded overflow-hidden bg-white border border-gray-200",style:{height:"600px"},children:A?t.jsx("iframe",{src:A,className:"w-full h-full border-0",title:"Email Preview",sandbox:"allow-same-origin",style:{minHeight:"600px"}}):t.jsx("div",{className:"flex items-center justify-center h-full",children:t.jsx("p",{className:"text-gray-500",children:i("Loading email preview...",s)})})})]})]})})}X("llmagnetReportsData","Reports");function oe(){var d;const{data:c}=Q("llmagnetReportsData");if(!c)return t.jsx("div",{className:"p-4 text-red-600",children:i("Reports data not found.","llmagnet-llm-txt-generator")});const m=((d=window.wpApiSettings)==null?void 0:d.root)||"",u="llm-analytics/v1";return t.jsx("div",{className:"llms-reports-react-app",style:{position:"relative",backgroundColor:"#F0F0F1"},children:t.jsx(K,{apiRoot:m,apiNamespace:u,isPremium:c.planData.plan_name!=="free"||c.planData.is_trial,planData:c.planData})})}export{oe as ReportsApp};
+      `};return n[r]||n.classic};return c.useEffect(()=>{const t=J(h)(D),n=new Blob([t],{type:"text/html"}),e=URL.createObjectURL(n);return M(e),()=>{URL.revokeObjectURL(e)}},[h,m,y]),o.jsx("div",{className:"wrap",style:{maxWidth:"1200px",margin:"auto",paddingTop:"1.5rem",paddingLeft:"1.5rem",paddingRight:"1.5rem"},children:o.jsxs("div",{className:"grid grid-cols-1 lg:grid-cols-2 gap-6",children:[o.jsxs("div",{className:"bg-white p-6",style:{boxShadow:"0px 5.4px 10.79px 0px rgba(0, 0, 0, 0.03)"},children:[o.jsx("h2",{className:"text-xl font-semibold text-gray-900 mb-6",children:i("Email Report Settings",s)}),O?o.jsx(Q,{}):o.jsxs("div",{className:"flex flex-col gap-6",children:[o.jsxs("div",{children:[o.jsx("label",{htmlFor:"report-email",className:"block text-base font-medium text-gray-800 mb-2",children:i("Report Recipients",s)}),o.jsx("p",{className:"text-sm text-gray-500 mb-3",children:i("Add multiple email addresses separated by commas (e.g., admin@example.com, team@example.com)",s)}),o.jsx("input",{id:"report-email",type:"text",value:k,onChange:r=>A(r.target.value),className:"w-full rounded border-solid bg-white px-3 py-2 text-sm !border !border-gray-300 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500",placeholder:"admin@example.com, team@example.com"})]}),o.jsxs("div",{className:"grid grid-cols-2 gap-4",children:[o.jsxs("div",{children:[o.jsx("label",{htmlFor:"report-frequency",className:"block text-base font-medium text-gray-800 mb-2",children:i("Report Frequency",s)}),o.jsxs("select",{id:"report-frequency",value:j,onChange:r=>T(r.target.value),className:"w-full rounded border-solid bg-white px-3 py-2 text-sm !border !border-gray-300 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500",children:[o.jsx("option",{value:"daily",children:i("Daily",s)}),o.jsx("option",{value:"weekly",children:i("Weekly",s)}),o.jsx("option",{value:"monthly",children:i("Monthly",s)}),o.jsx("option",{value:"quarterly",children:i("Quarterly",s)})]})]}),o.jsxs("div",{children:[o.jsx("label",{htmlFor:"report-time",className:"block text-base font-medium text-gray-800 mb-2",children:i("Send Time",s)}),o.jsx("input",{id:"report-time",type:"time",value:R,onChange:r=>E(r.target.value),className:"w-full rounded border-solid bg-white px-3 py-2 text-sm !border !border-gray-300 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500"})]})]}),o.jsxs("div",{children:[o.jsxs("div",{className:"flex items-center gap-2 mb-2",children:[o.jsx("label",{className:"block text-base font-medium text-gray-800",children:i("Company Logo",s)}),!y&&o.jsxs("a",{href:"/wp-admin/admin.php?page=llmagnet-ai-seo-optimizer-pricing",className:"inline-flex items-center gap-1 text-xs py-0.5 px-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full hover:opacity-90 hover:text-white transition-opacity no-underline",children:[o.jsx("svg",{className:"w-3 h-3",fill:"none",viewBox:"0 0 24 24",stroke:"currentColor",children:o.jsx("path",{strokeLinecap:"round",strokeLinejoin:"round",strokeWidth:2,d:"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"})}),i("Enterprise",s)]})]}),o.jsx("p",{className:"text-sm text-gray-500 mb-3",children:i("Add your company logo to email reports. Available for Enterprise users only.",s)}),y?o.jsx("div",{className:"flex items-center gap-4",children:m?o.jsxs("div",{className:"flex items-center gap-3",children:[o.jsx("div",{className:"w-16 h-16 border border-gray-200 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center",children:o.jsx("img",{src:m.url,alt:i("Company Logo",s),className:"max-w-full max-h-full object-contain"})}),o.jsxs("div",{className:"flex flex-col gap-2",children:[o.jsx("button",{onClick:F,className:"text-sm text-purple-600 hover:text-purple-700 font-medium",children:i("Change Logo",s)}),o.jsx("button",{onClick:I,className:"text-sm text-red-500 hover:text-red-600",children:i("Remove",s)})]})]}):o.jsxs("button",{onClick:F,className:"inline-flex items-center gap-2 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-sm text-gray-600 hover:border-purple-400 hover:text-purple-600 transition-colors",children:[o.jsx("svg",{className:"w-5 h-5",fill:"none",viewBox:"0 0 24 24",stroke:"currentColor",children:o.jsx("path",{strokeLinecap:"round",strokeLinejoin:"round",strokeWidth:2,d:"M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"})}),i("Select Logo",s)]})}):o.jsxs("div",{className:"flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-lg border border-gray-200",children:[o.jsx("svg",{className:"w-5 h-5 text-gray-400",fill:"none",viewBox:"0 0 24 24",stroke:"currentColor",children:o.jsx("path",{strokeLinecap:"round",strokeLinejoin:"round",strokeWidth:2,d:"M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"})}),o.jsx("span",{className:"text-sm text-gray-500",children:i("Upgrade to Enterprise to add your company logo",s)})]})]}),o.jsxs("div",{className:"border-t border-gray-100 pt-6",children:[o.jsx("h3",{className:"text-base font-medium text-gray-800 mb-2",children:i("Event alerts (opt-in)",s)}),o.jsx("p",{className:"text-sm text-gray-500 mb-4",children:i("Immediate emails when notable AI traffic events occur. Uses the report recipients above.",s)}),o.jsxs("div",{className:"space-y-3",children:[o.jsxs("label",{className:"flex items-start gap-3 text-sm text-gray-700",children:[o.jsx("input",{type:"checkbox",className:"mt-1",checked:u.product_crawled,onChange:r=>w(t=>({...t,product_crawled:r.target.checked}))}),o.jsx("span",{children:i("New product crawled within an hour of publish",s)})]}),o.jsxs("label",{className:"flex items-start gap-3 text-sm text-gray-700",children:[o.jsx("input",{type:"checkbox",className:"mt-1",checked:u.traffic_drop,onChange:r=>w(t=>({...t,traffic_drop:r.target.checked}))}),o.jsx("span",{children:i("Bot traffic drops more than 40% week-over-week",s)})]}),o.jsxs("label",{className:"flex items-start gap-3 text-sm text-gray-700",children:[o.jsx("input",{type:"checkbox",className:"mt-1",checked:u.new_bot_detected,onChange:r=>w(t=>({...t,new_bot_detected:r.target.checked}))}),o.jsx("span",{children:i("A new AI bot type is detected on your site",s)})]})]})]}),o.jsxs("div",{className:"pt-4",children:[o.jsx("button",{onClick:U,disabled:N,className:"inline-flex items-center px-6 py-2.5 text-sm font-medium rounded-lg text-white bg-gray-900 hover:bg-gray-800 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors",children:N?i("Saving...",s):i("Save Settings",s)}),z&&o.jsx("p",{className:`mt-2 text-sm ${z.type==="success"?"text-green-600":"text-red-600"}`,children:z.text})]}),o.jsxs("div",{className:"border-t border-gray-100 pt-6",children:[o.jsx("h3",{className:"text-base font-medium text-gray-800 mb-2",children:i("Send Report Now",s)}),o.jsx("p",{className:"text-sm text-gray-500 mb-4",children:i("Send an analytics report immediately to the recipients above.",s)}),o.jsxs("div",{className:"flex flex-col items-start",children:[o.jsx("button",{onClick:H,disabled:f,className:`inline-block px-6 py-3 bg-gray-900 text-white rounded-full font-medium hover:bg-gray-800 transition-colors ${f?"opacity-70 cursor-not-allowed":""}`,children:f?i("Sending...",s):i("Send Analytics Report Now",s)}),L&&o.jsx("div",{className:`mt-3 p-3 rounded text-sm ${L.type==="success"?"bg-green-50 text-green-700":"bg-red-50 text-red-700"}`,children:L.text})]})]})]})]}),o.jsxs("div",{className:"bg-white p-6",style:{boxShadow:"0px 5.4px 10.79px 0px rgba(0, 0, 0, 0.03)"},children:[o.jsxs("div",{className:"flex justify-between items-center mb-6",children:[o.jsx("h2",{className:"text-xl font-semibold text-gray-900",children:i("Email Template",s)}),o.jsxs("div",{className:"flex items-center gap-2",children:[o.jsx("label",{htmlFor:"template-select",className:"text-sm text-gray-600",children:i("Template:",s)}),o.jsxs("select",{id:"template-select",value:h,onChange:r=>G(r.target.value),className:"rounded border-solid bg-white px-3 py-1.5 text-sm !border !border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500",children:[o.jsx("option",{value:"classic",children:i("Classic",s)}),o.jsx("option",{value:"minimal",children:i("Minimal",s)}),o.jsx("option",{value:"gradient",children:i("Gradient",s)}),o.jsx("option",{value:"professional",children:i("Professional",s)})]})]})]}),o.jsx("div",{className:"rounded overflow-hidden bg-white border border-gray-200",style:{height:"600px"},children:P?o.jsx("iframe",{src:P,className:"w-full h-full border-0",title:i("Email Preview",s),sandbox:"allow-same-origin",style:{minHeight:"600px"}}):o.jsx("div",{className:"flex items-center justify-center h-full",children:o.jsx("p",{className:"text-gray-500",children:i("Loading email preview...",s)})})})]})]})})}K("llmagnetReportsData","Reports");function re(){var p;const{data:d}=Z("llmagnetReportsData");if(!d)return o.jsx("div",{className:"p-4 text-red-600",children:i("Reports data not found.","llmagnet-llm-txt-generator")});const g=((p=window.wpApiSettings)==null?void 0:p.root)||"",_="llm-analytics/v1";return o.jsx("div",{className:"llms-reports-react-app",style:{position:"relative",backgroundColor:"#F0F0F1"},children:o.jsx(ee,{apiRoot:g,apiNamespace:_,isPremium:d.planData.plan_name!=="free"||d.planData.is_trial,planData:d.planData})})}export{re as ReportsApp};

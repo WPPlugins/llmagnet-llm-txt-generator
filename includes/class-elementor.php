@@ -171,6 +171,7 @@ class Elementor_Integration {
 		// JS translation files for wp.i18n (__()) strings in the bundle
 		// (improvement plan P2-4.2; harmless until .json files ship).
 		wp_set_script_translations( self::ASSET_HANDLE, 'llmagnet-llm-txt-generator' );
+		I18n_Script_Translations::inject_module_translations();
 	}
 
 	/**

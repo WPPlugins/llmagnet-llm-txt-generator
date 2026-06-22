@@ -32,7 +32,10 @@ class Bot_Registry {
     private static $bots = [
         'ChatGPT' => [
             'type'        => 'user_search_ai',
-            'ua_pattern'  => '/ChatGPT|ChatGPT-User|GPTBot|OpenAI|GPT-4/i',
+            // OAI-SearchBot is listed explicitly so detection does not rely on
+            // the "+https://openai.com/..." URL fragment OpenAI appends to the
+            // UA (the "OpenAI" alternative still covers that fallback path).
+            'ua_pattern'  => '/ChatGPT|ChatGPT-User|GPTBot|OAI-SearchBot|OpenAI|GPT-4/i',
             'utm_pattern' => '.*chatgpt\.com.*',
             'click_row'   => true,
         ],
@@ -62,7 +65,11 @@ class Bot_Registry {
         ],
         'Llama' => [
             'type'        => 'crawler_ai',
-            'ua_pattern'  => '/Llama|Meta-Llama|LlamaBot/i',
+            // meta-externalagent / meta-externalfetcher are Meta's actual AI
+            // crawler UA tokens (the strings already blocked via robots.txt).
+            // Without them the Llama-only pattern never matched real Meta
+            // traffic, so those visits were blocked but never attributed.
+            'ua_pattern'  => '/Llama|Meta-Llama|LlamaBot|meta-externalagent|meta-externalfetcher/i',
             'utm_pattern' => null,
             'click_row'   => false,
         ],
@@ -203,6 +210,7 @@ class Bot_Registry {
     private static $ua_needles = [
         'chatgpt',
         'gptbot',
+        'oai-searchbot',
         'openai',
         'gpt-4',
         'claude',
@@ -216,6 +224,8 @@ class Bot_Registry {
         'sydney',
         'perplexity',
         'llama',
+        'meta-externalagent',
+        'meta-externalfetcher',
         'mistral',
         'grok',
         'xai',

@@ -3,7 +3,7 @@ Contributors: llmagnet
 Tags: llms.txt, AI, SEO, connector, Claude
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 3.4.0
+Stable tag: 3.4.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -198,6 +198,9 @@ No. Core features work on any WordPress site. WooCommerce analytics are availabl
 = How is the Product Visibility Score calculated? =
 It combines Bot Visibility (70%) – how often AI bots visit your product – with Content Quality (30%) – descriptions, tags, categories, and image ALT texts.
 
+= Which languages does the admin interface support? =
+LLMagnet ships bundled translations for the plugin admin dashboard (menus, settings screens, React admin UI, and related notices). Supported locales: **Hebrew** (`he_IL`), **Arabic** (`ar`), and **Spanish (Spain)** (`es_ES`). Set your site language under **Settings → General → Site Language**; WordPress loads the matching translation files automatically. Brand names (LLMagnet) and technical terms (llms.txt, MCP, JSON-LD, product names, and similar) are kept in English. Additional languages can be contributed via the WordPress.org translation project or by adding custom `.mo` and `.json` files to the plugin's `languages/` folder.
+
 = Does the plugin support WordPress multisite? =
 
 No. LLMagnet AI SEO Optimizer is a single-site plugin. It writes llms.txt,
@@ -216,6 +219,12 @@ Please use it on a standalone (single-site) WordPress installation.
 5. Email Reports configuration
 
 == Changelog ==
+
+= 3.4.1 =
+* Bug fix: admin pages (Pages, LLMs.txt, and other lazy-loaded screens) could fail after upgrading with a React "useState" error when the browser served stale JavaScript from cache
+* Bug fix: React admin bundles now append the plugin version to lazy-loaded chunk URLs so caches invalidate on every release
+* Bug fix: a dismissible admin notice prompts a hard refresh after plugin updates when stale assets may still be cached
+* New: bundled admin translations for Hebrew (he_IL), Arabic (ar), and Spanish (Spain, es_ES)
 
 = 3.4.0 =
 * New: AI assistant connectivity via the WordPress Abilities API and an on-plugin MCP server (Claude, ChatGPT, Cursor). MCP and OAuth are now opt-in and disabled by default for security
@@ -288,6 +297,9 @@ Please use it on a standalone (single-site) WordPress installation.
 * Initial release
 
 == Upgrade Notice ==
+
+= 3.4.1 =
+Bug fix release: resolves admin screens failing after upgrade due to cached JavaScript. Hard-refresh your browser (Ctrl+Shift+R) if any page still shows an error.
 
 = 3.4.0 =
 Adds AI assistant connectivity (Abilities API + opt-in MCP/OAuth), a guided onboarding wizard, i18n, and security hardening. Now requires PHP 7.4 or newer.

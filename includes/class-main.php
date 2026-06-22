@@ -35,6 +35,8 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-settings-sanitizer.php'
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-alt-text-manager.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-onboarding.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin-assets.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-react-build-assets.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-i18n-script-translations.php';
 
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-agent-readiness-options.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-well-known.php';
@@ -70,6 +72,7 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-elementor-schema.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin-bar.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-site-health.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-publish-nudge.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-upgrade-notice.php';
 
 // Phase F-E polish: structured drawer recommendations + event-driven alerts.
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-readiness-recommendations.php';
@@ -383,6 +386,13 @@ class Main {
     private $publish_nudge;
 
     /**
+     * Post-upgrade cache-refresh admin notice.
+     *
+     * @var Upgrade_Notice
+     */
+    private $upgrade_notice;
+
+    /**
      * Event-driven email alerts (Phase F-E)
      *
      * @var Event_Alerts
@@ -466,6 +476,9 @@ class Main {
         // Onboarding REST endpoints + state (split from Admin, P2-1.2)
         $this->onboarding = new Onboarding();
         $this->onboarding->init();
+
+        // Direct plugin URLs for Vite ES modules (Elementor Cloud dynamic_asset fix).
+        React_Build_Assets::init();
 
         // React shell enqueue + localize payloads (split from Admin, P2-1.3)
         $this->admin_assets = new Admin_Assets(
@@ -591,6 +604,9 @@ class Main {
 
         $this->publish_nudge = new Publish_Nudge();
         $this->publish_nudge->init();
+
+        $this->upgrade_notice = new Upgrade_Notice();
+        $this->upgrade_notice->init();
 
         $this->event_alerts = new Event_Alerts( $this->analytics );
         $this->event_alerts->init();

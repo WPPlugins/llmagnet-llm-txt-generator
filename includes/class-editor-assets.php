@@ -140,6 +140,8 @@ class Editor_Assets {
 		// see FD-5 for the full i18n sweep; harmless until .json files ship.
 		wp_set_script_translations( self::SCRIPT_HANDLE, 'llmagnet-llm-txt-generator' );
 
+		I18n_Script_Translations::inject_module_translations();
+
 		// Shared build CSS so ScoreBadge / Tailwind utilities render
 		// (preflight is disabled, so editor chrome is unaffected).
 		wp_enqueue_style(

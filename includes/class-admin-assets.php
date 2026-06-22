@@ -842,8 +842,17 @@ class Admin_Assets {
             'llmagnet-admin-shell',
             'llmagnetAdminShell',
             [
-                'wpPage'  => $wp_page,
-                'globals' => $globals,
+                'wpPage'        => $wp_page,
+                'globals'       => $globals,
+                // Direct plugin URLs for lazy-loaded page bundles. Hosts such as
+                // Elementor Cloud serve enqueued scripts via index.php?dynamic_asset=…
+                // which breaks relative dynamic import() resolution in ES modules.
+                'assetsBaseUrl' => React_Build_Assets::js_base_url(),
+                'pageScripts'   => React_Build_Assets::admin_page_scripts(),
+                'sharedChunks'  => [
+                    'bot-traffic-chart' => React_Build_Assets::js_file_url( 'bot-traffic-chart' ),
+                ],
+                'version'       => LLMAGNET_AISEO_VERSION,
             ]
         );
         wp_localize_script(
@@ -858,6 +867,8 @@ class Admin_Assets {
         // JS translation files for wp.i18n (__()) strings in the bundle
         // (improvement plan P2-4.2; harmless until .json files ship).
         wp_set_script_translations( 'llmagnet-admin-shell', 'llmagnet-llm-txt-generator' );
+        // ES modules drop core's inline setLocaleData — inject manually on wp-i18n.
+        I18n_Script_Translations::inject_module_translations();
     }
 
     /**
@@ -879,6 +890,12 @@ class Admin_Assets {
                     'root'  => esc_url_raw( rest_url() ),
                     'nonce' => wp_create_nonce( 'wp_rest' ),
                 ],
+                'assetsBaseUrl' => React_Build_Assets::js_base_url(),
+                'pageScripts'   => React_Build_Assets::admin_page_scripts(),
+                'sharedChunks'  => [
+                    'bot-traffic-chart' => React_Build_Assets::js_file_url( 'bot-traffic-chart' ),
+                ],
+                'version'       => LLMAGNET_AISEO_VERSION,
             ],
             200
         );
