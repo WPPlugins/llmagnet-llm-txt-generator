@@ -1,0 +1,3336 @@
+{
+  "translation-revision-date": "2026-07-07 02:31+0300",
+  "generator": "LLMagnet bin/build-locale-files.py",
+  "source": "assets/react-build/js/admin-shell.js",
+  "domain": "llmagnet-llm-txt-generator",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "llmagnet-llm-txt-generator",
+        "lang": "ja",
+        "plural-forms": "nplurals=1; plural=0;"
+      },
+      "Pages": [
+        "ページ"
+      ],
+      "Bot Analytics": [
+        "ボット分析"
+      ],
+      "Products": [
+        "製品"
+      ],
+      "Reports": [
+        "レポート"
+      ],
+      "LLMs.txt": [
+        "LLMs.txt"
+      ],
+      "Schema JSON-LD": [
+        "Schema JSON-LD"
+      ],
+      "Agent Ready": [
+        "エージェントの準備完了"
+      ],
+      "MCP & AI": [
+        "MCP と AI"
+      ],
+      "Error generating LLMS.txt. Please check server permissions.": [
+        "LLMS.txt の生成中にエラーが発生しました。サーバーの権限を確認してください。"
+      ],
+      "Settings saved successfully.": [
+        "設定が正常に保存されました。"
+      ],
+      "AI visibility score %d of 100": [
+        "AI 可視性スコア %d / 100"
+      ],
+      "AI visibility score not calculated yet": [
+        "AI 可視性スコアはまだ計算されていません"
+      ],
+      "Open LLMagnet to improve this score": [
+        "このスコアを改善するには、LLMagnet を開いてください"
+      ],
+      "Fix": [
+        "修理"
+      ],
+      "Unknown admin page.": [
+        "不明な管理ページ。"
+      ],
+      "Analytics data not found.": [
+        "分析データが見つかりません。"
+      ],
+      "Unknown error": [
+        "不明なエラー"
+      ],
+      "WordPress admin data not found.": [
+        "WordPress 管理データが見つかりません。"
+      ],
+      "Error saving settings:": [
+        "設定の保存中にエラーが発生しました:"
+      ],
+      "Error saving settings. Please try again.": [
+        "設定の保存中にエラーが発生しました。もう一度試してください。"
+      ],
+      "WordPress root directory is not writable. LLMS.txt cannot be generated.": [
+        "WordPress ルート ディレクトリは書き込み可能ではありません。 LLMS.txtを生成できません。"
+      ],
+      "Something went wrong loading Bot Analytics.": [
+        "Bot Analytics の読み込み中に問題が発生しました。"
+      ],
+      "Bot analytics data not found.": [
+        "ボット分析データが見つかりません。"
+      ],
+      "View Full Statistics →": [
+        "完全な統計を表示 →"
+      ],
+      "Bot": [
+        "ボット"
+      ],
+      "Total Visits": [
+        "合計訪問数"
+      ],
+      "Clicks": [
+        "クリック数"
+      ],
+      "CTR": [
+        "CTR"
+      ],
+      "Trend": [
+        "傾向"
+      ],
+      "%s logo": [
+        "%s ロゴ"
+      ],
+      "Last 24 hours": [
+        "過去 24 時間"
+      ],
+      "Last 7 days": [
+        "過去 7 日間"
+      ],
+      "Last 14 days": [
+        "過去 14 日間"
+      ],
+      "Last 30 days": [
+        "過去 30 日間"
+      ],
+      "Last 90 days": [
+        "過去90日間"
+      ],
+      "All time (charts aggregate up to 365 days)": [
+        "常時 (チャートは最大 365 日まで集計)"
+      ],
+      "Custom: %1$s – %2$s": [
+        "カスタム: %1$s – %2$s"
+      ],
+      "Custom range": [
+        "カスタム範囲"
+      ],
+      "Report email address saved successfully.": [
+        "レポートの電子メール アドレスが正常に保存されました。"
+      ],
+      "Failed to save email address.": [
+        "メールアドレスの保存に失敗しました。"
+      ],
+      "Failed to save email address. Please try again.": [
+        "メールアドレスの保存に失敗しました。もう一度試してください。"
+      ],
+      "Analytics report has been sent to your email.": [
+        "分析レポートがメールに送信されました。"
+      ],
+      "Failed to send analytics report.": [
+        "分析レポートの送信に失敗しました。"
+      ],
+      "Failed to send analytics report. Please try again later.": [
+        "分析レポートの送信に失敗しました。後でもう一度試してください。"
+      ],
+      "Premium Feature": [
+        "プレミアム機能"
+      ],
+      "Access to real analytics data is available in the premium version.": [
+        "実際の分析データへのアクセスは、プレミアム バージョンで利用できます。"
+      ],
+      "Upgrade Now": [
+        "今すぐアップグレード"
+      ],
+      "Analytics Reports": [
+        "分析レポート"
+      ],
+      "Report Email Address": [
+        "レポートメールアドレス"
+      ],
+      "Saving...": [
+        "保存中..."
+      ],
+      "Save": [
+        "保存"
+      ],
+      "Sending...": [
+        "送信中..."
+      ],
+      "Send Analytics Report Now": [
+        "今すぐ分析レポートを送信"
+      ],
+      "Select Models": [
+        "モデルの選択"
+      ],
+      "All Models": [
+        "全モデル"
+      ],
+      "%d Models": [
+        "%d モデル"
+      ],
+      "Bot Traffic": [
+        "ボットトラフィック"
+      ],
+      "Available in Plus & Enterprise plans": [
+        "Plus プランと Enterprise プランで利用可能"
+      ],
+      "Upgrade": [
+        "アップグレード"
+      ],
+      "Last 7 Days": [
+        "過去 7 日間"
+      ],
+      "Last 30 Days": [
+        "過去 30 日間"
+      ],
+      "Last 90 Days": [
+        "過去90日間"
+      ],
+      "Custom Range": [
+        "カスタム範囲"
+      ],
+      "Select Date Range": [
+        "日付範囲の選択"
+      ],
+      "Close date picker": [
+        "終了日ピッカー"
+      ],
+      "This Quarter": [
+        "今四半期"
+      ],
+      "This Year": [
+        "今年"
+      ],
+      "From": [
+        "から"
+      ],
+      "To": [
+        "に"
+      ],
+      "Apply Custom Range": [
+        "カスタム範囲の適用"
+      ],
+      "Content length": [
+        "コンテンツの長さ"
+      ],
+      "Heading structure": [
+        "見出し構造"
+      ],
+      "Image ALT coverage": [
+        "画像 ALT カバレッジ"
+      ],
+      "Excerpt": [
+        "抜粋"
+      ],
+      "Tags & categories": [
+        "タグとカテゴリー"
+      ],
+      "Readability": [
+        "可読性"
+      ],
+      "Description length": [
+        "説明の長さ"
+      ],
+      "Tags": [
+        "タグ"
+      ],
+      "Category assigned": [
+        "割り当てられたカテゴリ"
+      ],
+      "Passed": [
+        "合格した"
+      ],
+      "Needs improvement": [
+        "改善が必要"
+      ],
+      "Missing": [
+        "ない"
+      ],
+      "AI bot visibility (70% of score)": [
+        "AI ボットの可視性 (スコアの 70%)"
+      ],
+      "%1$s is worth up to %2$s points of the total score": [
+        "%1$s は合計スコアの最大 %2$s ポイントの価値があります"
+      ],
+      "Recommendations": [
+        "推奨事項"
+      ],
+      "Please fill in both subject and description.": [
+        "件名と説明の両方を入力してください。"
+      ],
+      "Could not send feedback (missing API settings). Please reload the page.": [
+        "フィードバックを送信できませんでした (API 設定がありません)。ページをリロードしてください。"
+      ],
+      "Request failed (%d)": [
+        "リクエストが失敗しました (%d)"
+      ],
+      "Network error. Please try again.": [
+        "ネットワークエラー。もう一度試してください。"
+      ],
+      "Feedback / bugs": [
+        "フィードバック/バグ"
+      ],
+      "Close feedback dialog": [
+        "フィードバックダイアログを閉じる"
+      ],
+      "Thanks — your feedback was sent.": [
+        "ありがとうございます。フィードバックは送信されました。"
+      ],
+      "Subject": [
+        "主題"
+      ],
+      "Have something to say?": [
+        "何か言いたいことはありますか？"
+      ],
+      "Description": [
+        "説明"
+      ],
+      "Describe your request": [
+        "リクエストについて説明してください"
+      ],
+      "We attach technical details (WordPress, PHP, plugin version, your account, and recent debug log if available) to help us reproduce issues.": [
+        "問題の再現に役立つ技術的な詳細 (WordPress、PHP、プラグインのバージョン、アカウント、および最新のデバッグ ログ (可能な場合)) を添付します。"
+      ],
+      "Cancel": [
+        "キャンセル"
+      ],
+      "Sending…": [
+        "送信中…"
+      ],
+      "Submit feedback": [
+        "フィードバックを送信する"
+      ],
+      "Overview": [
+        "概要"
+      ],
+      "Expand menu": [
+        "メニューを展開する"
+      ],
+      "Collapse menu": [
+        "メニューを折りたたむ"
+      ],
+      "News & updates": [
+        "ニュースと最新情報"
+      ],
+      "Updated %s": [
+        "%s を更新しました"
+      ],
+      "Close news drawer": [
+        "ニュースドロワーを閉じる"
+      ],
+      "News feed is not available. Check your connection or": [
+        "ニュースフィードは利用できません。接続を確認するか、"
+      ],
+      "in": [
+        "で"
+      ],
+      "No announcements right now.": [
+        "現在発表はありません。"
+      ],
+      "Update": [
+        "アップデート"
+      ],
+      "Read more": [
+        "続きを読む"
+      ],
+      "Page details": [
+        "ページ詳細"
+      ],
+      "Remove tag": [
+        "タグを削除する"
+      ],
+      "Product details": [
+        "製品詳細"
+      ],
+      "Score not calculated yet": [
+        "スコアはまだ計算されていません"
+      ],
+      "Loading": [
+        "読み込み中"
+      ],
+      "General Settings": [
+        "一般設定"
+      ],
+      "Configure which content should be included in the llms.txt file and associated Markdown exports.": [
+        "llms.txt ファイルおよび関連する Markdown エクスポートにどのコンテンツを含めるかを構成します。"
+      ],
+      "Content Types to Include": [
+        "含めるコンテンツ タイプ"
+      ],
+      "Content Export": [
+        "コンテンツのエクスポート"
+      ],
+      "Include full content (unchecked = excerpt only)": [
+        "完全なコンテンツを含める (チェックを外す = 抜粋のみ)"
+      ],
+      "Time Period": [
+        "期間"
+      ],
+      "Number of days of content to include": [
+        "含めるコンテンツの日数"
+      ],
+      "Number of days of content to include (0 = all content)": [
+        "含めるコンテンツの日数 (0 = すべてのコンテンツ)"
+      ],
+      "Cleanup on Uninstall": [
+        "アンインストール時のクリーンアップ"
+      ],
+      "Delete llms.txt and llms-docs/ directory when plugin is uninstalled": [
+        "プラグインのアンインストール時に llms.txt と llms-docs/ ディレクトリを削除します"
+      ],
+      "Save Changes": [
+        "変更を保存"
+      ],
+      "Success": [
+        "成功"
+      ],
+      "Error": [
+        "エラー"
+      ],
+      "LLMS.txt Status": [
+        "LLMS.txtのステータス"
+      ],
+      "Root Directory:": [
+        "ルートディレクトリ:"
+      ],
+      "Writable": [
+        "書き込み可能"
+      ],
+      "Not Writable": [
+        "書き込み不可"
+      ],
+      "Last Generated:": [
+        "最後に生成されたもの:"
+      ],
+      "Never": [
+        "一度もない"
+      ],
+      "Generating...": [
+        "生成中..."
+      ],
+      "Generate Now": [
+        "今すぐ生成"
+      ],
+      "Failed to load news": [
+        "ニュースの読み込みに失敗しました"
+      ],
+      "Network error": [
+        "ネットワークエラー"
+      ],
+      "News and updates (unread items)": [
+        "ニュースと更新情報 (未読の項目)"
+      ],
+      "News and updates": [
+        "ニュースと最新情報"
+      ],
+      "Content settings data not found.": [
+        "コンテンツ設定データが見つかりません。"
+      ],
+      "No data available": [
+        "利用可能なデータがありません"
+      ],
+      "Dashboard data not found.": [
+        "ダッシュボード データが見つかりません。"
+      ],
+      "Overview data not found.": [
+        "概要データが見つかりません。"
+      ],
+      "Something went wrong loading Pages Analytics.": [
+        "Pages Analytics の読み込み中に問題が発生しました。"
+      ],
+      "Pages data not found.": [
+        "ページデータが見つかりません。"
+      ],
+      "Products data not found.": [
+        "製品データが見つかりません。"
+      ],
+      "WooCommerce Required": [
+        "WooCommerce 必須"
+      ],
+      "Products analytics requires WooCommerce to be installed and activated.": [
+        "製品分析には、WooCommerce をインストールしてアクティブ化する必要があります。"
+      ],
+      "Once WooCommerce is active, you'll be able to track product views, add-to-cart events, and revenue from LLM traffic.": [
+        "WooCommerce がアクティブになると、製品ビュー、カートに追加イベント、LLM トラフィックからの収益を追跡できるようになります。"
+      ],
+      "Reports data not found.": [
+        "レポートデータが見つかりません。"
+      ],
+      "Schema data not loaded.": [
+        "スキーマ データがロードされていません。"
+      ],
+      "System information data not found.": [
+        "システム情報データが見つかりません。"
+      ],
+      "Report settings saved successfully.": [
+        "レポート設定が正常に保存されました。"
+      ],
+      "Failed to save settings.": [
+        "設定の保存に失敗しました。"
+      ],
+      "Failed to save settings. Please try again.": [
+        "設定の保存に失敗しました。もう一度試してください。"
+      ],
+      "Analytics Reports is a premium feature. Please": [
+        "分析レポートはプレミアム機能です。お願いします"
+      ],
+      "upgrade": [
+        "アップグレード"
+      ],
+      "to access this functionality.": [
+        "この機能にアクセスするには、"
+      ],
+      "Email Report Settings": [
+        "電子メールレポート設定"
+      ],
+      "Report Recipients": [
+        "レポートの受信者"
+      ],
+      "Add multiple email addresses separated by commas (e.g., admin@example.com, team@example.com)": [
+        "複数の電子メール アドレスをカンマで区切って追加します (例: admin@example.com、team@example.com)"
+      ],
+      "Report Frequency": [
+        "レポートの頻度"
+      ],
+      "Daily": [
+        "毎日"
+      ],
+      "Weekly": [
+        "毎週"
+      ],
+      "Monthly": [
+        "毎月"
+      ],
+      "Quarterly": [
+        "四半期ごと"
+      ],
+      "Send Time": [
+        "送信時間"
+      ],
+      "Company Logo": [
+        "会社ロゴ"
+      ],
+      "Enterprise": [
+        "企業"
+      ],
+      "Add your company logo to email reports. Available for Enterprise users only.": [
+        "会社のロゴを電子メールレポートに追加します。 Enterprise ユーザーのみが利用できます。"
+      ],
+      "Change Logo": [
+        "ロゴの変更"
+      ],
+      "Remove": [
+        "取り除く"
+      ],
+      "Select Logo": [
+        "ロゴの選択"
+      ],
+      "Upgrade to Enterprise to add your company logo": [
+        "Enterprise にアップグレードして会社のロゴを追加します"
+      ],
+      "Event alerts (opt-in)": [
+        "イベントアラート (オプトイン)"
+      ],
+      "Immediate emails when notable AI traffic events occur. Uses the report recipients above.": [
+        "注目すべき AI トラフィック イベントが発生した場合は、即時にメールを送信します。上記のレポート受信者を使用します。"
+      ],
+      "New product crawled within an hour of publish": [
+        "新商品は公開後 1 時間以内にクロールされました"
+      ],
+      "Bot traffic drops more than 40% week-over-week": [
+        "ボットのトラフィックは前週比 40% 以上減少"
+      ],
+      "A new AI bot type is detected on your site": [
+        "新しい AI ボット タイプがサイトで検出されました"
+      ],
+      "Save Settings": [
+        "設定の保存"
+      ],
+      "Send Report Now": [
+        "今すぐレポートを送信"
+      ],
+      "Send an analytics report immediately to the recipients above.": [
+        "分析レポートを上記の受信者にすぐに送信します。"
+      ],
+      "Email Template": [
+        "メールテンプレート"
+      ],
+      "Template:": [
+        "テンプレート："
+      ],
+      "Classic": [
+        "クラシック"
+      ],
+      "Minimal": [
+        "最小限"
+      ],
+      "Gradient": [
+        "勾配"
+      ],
+      "Professional": [
+        "プロ"
+      ],
+      "Loading email preview...": [
+        "電子メールのプレビューを読み込んでいます..."
+      ],
+      " — physical robots.txt detected": [
+        "— 物理 robots.txt が検出されました"
+      ],
+      "%1$d items included out of %2$d total items": [
+        "合計 %2$d アイテムのうち、%1$d アイテムが含まれています"
+      ],
+      "%1$d of %2$d": [
+        "%1$d/%2$d"
+      ],
+      "%1$s: %2$d visits": [
+        "%1$s: %2$d の訪問数"
+      ],
+      "%d image is missing alt text. Adding descriptive alt text improves accessibility and can help LLMs better understand your images.": [
+        "%d 画像に代替テキストがありません。説明的な代替テキストを追加すると、アクセシビリティが向上し、LLM が画像をより深く理解できるようになります。"
+      ],
+      "%d loaded": [
+        "%d がロードされました"
+      ],
+      "%d missing": [
+        "%d がありません"
+      ],
+      "%d order": [
+        "%d 注文"
+      ],
+      "%d post included": [
+        "%d ポストが含まれています"
+      ],
+      "%d quick fix available": [
+        "%d クイックフィックスが利用可能"
+      ],
+      "%d%% weight": [
+        "%d%% 重み"
+      ],
+      "%s in llms.txt": [
+        "llms.txt の %s"
+      ],
+      "%s%% rate": [
+        "%s%% レート"
+      ],
+      "A complete checklist to optimize your site for ChatGPT, Perplexity, Gemini, and the next generation of search.": [
+        "ChatGPT、Perplexity、Gemini、および次世代の検索に合わせてサイトを最適化するための完全なチェックリスト。"
+      ],
+      "AI Availability Score": [
+        "AI 可用性スコア"
+      ],
+      "AI Search Optimization Checklist": [
+        "AI 検索最適化チェックリスト"
+      ],
+      "AI Visibility: %d": [
+        "AI の可視性: %d"
+      ],
+      "AI readiness fixes": [
+        "AI の準備に関する修正"
+      ],
+      "ATC Rate": [
+        "ATCレート"
+      ],
+      "Access to page analytics data is available in the premium version.": [
+        "ページ分析データへのアクセスは、プレミアム バージョンで利用できます。"
+      ],
+      "Add llms.txt to robots.txt": [
+        "llms.txt を robots.txt に追加します"
+      ],
+      "Add to Cart": [
+        "カートに追加"
+      ],
+      "Add to robots.txt": [
+        "robots.txt に追加"
+      ],
+      "All set. No actionable recommendations right now.": [
+        "すべて準備完了です。現時点では実用的な推奨事項はありません。"
+      ],
+      "Also attach the last lines of my debug.log to help diagnose this issue. The log may contain technical paths or data from other plugins; we mask obvious secrets, but only enable this if you are comfortable sharing it.": [
+        "この問題の診断に役立つように、debug.log の最後の行も添付してください。ログには、他のプラグインからの技術的なパスやデータが含まれる場合があります。明らかな秘密はマスクしますが、共有しても構わない場合にのみこれを有効にします。"
+      ],
+      "Alt Text": [
+        "代替テキスト"
+      ],
+      "An error occurred while generating files.": [
+        "ファイルの生成中にエラーが発生しました。"
+      ],
+      "Anonymous usage analytics, used only to improve LLMagnet. We never collect anything from your site visitors.": [
+        "匿名の使用状況分析。LLMagnet を改善するためにのみ使用されます。当社はサイト訪問者から何も収集しません。"
+      ],
+      "Avg words/sentence": [
+        "平均単語/文"
+      ],
+      "Based on %1$d visits across %2$d pages in the last %3$d days": [
+        "過去 %3$d 日間の %2$d ページにわたる %1$d アクセスに基づく"
+      ],
+      "Bot Impressions": [
+        "ボットのインプレッション"
+      ],
+      "Bot Quality": [
+        "ボットの品質"
+      ],
+      "Bot Summaries": [
+        "ボットの概要"
+      ],
+      "Bot UTM clicks": [
+        "ボットUTMのクリック数"
+      ],
+      "Bot Visibility": [
+        "ボットの可視性"
+      ],
+      "Bot Visits": [
+        "ボットの訪問数"
+      ],
+      "Bot Visits (30 Days)": [
+        "ボットの訪問 (30 日間)"
+      ],
+      "Bot visits will be automatically logged when LLM crawlers access your pages.": [
+        "LLM クローラーがページにアクセスすると、ボットの訪問が自動的に記録されます。"
+      ],
+      "Bot visits will be automatically logged when LLM crawlers access your product pages.": [
+        "LLM クローラーが製品ページにアクセスすると、ボットの訪問が自動的に記録されます。"
+      ],
+      "Bot visits will be automatically logged when LLM crawlers access your site.": [
+        "LLM クローラーがサイトにアクセスすると、ボットの訪問が自動的に記録されます。"
+      ],
+      "Breakdown by Post Type:": [
+        "投稿タイプ別の内訳:"
+      ],
+      "CURRENT FILE SIZE": [
+        "現在のファイルサイズ"
+      ],
+      "CUSTOM INTRO TEXT": [
+        "カスタムイントロテキスト"
+      ],
+      "Card View": [
+        "カードビュー"
+      ],
+      "Categories": [
+        "カテゴリー"
+      ],
+      "Check for first LLM visit": [
+        "最初の LLM 訪問を確認する"
+      ],
+      "Cleanup on uninstall": [
+        "アンインストール時のクリーンアップ"
+      ],
+      "Click on any product to view detailed analytics and optimize content to improve its visibility score.": [
+        "いずれかの製品をクリックすると、詳細な分析が表示され、コンテンツが最適化されて可視性スコアが向上します。"
+      ],
+      "Clicks (30 Days)": [
+        "クリック数 (30 日間)"
+      ],
+      "Combined score based on Bot Visibility (70%) and Content Quality (30%)": [
+        "ボットの可視性 (70%) とコンテンツの品質 (30%) に基づく総合スコア"
+      ],
+      "Content Quality": [
+        "コンテンツの品質"
+      ],
+      "Content Stats": [
+        "コンテンツ統計"
+      ],
+      "Content export options": [
+        "コンテンツのエクスポート オプション"
+      ],
+      "Content optimization score. Based on length, headings, ALT texts, excerpt, tags, and readability.": [
+        "コンテンツ最適化スコア。長さ、見出し、ALT テキスト、抜粋、タグ、読みやすさに基づきます。"
+      ],
+      "Content types to include": [
+        "含めるコンテンツ タイプ"
+      ],
+      "Continue": [
+        "続く"
+      ],
+      "Continue setup": [
+        "セットアップを続行する"
+      ],
+      "Could not load the AI visibility score: %s": [
+        "AI 可視性スコアを読み込めませんでした: %s"
+      ],
+      "Coverage Calculation": [
+        "カバレッジの計算"
+      ],
+      "Crawl Frequency": [
+        "クロール頻度"
+      ],
+      "Crawler activity": [
+        "クローラーアクティビティ"
+      ],
+      "Delete files when plugin is uninstalled": [
+        "プラグインのアンインストール時にファイルを削除する"
+      ],
+      "Describe this image...": [
+        "この画像を説明してください..."
+      ],
+      "Detailed diagnostics require an administrator account.": [
+        "詳細な診断には管理者アカウントが必要です。"
+      ],
+      "Diagnostics": [
+        "診断"
+      ],
+      "Disabled": [
+        "無効"
+      ],
+      "Dismiss notification": [
+        "通知を閉じる"
+      ],
+      "EXCERPTS ONLY": [
+        "抜粋のみ"
+      ],
+      "Edit": [
+        "編集"
+      ],
+      "Email reports": [
+        "電子メールレポート"
+      ],
+      "Enable in Settings": [
+        "設定で有効にする"
+      ],
+      "Enter a custom description for your llms.txt header (leave empty to use site tagline)": [
+        "llms.txt ヘッダーのカスタム説明を入力します (サイトのタグラインを使用するには空のままにしてください)"
+      ],
+      "Error Loading Page": [
+        "ページの読み込みエラー"
+      ],
+      "Error Loading Product": [
+        "製品の読み込みエラー"
+      ],
+      "Excellent": [
+        "素晴らしい"
+      ],
+      "Excerpt / Meta Description": [
+        "抜粋/メタディスクリプション"
+      ],
+      "FULL CONTENT": [
+        "フルコンテンツ"
+      ],
+      "Failed to load analytics data. Please try again later.": [
+        "分析データのロードに失敗しました。後でもう一度試してください。"
+      ],
+      "Failed to load page statistics: %s": [
+        "ページ統計のロードに失敗しました: %s"
+      ],
+      "Failed to load product statistics: %s": [
+        "製品統計のロードに失敗しました: %s"
+      ],
+      "Failed to save email": [
+        "メールの保存に失敗しました"
+      ],
+      "Failed to save email. Please try again.": [
+        "メールの保存に失敗しました。もう一度試してください。"
+      ],
+      "Featured Image": [
+        "注目の画像"
+      ],
+      "File is %sMB. Consider reducing max posts.": [
+        "ファイルは%sMBです。最大投稿数を減らすことを検討してください。"
+      ],
+      "Finish setup to get discovered by AI assistants": [
+        "AI アシスタントによって検出されるようにセットアップを完了します"
+      ],
+      "Fix Missing Alt Text": [
+        "欠落している代替テキストを修正"
+      ],
+      "Fix Now": [
+        "今すぐ修正する"
+      ],
+      "Fixing...": [
+        "修正中..."
+      ],
+      "Formula: (Items in LLMS.txt ÷ Total Items) × 100": [
+        "計算式: (LLMS.txt 内のアイテム数 ÷ アイテム数の合計) × 100"
+      ],
+      "Full content export is off": [
+        "フルコンテンツのエクスポートがオフになっています"
+      ],
+      "Full content or excerpts only": [
+        "全文または抜粋のみ"
+      ],
+      "GENERATE LLMS-FULL.TXT": [
+        "LLMS-FULL.TXT を生成する"
+      ],
+      "GROUP BY CONTENT TYPE": [
+        "コンテンツタイプごとにグループ化"
+      ],
+      "Gallery Images": [
+        "ギャラリー画像"
+      ],
+      "Generate your llms.txt file": [
+        "llms.txt ファイルを生成します"
+      ],
+      "Get Started": [
+        "始めましょう"
+      ],
+      "Get the Checklist": [
+        "チェックリストを入手する"
+      ],
+      "Get weekly AI visibility reports delivered to your inbox so you always know how AI assistants interact with your site.": [
+        "週次の AI 可視性レポートが受信トレイに配信されるため、AI アシスタントがサイトとどのようにやり取りするかを常に把握できます。"
+      ],
+      "Getting started with AI visibility": [
+        "AI の可視化を始める"
+      ],
+      "Go to Dashboard": [
+        "ダッシュボードに移動"
+      ],
+      "Good": [
+        "良い"
+      ],
+      "Great job! Your site is well optimized for AI Search Engines.": [
+        "素晴らしい仕事です！あなたのサイトは AI 検索エンジン用に適切に最適化されています。"
+      ],
+      "Group by content type": [
+        "コンテンツタイプ別にグループ化する"
+      ],
+      "Heading Structure": [
+        "見出し構造"
+      ],
+      "Help improve LLMagnet": [
+        "LLMagnet の改善にご協力ください"
+      ],
+      "Hi %s": [
+        "こんにちは %s"
+      ],
+      "High priority": [
+        "高優先度"
+      ],
+      "How is the score calculated?": [
+        "スコアはどのように計算されますか?"
+      ],
+      "How often AI bots visit this page. Based on crawl frequency, bot quality, and visit count.": [
+        "AI ボットがこのページにアクセスする頻度。クロール頻度、ボットの品質、訪問数に基づきます。"
+      ],
+      "How often AI bots visit this product. Based on crawl frequency, bot quality, and visit count.": [
+        "AI ボットがこの製品を訪問する頻度。クロール頻度、ボットの品質、訪問数に基づきます。"
+      ],
+      "How often AI bots visit your site. More frequent visits mean better visibility.": [
+        "AI ボットがサイトを訪問する頻度。頻繁に訪問するほど、可視性が向上します。"
+      ],
+      "I agree and accept the terms": [
+        "規約に同意して同意します"
+      ],
+      "IMAGES": [
+        "画像"
+      ],
+      "INCLUDE EXCERPTS": [
+        "抜粋を含める"
+      ],
+      "Images & ALT Text": [
+        "画像と代替テキスト"
+      ],
+      "Impressions": [
+        "感想"
+      ],
+      "Include excerpts": [
+        "抜粋を含める"
+      ],
+      "Include images": [
+        "画像を含める"
+      ],
+      "LLM": [
+        "LLM"
+      ],
+      "LLM visit": [
+        "LLM訪問"
+      ],
+      "LLMagnet Dashboard": [
+        "LLMagnet ダッシュボード"
+      ],
+      "LLMs-full.txt (complete content)": [
+        "LLMs-full.txt (完全なコンテンツ)"
+      ],
+      "LLMs-full.txt Preview": [
+        "LLMs-full.txt プレビュー"
+      ],
+      "LLMs.txt Manager": [
+        "LLMs.txt マネージャー"
+      ],
+      "LLMs.txt Preview": [
+        "LLMs.txt プレビュー"
+      ],
+      "LLMs.txt structure settings": [
+        "LLMs.txt 構造体の設定"
+      ],
+      "Load More": [
+        "もっと読み込む"
+      ],
+      "Loading preview...": [
+        "プレビューを読み込んでいます..."
+      ],
+      "Loading score…": [
+        "スコアを読み込み中…"
+      ],
+      "Loading...": [
+        "読み込み中..."
+      ],
+      "Long Description": [
+        "長い説明"
+      ],
+      "MAX POSTS": [
+        "最大投稿数"
+      ],
+      "MAX POSTS PER SECTION": [
+        "セクションごとの最大投稿数"
+      ],
+      "Manage your LLMS.txt file and LLM response settings": [
+        "LLMS.txt ファイルと LLM 応答設定を管理する"
+      ],
+      "Manage your account": [
+        "アカウントを管理する"
+      ],
+      "Max posts for llms-full.txt": [
+        "llms-full.txt の最大投稿数"
+      ],
+      "Max posts per section": [
+        "セクションごとの最大投稿数"
+      ],
+      "Method: %1$s%2$s": [
+        "メソッド: %1$s%2$s"
+      ],
+      "Missing llms.txt reference": [
+        "llms.txt 参照がありません"
+      ],
+      "Models": [
+        "モデル"
+      ],
+      "Monthly Reports": [
+        "月次報告書"
+      ],
+      "Monthly reports are sent to: %s": [
+        "月次レポートの送信先: %s"
+      ],
+      "Needs Attention": [
+        "注意が必要です"
+      ],
+      "Needs Improvement": [
+        "改善が必要"
+      ],
+      "Next": [
+        "次"
+      ],
+      "No AI bot traffic in 30 days": [
+        "30 日間 AI ボットのトラフィックがない"
+      ],
+      "No AI bot visits yet — that is normal on a fresh install. Complete these steps so crawlers can discover your content.": [
+        "AI ボットの訪問はまだありません。これは新規インストールでは正常です。クローラーがコンテンツを検出できるように、次の手順を完了します。"
+      ],
+      "No Bot Visits Yet": [
+        "まだボットの訪問はありません"
+      ],
+      "No LLM bot visits have been recorded yet.": [
+        "LLM ボットの訪問はまだ記録されていません。"
+      ],
+      "No Page Traffic Yet": [
+        "まだページトラフィックがありません"
+      ],
+      "No Product Traffic Yet": [
+        "製品トラフィックはまだありません"
+      ],
+      "No bot data available yet": [
+        "利用可能なボット データはまだありません"
+      ],
+      "No images found for this product. Add images in the WooCommerce product editor.": [
+        "この製品の画像は見つかりませんでした。 WooCommerce 製品エディターに画像を追加します。"
+      ],
+      "No images found in this post.": [
+        "この投稿には画像がありません。"
+      ],
+      "No pages have received bot traffic yet.": [
+        "まだボット トラフィックを受信して​​いるページはありません。"
+      ],
+      "No products have received bot traffic in the selected period.": [
+        "選択した期間中にボット トラフィックを受信した製品はありません。"
+      ],
+      "Not generated yet": [
+        "まだ生成されていません"
+      ],
+      "Of 100": [
+        "100のうち"
+      ],
+      "Open Content Settings": [
+        "コンテンツ設定を開く"
+      ],
+      "Open LLMagnet to fix": [
+        "LLMagnet を開いて修正してください"
+      ],
+      "Open Schema JSON-LD": [
+        "Schema JSON-LD を開く"
+      ],
+      "Open in new tab": [
+        "新しいタブで開く"
+      ],
+      "Open llms-full.txt in new tab": [
+        "新しいタブで llms-full.txt を開きます"
+      ],
+      "Open llms.txt in new tab": [
+        "新しいタブで llms.txt を開きます"
+      ],
+      "Overall": [
+        "全体"
+      ],
+      "Overview Statistics": [
+        "概要統計"
+      ],
+      "Page Health": [
+        "ページの健全性"
+      ],
+      "Page Visibility Score": [
+        "ページ可視性スコア"
+      ],
+      "Page editing and visibility scores are available in Plus and Enterprise plans.": [
+        "ページ編集と可視性スコアは、Plus プランと Enterprise プランで利用できます。"
+      ],
+      "Paragraphs": [
+        "段落"
+      ],
+      "Physical file": [
+        "物理ファイル"
+      ],
+      "Plus Feature": [
+        "プラス機能"
+      ],
+      "Premium feature - Upgrade to enable": [
+        "プレミアム機能 - アップグレードすると有効になります"
+      ],
+      "Privacy": [
+        "プライバシー"
+      ],
+      "Product Descriptions": [
+        "製品説明"
+      ],
+      "Product Visibility Score": [
+        "製品可視性スコア"
+      ],
+      "Product content optimization. Based on descriptions, tags, categories, and image ALT texts.": [
+        "製品コンテンツの最適化。説明、タグ、カテゴリ、画像の ALT テキストに基づきます。"
+      ],
+      "Product editing and visibility scores are available in Plus and Enterprise plans.": [
+        "製品の編集と可視性スコアは、Plus プランと Enterprise プランで利用できます。"
+      ],
+      "Products sorted by bot impressions. %d products tracked.": [
+        "製品をボットのインプレッション順に並べ替えます。 %d 製品が追跡されました。"
+      ],
+      "Purchase Rate": [
+        "購入率"
+      ],
+      "Ratio of content pages vs technical/commercial pages being crawled.": [
+        "クロールされるコンテンツ ページと技術/商業ページの比率。"
+      ],
+      "Read our Privacy Policy": [
+        "当社のプライバシーポリシーを読む"
+      ],
+      "Recalculate score": [
+        "スコアを再計算する"
+      ],
+      "Recommendations actions": [
+        "推奨アクション"
+      ],
+      "Recommended": [
+        "推奨"
+      ],
+      "Reference your llms.txt in robots.txt so AI crawlers can automatically discover and read it.": [
+        "AI クローラーが自動的に検出して読み取ることができるように、robots.txt で llms.txt を参照します。"
+      ],
+      "Refresh preview": [
+        "プレビューを更新する"
+      ],
+      "Regenerating...": [
+        "再生中..."
+      ],
+      "Reload page": [
+        "ページをリロードする"
+      ],
+      "Robots.txt integration": [
+        "Robots.txt の統合"
+      ],
+      "Root directory is not writable. Please check file permissions before generating files.": [
+        "ルート ディレクトリは書き込み可能ではありません。ファイルを生成する前に、ファイルのアクセス許可を確認してください。"
+      ],
+      "SHOW ABOUT SECTION": [
+        "「概要」セクションを表示"
+      ],
+      "SHOW PRODUCT PRICES": [
+        "製品価格を表示"
+      ],
+      "STATUS": [
+        "状態"
+      ],
+      "Save Alt Text": [
+        "代替テキストを保存"
+      ],
+      "Save Email": [
+        "メールの保存"
+      ],
+      "Saved": [
+        "保存されました"
+      ],
+      "Schema health looks low (%1$d/100). JSON-LD helps AI and search engines read your site clearly.": [
+        "スキーマの健全性が低いようです (%1$d/100)。 JSON-LD は、AI と検索エンジンがサイトを明確に読み取るのに役立ちます。"
+      ],
+      "Score scale:": [
+        "スコアスケール:"
+      ],
+      "Select content for llms.txt and Markdown exports.": [
+        "llms.txt および Markdown エクスポートのコンテンツを選択します。"
+      ],
+      "Set up email reports": [
+        "電子メールレポートを設定する"
+      ],
+      "Settings saved": [
+        "設定が保存されました"
+      ],
+      "Setup %1$d/4 complete": [
+        "%1$d/4 のセットアップが完了しました"
+      ],
+      "Short Description": [
+        "簡単な説明"
+      ],
+      "Show about section": [
+        "「概要」セクションを表示"
+      ],
+      "Show product prices": [
+        "製品の価格を表示する"
+      ],
+      "Showing all %d pages": [
+        "すべての %d ページを表示しています"
+      ],
+      "Site Homepage": [
+        "サイトのホームページ"
+      ],
+      "Site coverage in llms.txt": [
+        "llms.txt のサイト カバレッジ"
+      ],
+      "Skip": [
+        "スキップ"
+      ],
+      "Skip for now": [
+        "今のところスキップしてください"
+      ],
+      "Some crawlers use robots.txt to discover llms.txt. Add the reference to improve discovery.": [
+        "一部のクローラーは、robots.txt を使用して llms.txt を検出します。参照を追加して発見を改善します。"
+      ],
+      "Something went wrong loading this screen.": [
+        "この画面の読み込み中に問題が発生しました。"
+      ],
+      "Start setup": [
+        "セットアップを開始する"
+      ],
+      "Step %d": [
+        "ステップ %d"
+      ],
+      "Strengthen structured data (JSON-LD)": [
+        "構造化データの強化 (JSON-LD)"
+      ],
+      "Suggestion": [
+        "提案"
+      ],
+      "Table View": [
+        "テーブルビュー"
+      ],
+      "Test on ChatGPT": [
+        "ChatGPT でテストする"
+      ],
+      "Test your setup by asking ChatGPT about your site. This verifies everything is working correctly.": [
+        "サイトについて ChatGPT に質問して、設定をテストします。これにより、すべてが正しく動作していることが確認されます。"
+      ],
+      "The Ultimate AI Search Optimization Checklist": [
+        "究極の AI 検索最適化チェックリスト"
+      ],
+      "This step is complete. Let's continue.": [
+        "このステップは完了です。続けてみましょう。"
+      ],
+      "Total Revenue": [
+        "総収益"
+      ],
+      "Total Score": [
+        "合計スコア"
+      ],
+      "Total number of bot visits in the analysis period.": [
+        "分析期間中のボット訪問の合計数。"
+      ],
+      "Total visits: %s": [
+        "合計訪問数: %s"
+      ],
+      "Total:": [
+        "合計："
+      ],
+      "Track LLM bot traffic to your WooCommerce products and measure conversions.": [
+        "WooCommerce 製品への LLM ボット トラフィックを追跡し、コンバージョンを測定します。"
+      ],
+      "Track LLM bot visits and engagement with your content.": [
+        "LLM ボットの訪問とコンテンツへの関与を追跡します。"
+      ],
+      "Track impressions, clicks, CTR and real AI bot traffic.": [
+        "インプレッション、クリック、CTR、および実際の AI ボット トラフィックを追跡します。"
+      ],
+      "Traffic Volume": [
+        "交通量"
+      ],
+      "Traffic in the last 30 days": [
+        "過去 30 日間のトラフィック"
+      ],
+      "Trial": [
+        "トライアル"
+      ],
+      "Try Again": [
+        "もう一度やり直してください"
+      ],
+      "Turn on Full Content to provide richer context to AI crawlers in your exported content.": [
+        "[フル コンテンツ] をオンにすると、エクスポートされたコンテンツ内の AI クローラーにより豊富なコンテキストが提供されます。"
+      ],
+      "Type of AI bots visiting. User-facing AI (ChatGPT, Perplexity) are valued higher.": [
+        "訪問する AI ボットの種類。ユーザー向け AI (ChatGPT、Perplexity) の方が高く評価されます。"
+      ],
+      "Type: %s image": [
+        "タイプ: %s 画像"
+      ],
+      "UTM Clicks": [
+        "UTM クリック数"
+      ],
+      "Unlock Full AI": [
+        "完全な AI のロックを解除する"
+      ],
+      "Upgrade to Pro": [
+        "プロにアップグレード"
+      ],
+      "Upgrade to see this bot": [
+        "このボットを表示するにはアップグレードしてください"
+      ],
+      "View LLMS.txt": [
+        "LLMS.txt を表示する"
+      ],
+      "View all": [
+        "すべて見る"
+      ],
+      "View scan & recommendations": [
+        "スキャンと推奨事項を表示する"
+      ],
+      "View score breakdown": [
+        "スコアの内訳を表示する"
+      ],
+      "View which pages on your site have received traffic from LLM bots.": [
+        "サイト上のどのページが LLM ボットからトラフィックを受信したかを表示します。"
+      ],
+      "Visibility Score": [
+        "可視性スコア"
+      ],
+      "Visibility Score Breakdown": [
+        "可視性スコアの内訳"
+      ],
+      "Wait for the first AI bot crawl (usually 24–72 hours)": [
+        "最初の AI ボット クロールを待ちます (通常は 24 ～ 72 時間)"
+      ],
+      "Waiting for your first LLM visit...": [
+        "LLM の最初の訪問を待っています..."
+      ],
+      "Warning:": [
+        "警告："
+      ],
+      "We attach basic technical details (WordPress, PHP, plugin version, your account) to help us reproduce issues.": [
+        "問題の再現に役立つように、基本的な技術的な詳細 (WordPress、PHP、プラグインのバージョン、アカウント) を添付します。"
+      ],
+      "We have not detected AI bot visits yet. Publish more crawlable content and regenerate llms.txt.": [
+        "AI ボットの訪問はまだ検出されていません。さらにクロール可能なコンテンツを公開し、llms.txt を再生成します。"
+      ],
+      "We're thrilled to have you here. LLMagnet helps you create powerful, AI-powered forms that turn feedback into actionable insights. Let's get you set up.": [
+        "皆様にお集まりいただけることを大変うれしく思っております。 LLMagnet は、フィードバックを実用的な洞察に変える、AI を活用した強力なフォームの作成に役立ちます。セットアップをしましょう。"
+      ],
+      "Weekly AI visibility reports show exactly how LLMs engage with your site. Save your email now — reports activate automatically the moment you go Pro.": [
+        "毎週の AI 可視性レポートには、LLM がサイトにどのように関わっているかが正確に示されます。今すぐメールを保存してください。Pro に移行するとレポートが自動的に有効になります。"
+      ],
+      "Welcome": [
+        "いらっしゃいませ"
+      ],
+      "Welcome to LLMagnet": [
+        "LLMagnet へようこそ"
+      ],
+      "When off, this content is left out of llms.txt, llms-full.txt and the markdown docs.": [
+        "オフにすると、このコンテンツは llms.txt、llms-full.txt、およびマークダウン ドキュメントから除外されます。"
+      ],
+      "Whether crawled pages are still accessible and published.": [
+        "クロールされたページが引き続きアクセス可能で公開できるかどうか。"
+      ],
+      "WooCommerce product analytics is available in the Plus and Enterprise plans.": [
+        "WooCommerce 製品分析は、Plus プランと Enterprise プランで利用できます。"
+      ],
+      "WordPress filter (virtual)": [
+        "WordPress フィルター (仮想)"
+      ],
+      "Words": [
+        "言葉"
+      ],
+      "You can change this email in the settings section below.": [
+        "このメールは以下の設定セクションで変更できます。"
+      ],
+      "You have unsaved changes — save to refresh the score.": [
+        "未保存の変更があります。スコアを更新するには保存してください。"
+      ],
+      "You haven't started setup yet": [
+        "まだセットアップを開始していません"
+      ],
+      "You're all set!": [
+        "準備は完了です!"
+      ],
+      "You're doing well, but there's room for improvement.": [
+        "順調に進んでいますが、改善の余地があります。"
+      ],
+      "You're missing opportunities to reach users through AI Search Engines.": [
+        "AI 検索エンジンを通じてユーザーにリーチする機会を逃しています。"
+      ],
+      "Your AI visibility is live. LLMagnet is now working to get your site discovered by AI assistants.": [
+        "AI の可視性はライブです。 LLMagnet は現在、AI アシスタントによってサイトが検出されるよう取り組んでいます。"
+      ],
+      "Your AI visibility journey starts here": [
+        "AI 可視化の旅はここから始まります"
+      ],
+      "Your llms.txt file helps AI assistants understand and reference your site content. Generate it with one click.": [
+        "llms.txt ファイルは、AI アシスタントがサイトのコンテンツを理解して参照するのに役立ちます。ワンクリックで生成します。"
+      ],
+      "Your llms.txt file is not available yet, so AI crawlers may miss your content.": [
+        "llms.txt ファイルはまだ利用できないため、AI クローラーがコンテンツを見逃す可能性があります。"
+      ],
+      "llms.txt": [
+        "llms.txt"
+      ],
+      "robots.txt updated with llms.txt reference.": [
+        "robots.txt が llms.txt 参照で更新されました。"
+      ],
+      "there": [
+        "そこには"
+      ],
+      " (or use Elementor page settings for page-specific markup)": [
+        "(またはページ固有のマークアップには Elementor ページ設定を使用します)"
+      ],
+      " Link also in your email.": [
+        "メール内にもリンクを貼ってください。"
+      ],
+      " · Last ping: %1$d URL(s), HTTP %2$d": [
+        "· 最後の ping: %1$d URL(s)、HTTP %2$d"
+      ],
+      "%1$d (%2$d read / %3$d write)": [
+        "%1$d (%2$d 読み取り / %3$d 書き込み)"
+      ],
+      "%1$d characters (consider shortening)": [
+        "%1$d 文字 (短縮を考慮してください)"
+      ],
+      "%1$d characters (recommended: 120-160)": [
+        "%1$d 文字 (推奨: 120 ～ 160)"
+      ],
+      "%1$d characters (recommended: 150-300)": [
+        "%1$d 文字 (推奨: 150 ～ 300)"
+      ],
+      "%1$d characters (recommended: 50-125)": [
+        "%1$d 文字 (推奨: 50 ～ 125)"
+      ],
+      "%1$d characters (recommended: 500-2000)": [
+        "%1$d 文字 (推奨: 500 ～ 2000)"
+      ],
+      "%1$d characters — Optimal": [
+        "%1$d 文字 - 最適"
+      ],
+      "%1$d characters ✓": [
+        "%1$d 文字 ✓"
+      ],
+      "%1$d image found without media library attachment. Edit ALT text in the WordPress editor.": [
+        "メディア ライブラリが添付されていない %1$d イメージが見つかりました。 WordPress エディターで ALT テキストを編集します。"
+      ],
+      "%1$d tools (%2$d read / %3$d write)": [
+        "%1$d ツール (%2$d 読み取り / %3$d 書き込み)"
+      ],
+      "%1$d tools from the shared registry. Anonymous callers can reach %2$d in Public content mode and %3$d in Public read mode.": [
+        "共有レジストリからの %1$d ツール。匿名の呼び出し元は、パブリック コンテンツ モードでは %2$d に、パブリック読み取りモードでは %3$d にアクセスできます。"
+      ],
+      "%1$s is active. Page caches that ignore the Vary: Accept header can serve markdown to regular visitors. Exclude this site from full-page caching for negotiated responses, or keep this off and rely on .md URLs.": [
+        "%1$s はアクティブです。 Vary: Accept ヘッダーを無視するページ キャッシュは、通常の訪問者にマークダウンを提供できます。ネゴシエートされた応答のフルページ キャッシュからこのサイトを除外するか、これをオフにして .md URLs に依存します。"
+      ],
+      "%1$s total visits across %2$d pages": [
+        "%1$s 件の %2$d ページにわたる合計訪問数"
+      ],
+      "%1$s visits across %2$d pages": [
+        "%2$d ページにわたる %1$s アクセス数"
+      ],
+      "%1$s visits • %2$d pages": [
+        "%1$s の訪問数 • %2$d ページ"
+      ],
+      "%1$s — Click to hide": [
+        "%1$s — クリックして非表示にします"
+      ],
+      "%1$s — Click to show": [
+        "%1$s — クリックして表示"
+      ],
+      "%d URL scanned — all published pages, recent posts, and products.": [
+        "%d URL がスキャンされました — すべての公開されたページ、最近の投稿、および製品。"
+      ],
+      "%d character": [
+        "%d 文字"
+      ],
+      "%d image selected successfully!": [
+        "%d 画像が正常に選択されました。"
+      ],
+      "%d post": [
+        "%d の投稿"
+      ],
+      "%d product": [
+        "%d 製品"
+      ],
+      "%d to improve": [
+        "%d を改善します"
+      ],
+      "%d%% of score": [
+        "スコアの %d%%"
+      ],
+      "%s Analytics": [
+        "%s 分析"
+      ],
+      "%s Visits": [
+        "%s 訪問数"
+      ],
+      "%s handles JSON-LD": [
+        "%s は JSON-LD を処理します"
+      ],
+      "%s%% have image ALT": [
+        "%s%% には画像 ALT があります"
+      ],
+      "%s%% have short descriptions": [
+        "%s%% には短い説明があります"
+      ],
+      "%s%% missing tags": [
+        "%s%% タグがありません"
+      ],
+      "(+1 legacy token)": [
+        "(+1 レガシートークン)"
+      ],
+      "(or a project's": [
+        "(またはプロジェクトの"
+      ],
+      "A sampled audit (homepage + a few representative pages) scores your site across 7 domains of agent-readiness standards and shows exactly what to fix — much of it with one click.": [
+        "サンプリングされた監査 (ホームページ + いくつかの代表的なページ) では、エージェントの対応基準の 7 つのドメインにわたってサイトのスコアが付けられ、修正すべき箇所が正確に示され、そのほとんどがワンクリックで修正されます。"
+      ],
+      "AI Integrations": [
+        "AIの統合"
+      ],
+      "AI SEO Optimizer": [
+        "AI SEO オプティマイザー"
+      ],
+      "AI Visibility Report": [
+        "AI可視化レポート"
+      ],
+      "AI assistants can connect to this site over the Model Context Protocol.": [
+        "AI アシスタントは、モデル コンテキスト プロトコルを介してこのサイトに接続できます。"
+      ],
+      "AI clients": [
+        "AIクライアント"
+      ],
+      "AI input": [
+        "AI入力"
+      ],
+      "AI training": [
+        "AIトレーニング"
+      ],
+      "AI → Revenue Funnel": [
+        "AI → 収益ファネル"
+      ],
+      "Abilities API": [
+        "Abilities API"
+      ],
+      "Access mode": [
+        "アクセスモード"
+      ],
+      "Access tokens": [
+        "アクセストークン"
+      ],
+      "Action": [
+        "アクション"
+      ],
+      "Actions": [
+        "アクション"
+      ],
+      "Active": [
+        "アクティブ"
+      ],
+      "Active API Tokens": [
+        "アクティブな API トークン"
+      ],
+      "Activity log": [
+        "アクティビティログ"
+      ],
+      "Actor": [
+        "俳優"
+      ],
+      "Add": [
+        "追加"
+      ],
+      "Add H2 and H3 headings to structure your content for better readability and SEO.": [
+        "H2 および H3 見出しを追加してコンテンツを構造化し、読みやすさと SEO を向上させます。"
+      ],
+      "Add New Images": [
+        "新しい画像を追加する"
+      ],
+      "Add a product to the WooCommerce cart (write action, opted in)": [
+        "WooCommerce カートに製品を追加します (書き込みアクション、オプトイン)"
+      ],
+      "Add a short excerpt that describes this page...": [
+        "このページを説明する短い抜粋を追加..."
+      ],
+      "Add descriptive ALT text...": [
+        "説明的な ALT テキストを追加..."
+      ],
+      "Add more tags (3-8 recommended)": [
+        "さらにタグを追加します (3 ～ 8 個を推奨)"
+      ],
+      "Add products to see readiness insights.": [
+        "製品を追加して、準備状況に関する洞察を確認します。"
+      ],
+      "Add social profile": [
+        "ソーシャルプロフィールを追加"
+      ],
+      "Add tag...": [
+        "タグを追加..."
+      ],
+      "Add the snippet to": [
+        "スニペットを追加する"
+      ],
+      "Add your address to output LocalBusiness schema with a PostalAddress block. Available for all site types.": [
+        "PostalAddress ブロックを使用して、出力 LocalBusiness スキーマに住所を追加します。すべてのサイト タイプで利用可能です。"
+      ],
+      "After text": [
+        "テキストの後"
+      ],
+      "After text response": [
+        "テキスト応答後"
+      ],
+      "Agent response": [
+        "エージェントの応答"
+      ],
+      "Agent-Ready Score": [
+        "エージェント対応スコア"
+      ],
+      "Agent-Ready Score %1$d out of 100": [
+        "Agent-Ready スコア %1$d (100 点中)"
+      ],
+      "Agent-readiness features": [
+        "エージェント対応機能"
+      ],
+      "All (%d)": [
+        "すべて (%d)"
+      ],
+      "All MCP requests are rejected while the server is disabled.": [
+        "サーバーが無効になっている間は、すべての MCP 要求が拒否されます。"
+      ],
+      "All good": [
+        "大丈夫です"
+      ],
+      "All-Time Bot Visits": [
+        "ボットの常時訪問数"
+      ],
+      "All-Time Statistics": [
+        "常時の統計"
+      ],
+      "All-Time Total": [
+        "歴代合計"
+      ],
+      "An error occurred while uploading the image.": [
+        "画像のアップロード中にエラーが発生しました。"
+      ],
+      "Analytics tools (scores, bot traffic) are not exposed in Public content mode. They require Public read mode — which makes them readable by anyone — or future OAuth support.": [
+        "分析ツール (スコア、ボット トラフィック) は、パブリック コンテンツ モードでは公開されません。これらには、誰でも読み取れるようにするパブリック読み取りモード、または将来の OAuth サポートが必要です。"
+      ],
+      "Analytics tools in ChatGPT require Public read mode (with its warning) or OAuth support planned for a later release.": [
+        "ChatGPT の分析ツールには、パブリック読み取りモード (警告あり) または今後のリリースで予定されている OAuth のサポートが必要です。"
+      ],
+      "Analytics unavailable": [
+        "分析が利用できない"
+      ],
+      "Analyzing pages…": [
+        "ページを分析中…"
+      ],
+      "Anyone can read your published content via MCP (search, markdown, site info). Enables no-auth clients like ChatGPT connectors.": [
+        "公開されたコンテンツは誰でも MCP 経由で読むことができます (検索、マークダウン、サイト情報)。 ChatGPT コネクタのような非認証クライアントを有効にします。"
+      ],
+      "Anyone on the internet will be able to read this site's AI analytics — visibility scores, bot traffic, and recommendations — without authentication.": [
+        "インターネット上の誰もが、認証なしでこのサイトの AI 分析 (可視性スコア、ボット トラフィック、推奨事項) を読むことができます。"
+      ],
+      "Anyone on the internet will be able to read this site\\u2019s AI analytics (scores, bot traffic, recommendations).": [
+        "インターネット上の誰もがこのサイトの AI 分析 (スコア、ボット トラフィック、推奨事項) を読むことができます。"
+      ],
+      "Anyone will be able to read your published content via MCP — the same data search engines already see. Analytics tools stay private, and write tools still require an authenticated read/write token.": [
+        "公開されたコンテンツは誰でも MCP 経由で読むことができます。これは、データ検索エンジンがすでに認識しているものと同じです。分析ツールは非公開のままであり、書き込みツールには引き続き認証された読み取り/書き込みトークンが必要です。"
+      ],
+      "Attach an image that will be displayed with responses from all Large Language Models (ChatGPT, Claude, Gemini, GPT-4, etc.) and included in the llms.txt file.": [
+        "すべての大規模言語モデル (ChatGPT、Claude、Gemini、GPT-4 など) からの応答とともに表示され、llms.txt ファイルに含まれる画像を添付します。"
+      ],
+      "Attach multiple images that will be displayed with responses from all Large Language Models (ChatGPT, Claude, Gemini, GPT-4, etc.) and included in the llms.txt file.": [
+        "すべての大規模言語モデル (ChatGPT、Claude、Gemini、GPT-4 など) からの応答とともに表示され、llms.txt ファイルに含まれる複数の画像を添付します。"
+      ],
+      "Attention": [
+        "注意"
+      ],
+      "Audit your site against current agent-readiness standards and fix the gaps — discovery files, machine-readable content, WebMCP, and security headers.": [
+        "現在のエージェント対応標準に照らしてサイトを監査し、検出ファイル、機械可読コンテンツ、WebMCP、セキュリティ ヘッダーなどのギャップを修正します。"
+      ],
+      "Auditing your site…": [
+        "サイトを監査しています…"
+      ],
+      "Auth header:": [
+        "認証ヘッダー:"
+      ],
+      "Auth: tokens + legacy, Application Passwords": [
+        "認証: トークン + レガシー、アプリケーション パスワード"
+      ],
+      "Auth: tokens, Application Passwords": [
+        "認証: トークン、アプリケーションパスワード"
+      ],
+      "Authentication is required by default. Token secrets are hashed at rest (SHA-256) and shown exactly once. New tokens are read-only unless you choose otherwise, and write tools always require a read/write token regardless of access mode.": [
+        "デフォルトでは認証が必要です。トークン シークレットは保存時にハッシュされ (SHA-256)、1 回だけ表示されます。新しいトークンは、特に選択しない限り読み取り専用であり、書き込みツールはアクセス モードに関係なく、常に読み取り/書き込みトークンを必要とします。"
+      ],
+      "Automated Reporting System": [
+        "自動報告システム"
+      ],
+      "Available (WordPress %1$s) — %2$d LLMagnet abilities registered under the": [
+        "利用可能 (WordPress %1$s) — %2$d LLMagnet 機能は、"
+      ],
+      "Available on Plus and Enterprise (or trial).": [
+        "Plus および Enterprise (または試用版) で利用可能です。"
+      ],
+      "Available — %d abilities registered": [
+        "利用可能 — %d 能力が登録されています"
+      ],
+      "Avg Product Visibility": [
+        "製品の平均可視性"
+      ],
+      "Before text": [
+        "本文の前"
+      ],
+      "Before text response": [
+        "テキスト返信前"
+      ],
+      "Blog / publisher": [
+        "ブログ/発行者"
+      ],
+      "Bot Name": [
+        "ボット名"
+      ],
+      "Bot Product Views": [
+        "ボット製品ビュー"
+      ],
+      "Bot Views": [
+        "ボットビュー"
+      ],
+      "Bot Visits for the Week of %s": [
+        "%s 週のボット訪問数"
+      ],
+      "Bot visits to products will appear here.": [
+        "製品へのボットの訪問がここに表示されます。"
+      ],
+      "Bot visits will appear here once crawlers access your pages.": [
+        "クローラーがページにアクセスすると、ボットの訪問がここに表示されます。"
+      ],
+      "Brand or organization name": [
+        "ブランドまたは組織名"
+      ],
+      "Brief product summary shown in listings...": [
+        "リストに表示される製品の簡単な概要..."
+      ],
+      "Business / organization": [
+        "事業・組織"
+      ],
+      "Canonical fill (only without an SEO plugin)": [
+        "正規フィル (SEO プラグインを使用しない場合のみ)"
+      ],
+      "Categories are managed in the WooCommerce product editor": [
+        "カテゴリは WooCommerce 製品エディターで管理されます"
+      ],
+      "Categories are managed in the WordPress post editor": [
+        "カテゴリは WordPress 投稿エディターで管理されます"
+      ],
+      "Change Image": [
+        "画像の変更"
+      ],
+      "ChatGPT connects and gets your tools. Revoke anytime from the Access tokens / Connections card below.": [
+        "ChatGPT は接続してツールを取得します。以下のアクセス トークン/接続カードからいつでも取り消すことができます。"
+      ],
+      "ChatGPT custom connectors can't send a Bearer header, so they use OAuth instead. This server now runs its own OAuth 2.1 sign-in, so you can connect privately — no need to make any content public. You stay in control: you approve the connection on a consent screen and can revoke it anytime.": [
+        "ChatGPT カスタム コネクタは Bearer ヘッダーを送信できないため、代わりに OAuth を使用します。このサーバーは独自の OAuth 2.1 サインインを実行するため、コンテンツを公開する必要がなく、プライベートに接続できます。接続は同意画面で承認し、いつでも取り消すことができます。"
+      ],
+      "ChatGPT custom connectors don't support custom headers, so Bearer tokens can't be used. Connectors require OAuth (currently turned off for this server — enable it in settings to connect privately) or no-auth. Deep-research connectors also need search/fetch-style tools — this server ships search_content and get_content_markdown for exactly that. ✔": [
+        "ChatGPT カスタム コネクタはカスタム ヘッダーをサポートしていないため、Bearer トークンは使用できません。コネクタには OAuth (このサーバーでは現在オフになっています。プライベート接続するには設定で有効にします)、または認証なしが必要です。ディープリサーチ コネクタには、検索/フェッチ スタイルのツールも必要です。このサーバーには、まさにそのために search_content と get_content_markdown が付属しています。 ✔"
+      ],
+      "ChatGPT gets the content and site-info tools (published, public data only).": [
+        "ChatGPT は、コンテンツおよびサイト情報ツール (公開された、公開データのみ) を取得します。"
+      ],
+      "Choose bot models to show data": [
+        "データを表示するボット モデルを選択してください"
+      ],
+      "City": [
+        "市"
+      ],
+      "Click": [
+        "クリック"
+      ],
+      "Click the": [
+        "をクリックします。"
+      ],
+      "Clients using": [
+        "を使用しているクライアント"
+      ],
+      "Close dialog": [
+        "ダイアログを閉じる"
+      ],
+      "Coming soon": [
+        "近日公開"
+      ],
+      "Connect AI assistants to this site over the Model Context Protocol — analytics, content, and llms.txt tools from one endpoint.": [
+        "AI アシスタントをモデル コンテキスト プロトコル (分析、コンテンツ、llms.txt ツール) を介してこのサイトに 1 つのエンドポイントから接続します。"
+      ],
+      "Connect your AI client": [
+        "AI クライアントを接続する"
+      ],
+      "Consider reducing tags (3-8 recommended)": [
+        "タグを減らすことを検討してください (3 ～ 8 個を推奨)"
+      ],
+      "Content": [
+        "コンテンツ"
+      ],
+      "Content negotiation (Accept: text/markdown)": [
+        "コンテンツネゴシエーション (受け入れ: テキスト/マークダウン)"
+      ],
+      "Content-Signal": [
+        "コンテンツ信号"
+      ],
+      "Copied": [
+        "コピーされました"
+      ],
+      "Copy": [
+        "コピー"
+      ],
+      "Copy config": [
+        "構成をコピーする"
+      ],
+      "Copy for Elementor": [
+        "Elementor のコピー"
+      ],
+      "Copy prompt with token": [
+        "トークンを含むプロンプトをコピー"
+      ],
+      "Copy setup prompt": [
+        "コピー設定プロンプト"
+      ],
+      "Copy the schema below (use": [
+        "以下のスキーマをコピーします (使用"
+      ],
+      "Copy this prompt and paste it into %1$s. The agent will create the config, connect to this site, and verify the tools — no manual editing needed.": [
+        "このプロンプトをコピーして、%1$s に貼り付けます。エージェントは構成を作成し、このサイトに接続し、ツールを確認します。手動で編集する必要はありません。"
+      ],
+      "Copy with script": [
+        "スクリプトでコピーする"
+      ],
+      "Copy with token": [
+        "トークンを使用してコピーする"
+      ],
+      "Copy your new token now —": [
+        "新しいトークンを今すぐコピーします —"
+      ],
+      "Copy-paste configs pre-filled with this site's MCP endpoint.": [
+        "このサイトの MCP エンドポイントが事前に入力されている構成をコピーして貼り付けます。"
+      ],
+      "Could not generate": [
+        "生成できませんでした"
+      ],
+      "Could not generate PDF.": [
+        "PDF を生成できませんでした。"
+      ],
+      "Could not load MCP status: %s": [
+        "MCP ステータスをロードできませんでした: %s"
+      ],
+      "Could not publish": [
+        "公開できませんでした"
+      ],
+      "Country code": [
+        "国コード"
+      ],
+      "Create a read token below.": [
+        "以下の読み取りトークンを作成します。"
+      ],
+      "Create a read token in the Access tokens card below.": [
+        "以下のアクセス トークン カードで読み取りトークンを作成します。"
+      ],
+      "Create access token": [
+        "アクセストークンの作成"
+      ],
+      "Create named token": [
+        "名前付きトークンを作成する"
+      ],
+      "Create token": [
+        "トークンの作成"
+      ],
+      "Created": [
+        "作成されました"
+      ],
+      "Cumulative Statistics": [
+        "累積統計"
+      ],
+      "Current Image": [
+        "現在のイメージ"
+      ],
+      "Current Images (%d)": [
+        "現在の画像 (%d)"
+      ],
+      "Dear Administrator,": [
+        "親愛なる管理者様"
+      ],
+      "Delete legacy token": [
+        "レガシートークンを削除する"
+      ],
+      "Delete legacy token?": [
+        "レガシートークンを削除しますか?"
+      ],
+      "Detailed findings and one-click fixes are a Pro feature": [
+        "詳細な検出結果とワンクリック修正は Pro の機能です"
+      ],
+      "Detailed product description with features, benefits, specifications...": [
+        "機能、利点、仕様を含む詳細な製品説明..."
+      ],
+      "Detected": [
+        "検出されました"
+      ],
+      "Detected — LLMagnet abilities are also reachable through the adapter's endpoint with an Application Password:": [
+        "検出されました — LLMagnet 機能には、アプリケーション パスワードを使用してアダプターのエンドポイント経由でもアクセスできます。"
+      ],
+      "Directory Status": [
+        "ディレクトリのステータス"
+      ],
+      "Display Position": [
+        "表示位置"
+      ],
+      "Download PDF": [
+        "PDF をダウンロード"
+      ],
+      "Downloaded PDF. Email failed: %s": [
+        "PDF をダウンロードしました。電子メールが失敗しました: %s"
+      ],
+      "Duration": [
+        "間隔"
+      ],
+      "Edit post in WordPress": [
+        "WordPress の投稿を編集"
+      ],
+      "Edit product in WooCommerce →": [
+        "WooCommerce で製品を編集 →"
+      ],
+      "Email Preview": [
+        "電子メールのプレビュー"
+      ],
+      "Enable MCP server": [
+        "MCP サーバーを有効にする"
+      ],
+      "Enable public content": [
+        "パブリックコンテンツを有効にする"
+      ],
+      "Enable public content access": [
+        "パブリック コンテンツ アクセスを有効にする"
+      ],
+      "Enable public content access?": [
+        "パブリック コンテンツ アクセスを有効にしますか?"
+      ],
+      "Enable public read": [
+        "パブリック読み取りを有効にする"
+      ],
+      "Enable public read access?": [
+        "パブリック読み取りアクセスを有効にしますか?"
+      ],
+      "Enable the server to run the self-test.": [
+        "サーバーがセルフテストを実行できるようにします。"
+      ],
+      "Enabled (private)": [
+        "有効 (プライベート)"
+      ],
+      "Enabled (public content mode)": [
+        "有効 (パブリック コンテンツ モード)"
+      ],
+      "Enabled (public read mode)": [
+        "有効 (パブリック読み取りモード)"
+      ],
+      "Endpoint": [
+        "終点"
+      ],
+      "Endpoint:": [
+        "終点："
+      ],
+      "Enter to send · public WebMCP route": [
+        "送信するには入力してください · パブリック WebMCP ルート"
+      ],
+      "Error fetching data": [
+        "データ取得エラー"
+      ],
+      "Error: %s": [
+        "エラー: %s"
+      ],
+      "Error: network request failed.": [
+        "エラー: ネットワーク要求が失敗しました。"
+      ],
+      "Everything ships off by default — enable what you want agents to use.": [
+        "すべてがデフォルトで出荷されます。エージェントが使用したいものを有効にします。"
+      ],
+      "Exposed tools": [
+        "公開されたツール"
+      ],
+      "Fail": [
+        "失敗"
+      ],
+      "Failed to create token.": [
+        "トークンの作成に失敗しました。"
+      ],
+      "Failed to load MCP status.": [
+        "MCP ステータスのロードに失敗しました。"
+      ],
+      "Failed to load data": [
+        "データのロードに失敗しました"
+      ],
+      "Failed to load page details": [
+        "ページの詳細を読み込めませんでした"
+      ],
+      "Failed to load product details": [
+        "製品詳細の読み込みに失敗しました"
+      ],
+      "Failed to load recommendations": [
+        "推奨事項の読み込みに失敗しました"
+      ],
+      "Failed to load timeline data.": [
+        "タイムラインデータの読み込みに失敗しました。"
+      ],
+      "Failed to revoke token.": [
+        "トークンの取り消しに失敗しました。"
+      ],
+      "Failed to save": [
+        "保存に失敗しました"
+      ],
+      "Failed to save page": [
+        "ページの保存に失敗しました"
+      ],
+      "Failed to save product": [
+        "製品の保存に失敗しました"
+      ],
+      "Failed to update page": [
+        "ページの更新に失敗しました"
+      ],
+      "Failed to update product": [
+        "製品のアップデートに失敗しました"
+      ],
+      "Failed to upload image.": [
+        "画像のアップロードに失敗しました。"
+      ],
+      "Fair": [
+        "公平"
+      ],
+      "Featured": [
+        "注目の"
+      ],
+      "Fill OG/canonical tags only when no SEO plugin owns them.": [
+        "SEO プラグインがそれらを所有していない場合にのみ、OG/正規タグを入力します。"
+      ],
+      "Fix issues in Products →": [
+        "製品の問題を修正 →"
+      ],
+      "Fix schema": [
+        "スキーマを修正する"
+      ],
+      "Free": [
+        "無料"
+      ],
+      "Freq": [
+        "周波数"
+      ],
+      "Frequency": [
+        "頻度"
+      ],
+      "Generate your llms.txt →": [
+        "llms.txt を生成 →"
+      ],
+      "Generated JSON-LD (preview)": [
+        "生成された JSON-LD (プレビュー)"
+      ],
+      "Generated Markdown Files": [
+        "生成された Markdown ファイル"
+      ],
+      "Good (%d)": [
+        "良いです (%d)"
+      ],
+      "HTTP %1$d — enable WebMCP first; the public routes are off while the toggle is off": [
+        "HTTP %1$d — 最初に WebMCP を有効にします。トグルがオフの間、パブリックルートはオフになります"
+      ],
+      "HTTP %d": [
+        "HTTP %d"
+      ],
+      "HTTP Link headers advertising llms.txt, the agent card, and schemamap.xml.": [
+        "llms.txt、エージェント カード、および schemamap.xml をアドバタイズする HTTP リンク ヘッダー。"
+      ],
+      "Handled externally": [
+        "外部で処理"
+      ],
+      "Heads up — ChatGPT works differently": [
+        "注意 — ChatGPT の動作が異なります"
+      ],
+      "Health": [
+        "健康"
+      ],
+      "Help search engines and AI understand your site with structured data. Scan what you already have, follow plain-language recommendations, then generate and publish JSON-LD without writing code.": [
+        "構造化データを使用して、検索エンジンと AI がサイトを理解できるようにします。既存のものをスキャンし、平易な言語の推奨事項に従い、コードを書かずに JSON-LD を生成して公開します。"
+      ],
+      "Home": [
+        "家"
+      ],
+      "I've saved my token": [
+        "トークンを保存しました"
+      ],
+      "Image": [
+        "画像"
+      ],
+      "Image %d": [
+        "画像 %d"
+      ],
+      "Image Position": [
+        "画像の位置"
+      ],
+      "Image removed successfully!": [
+        "画像は正常に削除されました。"
+      ],
+      "Image selected": [
+        "選択された画像"
+      ],
+      "Image size must be less than 5MB.": [
+        "画像サイズは 5MB 未満である必要があります。"
+      ],
+      "Image uploaded successfully!": [
+        "画像が無事アップロードされました！"
+      ],
+      "In ChatGPT, open Settings → Connectors (developer mode) → Add custom connector.": [
+        "ChatGPT で、[設定] → [コネクタ (開発者モード)] → [カスタム コネクタの追加] を開きます。"
+      ],
+      "In ChatGPT, open Settings → Connectors (enable Developer mode) → Add custom connector.": [
+        "ChatGPT で、[設定] → [コネクタ] (開発者モードを有効にする) → [カスタム コネクタの追加] を開きます。"
+      ],
+      "Include a Product example": [
+        "製品の例を含める"
+      ],
+      "IndexNow is already provided by %1$s — LLMagnet defers to avoid double pings.": [
+        "IndexNow はすでに %1$s によって提供されています。LLMagnet は二重 ping を避けるために延期されています。"
+      ],
+      "Indexed Images": [
+        "インデックス付き画像"
+      ],
+      "Invalid JSON": [
+        "無効な JSON"
+      ],
+      "Invalid JSON response from server": [
+        "サーバーからの無効な JSON 応答"
+      ],
+      "Invalid post ID": [
+        "無効な投稿IDです"
+      ],
+      "Invalid product ID": [
+        "無効な製品ID"
+      ],
+      "It has full access and is stored in plaintext. Replace it with a managed token: create a named token above, update your clients, then delete the legacy one.": [
+        "完全なアクセス権があり、平文で保存されます。これをマネージド トークンに置き換えます。上記の名前付きトークンを作成し、クライアントを更新してから、レガシー トークンを削除します。"
+      ],
+      "Key file:": [
+        "キーファイル:"
+      ],
+      "LLM Bot Analytics": [
+        "LLM ボット分析"
+      ],
+      "LLM Bot Analytics Report": [
+        "LLM ボット分析レポート"
+      ],
+      "LLM Response Image": [
+        "LLM 応答イメージ"
+      ],
+      "LLM Response Image %d": [
+        "LLM 応答画像 %d"
+      ],
+      "LLM Response Image (Premium Feature)": [
+        "LLM 応答画像 (プレミアム機能)"
+      ],
+      "LLM Response Images (Premium Feature)": [
+        "LLM 応答画像 (プレミアム機能)"
+      ],
+      "LLMS.txt Size": [
+        "LLMS.txtのサイズ"
+      ],
+      "LLMagnet detected that %1$s already outputs structured data. We will not print a second schema block on the live site. Copy the templates below and add or extend schema inside %1$s%2$s — avoid duplicating Organization, WebSite, or Product entities.": [
+        "LLMagnet は、%1$s がすでに構造化データを出力していることを検出しました。ライブ サイトでは 2 番目のスキーマ ブロックを印刷しません。以下のテンプレートをコピーし、%1$s%2$s 内にスキーマを追加または拡張します。組織、Web サイト、または製品エンティティの重複を避けます。"
+      ],
+      "LLMagnet onboarding": [
+        "LLMagnet オンボーディング"
+      ],
+      "LLMagnet tools are also exposed as standard WordPress Abilities, so any WP-native AI agent can use them.": [
+        "LLMagnet ツールは標準の WordPress 機能としても公開されているため、WP ネイティブの AI エージェントはそれらを使用できます。"
+      ],
+      "Label": [
+        "ラベル"
+      ],
+      "Last run: %s": [
+        "最終実行: %s"
+      ],
+      "Last used": [
+        "最後に使用した"
+      ],
+      "Learn more": [
+        "もっと詳しく知る"
+      ],
+      "Learn more:": [
+        "もっと詳しく知る："
+      ],
+      "Legacy token (set via WP-CLI) is active": [
+        "レガシートークン (WP-CLI 経由で設定) がアクティブです"
+      ],
+      "Let your AI set it up for you": [
+        "AI に設定してもらいましょう"
+      ],
+      "Lets browser agents add products to the cart via WooCommerce’s own Store API. Off by default.": [
+        "ブラウザ エージェントが WooCommerce の独自のストア API 経由で製品をカートに追加できるようにします。デフォルトではオフです。"
+      ],
+      "Link discovery headers": [
+        "リンク検出ヘッダー"
+      ],
+      "Live status of the W3C Web Model Context API in your own browser, and the tools this site registers for agents.": [
+        "自分のブラウザでの W3C Web モデル コンテキスト API のライブ ステータス、およびこのサイトがエージェント用に登録しているツール。"
+      ],
+      "Loading MCP status…": [
+        "MCP ステータスをロード中…"
+      ],
+      "Loading chart": [
+        "積載チャート"
+      ],
+      "Loading table": [
+        "ローディングテーブル"
+      ],
+      "Local business (address & phone)": [
+        "地元のビジネス（住所と電話番号）"
+      ],
+      "Location (optional)": [
+        "場所 (オプション)"
+      ],
+      "Logo": [
+        "ロゴ"
+      ],
+      "Logo image URL (optional)": [
+        "ロゴ画像 URL (オプション)"
+      ],
+      "Logo preview": [
+        "ロゴのプレビュー"
+      ],
+      "MCP & AI sections": [
+        "MCP および AI セクション"
+      ],
+      "MCP Adapter Plugin": [
+        "MCP Adapter プラグイン"
+      ],
+      "MCP Adapter plugin": [
+        "MCP Adapter プラグイン"
+      ],
+      "MCP Server": [
+        "MCP サーバー"
+      ],
+      "MCP Tools": [
+        "MCP ツール"
+      ],
+      "MCP connection": [
+        "MCP 接続"
+      ],
+      "MCP endpoint URL": [
+        "MCP エンドポイント URL"
+      ],
+      "MCP server is active": [
+        "MCP サーバーはアクティブです"
+      ],
+      "MCP server is disabled": [
+        "MCP サーバーは無効になっています"
+      ],
+      "Manage on the MCP & AI page": [
+        "MCP と AI ページで管理する"
+      ],
+      "Managed User-agent groups for AI crawlers plus the Content-Signal block.": [
+        "AI クローラーの管理対象ユーザー エージェント グループと Content-Signal ブロッ​​ク。"
+      ],
+      "Manual: %s": [
+        "マニュアル: %s"
+      ],
+      "Markdown content negotiation": [
+        "Markdown コンテンツ ネゴシエーション"
+      ],
+      "Media library": [
+        "メディアライブラリ"
+      ],
+      "Mentions in the last 30 days": [
+        "過去 30 日間のメンション"
+      ],
+      "Meta-description fill (an SEO plugin does this better)": [
+        "メタ説明の入力 (SEO プラグインはこれをより適切に実行します)"
+      ],
+      "Missing ALT text": [
+        "ALT テキストがありません"
+      ],
+      "Missing schema (%d)": [
+        "スキーマがありません (%d)"
+      ],
+      "My Website": [
+        "私のウェブサイト"
+      ],
+      "Needs attention (%d)": [
+        "注意が必要です (%d)"
+      ],
+      "New token secret": [
+        "新しいトークンのシークレット"
+      ],
+      "No AI Commerce Activity": [
+        "AIコマース活動はありません"
+      ],
+      "No AI-attributed commerce activity in the last 30 days.": [
+        "過去 30 日間に AI に起因するコマース活動はありません。"
+      ],
+      "No MCP calls yet — connect a client above.": [
+        "MCP 呼び出しはまだありません。上記のクライアントに接続します。"
+      ],
+      "No Products Found": [
+        "製品が見つかりませんでした"
+      ],
+      "No Products Viewed": [
+        "閲覧された製品はありません"
+      ],
+      "No categories assigned": [
+        "カテゴリが割り当てられていません"
+      ],
+      "No headings found": [
+        "見出しが見つかりません"
+      ],
+      "No image selected": [
+        "画像が選択されていません"
+      ],
+      "No missing entities detected for this page. Run a fresh scan if you recently updated schema.": [
+        "このページで欠落しているエンティティは検出されませんでした。最近スキーマを更新した場合は、新たなスキャンを実行します。"
+      ],
+      "No page traffic yet.": [
+        "まだページトラフィックはありません。"
+      ],
+      "No parameters.": [
+        "パラメータはありません。"
+      ],
+      "No product traffic yet.": [
+        "製品トラフィックはまだありません。"
+      ],
+      "No products were viewed by bots in the last week.": [
+        "先週、ボットによって閲覧された製品はありませんでした。"
+      ],
+      "No recommendations yet. Run a scan to see tailored suggestions.": [
+        "まだ推奨事項はありません。スキャンを実行して、カスタマイズされた提案を確認します。"
+      ],
+      "No tags (add 3-8 recommended)": [
+        "タグなし (3 ～ 8 個の追加を推奨)"
+      ],
+      "No tags yet. Add tags below.": [
+        "まだタグがありません。以下にタグを追加します。"
+      ],
+      "No tokens yet. Create one to connect an AI client.": [
+        "まだトークンはありません。 AI クライアントを接続するために作成します。"
+      ],
+      "Not Agent Ready yet": [
+        "まだエージェントの準備ができていません"
+      ],
+      "Not Generated": [
+        "生成されません"
+      ],
+      "Not applicable": [
+        "適用できない"
+      ],
+      "Not available (requires WP 6.9+, running %s)": [
+        "利用できません (%s を実行する、WP 6.9 以降が必要です)"
+      ],
+      "Not available on WordPress %1$s. The Abilities API ships with WordPress 6.9+ — update WordPress to expose LLMagnet tools as native abilities.": [
+        "WordPress %1$s では使用できません。 Abilities API は WordPress 6.9 以降に同梱されています。WordPress を更新して、LLMagnet ツールをネイティブ機能として公開します。"
+      ],
+      "Not detected": [
+        "検出されませんでした"
+      ],
+      "Not detected. The official adapter exposes all WordPress abilities (including LLMagnet's) over a second MCP endpoint.": [
+        "検出されませんでした。公式アダプターは、すべての WordPress 機能 (LLMagnet を含む) を 2 番目の MCP エンドポイント上で公開します。"
+      ],
+      "Not enough visibility history yet. Keep tracking to see trends.": [
+        "まだ十分な可視履歴がありません。追跡を続けて傾向を確認してください。"
+      ],
+      "OK": [
+        "わかりました"
+      ],
+      "On WordPress 6.9+ with the official MCP Adapter plugin, these tools are also available at": [
+        "公式 MCP Adapter プラグインを備えた WordPress 6.9 以降では、これらのツールも次の場所から入手できます。"
+      ],
+      "Open Claude Desktop's config: Settings → Developer → Edit Config (": [
+        "Claude デスクトップの構成を開きます: [設定] → [開発者] → [構成の編集] ("
+      ],
+      "Open Graph verify-or-fill": [
+        "Open Graph 検証または入力"
+      ],
+      "Open LLMagnet →": [
+        "LLMagnet を開く →"
+      ],
+      "Open in Elementor": [
+        "Elementor で開く"
+      ],
+      "Open the page in Elementor.": [
+        "Elementor のページを開きます。"
+      ],
+      "Open this page in": [
+        "このページを開く"
+      ],
+      "Optimal tag count": [
+        "最適なタグ数"
+      ],
+      "Other": [
+        "他の"
+      ],
+      "PDF downloaded and emailed to you.": [
+        "PDF がダウンロードされ、電子メールで送信されました。"
+      ],
+      "PDF downloaded. Email could not be sent (API settings missing).": [
+        "PDF がダウンロードされました。電子メールを送信できませんでした (API 設定がありません)。"
+      ],
+      "Page analytics is available in the premium version.": [
+        "ページ分析はプレミアム バージョンで利用できます。"
+      ],
+      "Page schema from Elementor is merged into the single LLMagnet JSON-LD block (site graph + page entities) — not a separate script tag.": [
+        "Elementor のページ スキーマは、個別のスクリプト タグではなく、単一の LLMagnet JSON-LD ブロック (サイト グラフ + ページ エンティティ) にマージされます。"
+      ],
+      "Parameter": [
+        "パラメータ"
+      ],
+      "Pass": [
+        "合格"
+      ],
+      "Paste in Elementor": [
+        "Elementor に貼り付けます"
+      ],
+      "Paste into": [
+        "に貼り付けます"
+      ],
+      "Paste the endpoint URL:": [
+        "エンドポイント URL を貼り付けます。"
+      ],
+      "Paste the snippet (it uses the mcp-remote shim for Bearer auth).": [
+        "スニペットを貼り付けます (ベアラー認証に mcp-remote shim を使用します)。"
+      ],
+      "Phone": [
+        "電話"
+      ],
+      "Ping IndexNow-backed engines when content is published or updated.": [
+        "コンテンツが公開または更新されるときに、IndexNow がサポートするエンジンに ping を送信します。"
+      ],
+      "Plain permalinks — clients must use the ?rest_route= URL shown below": [
+        "プレーンパーマリンク — クライアントは以下に示す ?rest_route= URL を使用する必要があります"
+      ],
+      "Please enter a label (e.g. \"Claude Desktop\").": [
+        "ラベルを入力してください (例: 「Claude デスクトップ」)。"
+      ],
+      "Please find below the comprehensive analytics report for LLM bot visits to your website. This report covers your AI Visibility Score, weekly performance metrics, and cumulative all-time statistics.": [
+        "Web サイトへの LLM ボット訪問に関する包括的な分析レポートを以下に示します。このレポートには、AI 可視性スコア、週ごとのパフォーマンス指標、および累積的な全時間統計が含まれます。"
+      ],
+      "Please select an image file.": [
+        "画像ファイルを選択してください。"
+      ],
+      "Plugin Version": [
+        "プラグインのバージョン"
+      ],
+      "Plus": [
+        "プラス"
+      ],
+      "Poor": [
+        "貧しい"
+      ],
+      "Post": [
+        "役職"
+      ],
+      "Postal code": [
+        "郵便番号"
+      ],
+      "Posts Available to Export": [
+        "エクスポート可能な投稿"
+      ],
+      "Powered by": [
+        "搭載"
+      ],
+      "Premium Feature:": [
+        "プレミアム機能:"
+      ],
+      "Premium Product Example": [
+        "プレミアム商品の例"
+      ],
+      "Preview": [
+        "プレビュー"
+      ],
+      "Preview unavailable for this URL.": [
+        "この URL ではプレビューを利用できません。"
+      ],
+      "Previous": [
+        "前の"
+      ],
+      "Private (recommended)": [
+        "プライベート (推奨)"
+      ],
+      "Private connection ready — OAuth is on ✔": [
+        "プライベート接続の準備完了 — OAuth がオンになっています ✔"
+      ],
+      "Pro": [
+        "プロ"
+      ],
+      "Pro feature": [
+        "プロの機能"
+      ],
+      "Product Readiness for AI": [
+        "AI に対する製品の準備状況"
+      ],
+      "Product analytics is available in the Plus and Enterprise plans.": [
+        "製品分析は、Plus プランと Enterprise プランで利用できます。"
+      ],
+      "Product image": [
+        "商品画像"
+      ],
+      "Product of the Week": [
+        "今週の製品"
+      ],
+      "Protocol %s": [
+        "プロトコル %s"
+      ],
+      "Public access is on (%1$s) — ChatGPT can connect without authentication.": [
+        "パブリック アクセスがオンになっています (%1$s) — ChatGPT は認証なしで接続できます。"
+      ],
+      "Public content": [
+        "公開コンテンツ"
+      ],
+      "Public read": [
+        "公開読み取り"
+      ],
+      "Publish to website": [
+        "ウェブサイトに公開する"
+      ],
+      "Published content also becomes readable anonymously. Write tools still require an authenticated read/write token.": [
+        "公開されたコンテンツは匿名でも閲覧可能になります。書き込みツールには、引き続き認証された読み取り/書き込みトークンが必要です。"
+      ],
+      "Purchases": [
+        "購入品"
+      ],
+      "Re-add the feed <link rel=\"alternate\"> tags if your theme removed them.": [
+        "テーマによってフィードの <link rel=\"alternate\"> タグが削除された場合は、再度追加します。"
+      ],
+      "Re-run audit": [
+        "監査を再実行する"
+      ],
+      "Read": [
+        "読む"
+      ],
+      "Read the MCP security docs": [
+        "MCP セキュリティ ドキュメントを読む"
+      ],
+      "Read tools (%d)": [
+        "読み取りツール (%d)"
+      ],
+      "Read-write": [
+        "読み書き可能"
+      ],
+      "Recent activity": [
+        "最近の活動"
+      ],
+      "Recommended: at least 3 social profiles (e.g. LinkedIn, X, Facebook).": [
+        "推奨: 少なくとも 3 つのソーシャル プロフィール (LinkedIn、X、Facebook など)。"
+      ],
+      "Refresh": [
+        "リフレッシュ"
+      ],
+      "Refresh activity": [
+        "アクティビティを更新する"
+      ],
+      "Refresh recommendations": [
+        "推奨事項を更新する"
+      ],
+      "Refresh score data": [
+        "スコアデータを更新する"
+      ],
+      "Region / state": [
+        "地域/州"
+      ],
+      "Register search/content tools on navigator.modelContext for browser agents on every front-end page.": [
+        "すべてのフロントエンド ページのブラウザ エージェントの検索/コンテンツ ツールを navigator.modelContext に登録します。"
+      ],
+      "Registered tools (%d)": [
+        "登録ツール (%d)"
+      ],
+      "Reload Cursor; the server appears under MCP settings.": [
+        "Cursor をリロードします。サーバーは MCP 設定の下に表示されます。"
+      ],
+      "Remove social profile": [
+        "ソーシャルプロフィールを削除する"
+      ],
+      "Replace %1$s with a token from the Access tokens card below.": [
+        "%1$s を、以下のアクセス トークン カードのトークンに置き換えます。"
+      ],
+      "Required": [
+        "必須"
+      ],
+      "Requires a token or Application Password for every request.": [
+        "すべてのリクエストにトークンまたはアプリケーション パスワードが必要です。"
+      ],
+      "Respectfully,": [
+        "敬意を表して、"
+      ],
+      "Restart Claude Desktop.": [
+        "Claude デスクトップを再起動します。"
+      ],
+      "Restore RSS feed links": [
+        "RSS フィードのリンクを復元する"
+      ],
+      "Result": [
+        "結果"
+      ],
+      "Retry": [
+        "リトライ"
+      ],
+      "Revenue from AI": [
+        "AIによる収益"
+      ],
+      "Review the notes above. Run a fresh scan if you recently updated schema on this page.": [
+        "上記の注意事項を確認してください。このページのスキーマを最近更新した場合は、新規スキャンを実行します。"
+      ],
+      "Revoke": [
+        "取り消す"
+      ],
+      "Revoke token": [
+        "トークンを取り消す"
+      ],
+      "Revoke token?": [
+        "トークンを取り消しますか?"
+      ],
+      "Root Path": [
+        "ルートパス"
+      ],
+      "Run a scan to compute score.": [
+        "スキャンを実行してスコアを計算します。"
+      ],
+      "Run a scan to see structured data coverage.": [
+        "スキャンを実行して、構造化データの範囲を確認します。"
+      ],
+      "Run audit": [
+        "監査の実行"
+      ],
+      "Run fresh scan": [
+        "新規スキャンを実行する"
+      ],
+      "Run search": [
+        "検索の実行"
+      ],
+      "Run this in your terminal:": [
+        "ターミナルでこれを実行します。"
+      ],
+      "Run your first Agent-Ready audit": [
+        "初めての Agent-Ready 監査を実行する"
+      ],
+      "Running audit…": [
+        "監査を実行中…"
+      ],
+      "Sampled audit of your site against current agent-readiness standards — discovery files, machine-readable content, security headers, and WebMCP.": [
+        "現在のエージェント対応標準 (検出ファイル、機械可読コンテンツ、セキュリティ ヘッダー、WebMCP) に対するサイトのサンプリング監査。"
+      ],
+      "Save & Generate preview": [
+        "プレビューの保存と生成"
+      ],
+      "Saved.": [
+        "保存されました。"
+      ],
+      "Saving…": [
+        "保存中…"
+      ],
+      "Scale: Poor · Fair · Good · Excellent — from the scan (JSON-LD coverage, checks, and issues).": [
+        "スケール: 悪い、普通、良い、優れた - スキャン (JSON-LD のカバレッジ、チェック、および問題) から。"
+      ],
+      "Scan": [
+        "スキャン"
+      ],
+      "Scan failed": [
+        "スキャンに失敗しました"
+      ],
+      "Scan running in the background — results update as pages are analyzed.": [
+        "スキャンはバックグラウンドで実行されます。ページが分析されると結果が更新されます。"
+      ],
+      "Scanning %1$d/%2$d pages (%3$d%%)": [
+        "%1$d/%2$d ページ (%3$d%%) をスキャンしています"
+      ],
+      "Scans and recommendations are available for everyone. Generating and publishing JSON-LD requires Pro, Plus, or Enterprise (trials included).": [
+        "スキャンと推奨事項は誰でも利用できます。 JSON-LD を生成して公開するには、Pro、Plus、または Enterprise (トライアル版を含む) が必要です。"
+      ],
+      "Schema JSON-LD sections": [
+        "Schema JSON-LD セクション"
+      ],
+      "Schema builder": [
+        "スキーマビルダー"
+      ],
+      "Schema found": [
+        "スキーマが見つかりました"
+      ],
+      "Schema health score %1$d out of 100": [
+        "スキーマの健全性スコア %1$d (100 点中)"
+      ],
+      "Schema health score loading": [
+        "スキーマ健全性スコアの読み込み"
+      ],
+      "Schema validator": [
+        "スキーマバリデーター"
+      ],
+      "Scope": [
+        "範囲"
+      ],
+      "Search": [
+        "検索"
+      ],
+      "Search your site like an agent would…": [
+        "エージェントのようにサイトを検索してください…"
+      ],
+      "Security headers": [
+        "セキュリティヘッダー"
+      ],
+      "Select Company Logo": [
+        "会社ロゴを選択してください"
+      ],
+      "Select Images": [
+        "画像の選択"
+      ],
+      "Select LLM Response Image": [
+        "LLM 応答イメージの選択"
+      ],
+      "Select LLM Response Images": [
+        "LLM 応答イメージの選択"
+      ],
+      "Select an image to display with responses from all Large Language Models. This image will be included in the llms.txt file and will work with ChatGPT, Claude, Gemini, GPT-4, and other LLMs.": [
+        "すべての大規模言語モデルからの応答とともに表示する画像を選択します。このイメージは llms.txt ファイルに含まれ、ChatGPT、Claude、Gemini、GPT-4、およびその他の LLM で動作します。"
+      ],
+      "Select from Media Library": [
+        "メディアライブラリから選択"
+      ],
+      "Select logo": [
+        "ロゴを選択してください"
+      ],
+      "Selected image": [
+        "選択した画像"
+      ],
+      "Self-test request failed.": [
+        "セルフテスト要求が失敗しました。"
+      ],
+      "Self-test results": [
+        "セルフテストの結果"
+      ],
+      "Serve agent-card.json, agent-skills, mcp.json, security.txt, and the change-password redirect.": [
+        "Agent-card.json、agent-skills、mcp.json、security.txt、およびchange-passwordリダイレクトを提供します。"
+      ],
+      "Serve any page as clean markdown at {permalink}.md.": [
+        "任意のページを {permalink}.md でクリーンなマークダウンとして提供します。"
+      ],
+      "Serve markdown on the normal permalink when an agent sends Accept: text/markdown.": [
+        "エージェントが Accept: text/markdown を送信するときに、通常のパーマリンクでマークダウンを配信します。"
+      ],
+      "Set Authentication to \"None\".": [
+        "認証を「なし」に設定します。"
+      ],
+      "Set Authentication to \"OAuth\". ChatGPT discovers the sign-in automatically.": [
+        "認証を「OAuth」に設定します。 ChatGPT はサインインを自動的に検出します。"
+      ],
+      "Short": [
+        "短い"
+      ],
+      "Short description": [
+        "簡単な説明"
+      ],
+      "Should you require any additional information or have questions regarding this report, please do not hesitate to contact us.": [
+        "このレポートに関して追加情報が必要な場合やご質問がある場合は、お気軽にお問い合わせください。"
+      ],
+      "Showing %1$d–%2$d of %3$d": [
+        "%3$d の %1$d ～ %2$d を表示しています"
+      ],
+      "Site type": [
+        "サイトの種類"
+      ],
+      "Smoke test with curl:": [
+        "カールを使用したスモークテスト:"
+      ],
+      "Smoke-test": [
+        "煙テスト"
+      ],
+      "Social profiles": [
+        "ソーシャルプロフィール"
+      ],
+      "State your AI content-usage preferences in robots.txt (requires AI crawler rules).": [
+        "AI コンテンツの使用設定を robots.txt に記述します (AI クローラー ルールが必要です)。"
+      ],
+      "Status": [
+        "状態"
+      ],
+      "Streamable HTTP (stateless)": [
+        "ストリーミング可能なHTTP (ステートレス)"
+      ],
+      "Street": [
+        "通り"
+      ],
+      "Structure health": [
+        "構造の健全性"
+      ],
+      "Test connection": [
+        "テスト接続"
+      ],
+      "The WP-CLI legacy token will stop working immediately. Make sure every client has been switched to a managed token first.": [
+        "WP-CLI レガシー トークンはすぐに動作を停止します。最初にすべてのクライアントがマネージド トークンに切り替えられていることを確認してください。"
+      ],
+      "The excerpt controls how this page appears in search results and social sharing. Keep it between 120-160 characters.": [
+        "抜粋は、このページが検索結果とソーシャル共有でどのように表示されるかを制御します。 120 ～ 160 文字以内にしてください。"
+      ],
+      "The last 50 MCP calls handled by this server.": [
+        "このサーバーによって処理された最後の 50 件の MCP 呼び出し。"
+      ],
+      "This feature is available for premium users only. Upgrade to attach images to your LLM responses.": [
+        "この機能はプレミアム ユーザーのみが利用できます。 LLM 応答に画像を添付するにはアップグレードしてください。"
+      ],
+      "This feature is available for premium users only. Upgrade to attach multiple images to your LLM responses.": [
+        "この機能はプレミアム ユーザーのみが利用できます。 LLM 応答に複数の画像を添付するには、アップグレードしてください。"
+      ],
+      "This is an automated report generated by LLMagnet AI SEO Optimizer.": [
+        "これは、LLMagnet AI SEO Optimizer によって生成された自動レポートです。"
+      ],
+      "This report shows LLM bot visits to your website during the week of %s.": [
+        "このレポートには、%s の週における Web サイトへの LLM ボットの訪問数が表示されます。"
+      ],
+      "Time": [
+        "時間"
+      ],
+      "Tip: ChatGPT's general-purpose custom connectors require a paid plan with Developer mode. The consent screen and token issuance are handled entirely by your site.": [
+        "ヒント: ChatGPT の汎用カスタム コネクタには、開発者モードの有料プランが必要です。同意画面とトークンの発行はすべてサイトによって処理されます。"
+      ],
+      "Token": [
+        "トークン"
+      ],
+      "Token created": [
+        "トークンが作成されました"
+      ],
+      "Tokens grant API access to this site's LLMagnet data. Treat them like passwords.": [
+        "トークンにより、API にこのサイトの LLMagnet データへのアクセスが許可されます。パスワードのように扱います。"
+      ],
+      "Tool": [
+        "道具"
+      ],
+      "Tools": [
+        "ツール"
+      ],
+      "Top Pages": [
+        "トップページ"
+      ],
+      "Total": [
+        "合計"
+      ],
+      "Transport:": [
+        "輸送："
+      ],
+      "Try WebMCP": [
+        "WebMCP を試してください"
+      ],
+      "Type": [
+        "タイプ"
+      ],
+      "Types": [
+        "種類"
+      ],
+      "URL": [
+        "URL"
+      ],
+      "URL Structure": [
+        "URL 構造体"
+      ],
+      "Unknown": [
+        "未知"
+      ],
+      "Untitled": [
+        "無題"
+      ],
+      "Upload Error": [
+        "アップロードエラー"
+      ],
+      "Upload New": [
+        "新規アップロード"
+      ],
+      "Upload New Image": [
+        "新しい画像をアップロードする"
+      ],
+      "Upload failed. Please check your connection and try again.": [
+        "アップロードに失敗しました。接続を確認して、もう一度試してください。"
+      ],
+      "Upload failed. Please try again.": [
+        "アップロードに失敗しました。もう一度試してください。"
+      ],
+      "Uploading...": [
+        "アップロード中..."
+      ],
+      "Use this image": [
+        "この画像を使用してください"
+      ],
+      "Use this logo": [
+        "このロゴを使用してください"
+      ],
+      "Uses your WordPress site logo when set. You can also paste a URL or pick from the media library.": [
+        "設定すると、WordPress サイトのロゴが使用されます。 URL を貼り付けるか、メディア ライブラリから選択することもできます。"
+      ],
+      "Valid JSON": [
+        "有効な JSON"
+      ],
+      "View": [
+        "ビュー"
+      ],
+      "View plans": [
+        "プランを見る"
+      ],
+      "View pricing plans": [
+        "料金プランを見る"
+      ],
+      "View products →": [
+        "製品を見る→"
+      ],
+      "View-only on your plan.": [
+        "プランでは表示のみ。"
+      ],
+      "Visibility Score Over Time": [
+        "経時的な可視性スコア"
+      ],
+      "Visibility score over time": [
+        "経時的な可視性スコア"
+      ],
+      "Visit": [
+        "訪問"
+      ],
+      "Visit Types": [
+        "訪問タイプ"
+      ],
+      "Visit Volume": [
+        "訪問量"
+      ],
+      "Vol": [
+        "巻"
+      ],
+      "Volume": [
+        "音量"
+      ],
+      "Warning": [
+        "警告"
+      ],
+      "We analyzed this page and found structured data gaps. Copy the JSON-LD below into your theme, page builder, or SEO plugin.": [
+        "このページを分析したところ、構造化データのギャップが見つかりました。以下の JSON-LD をテーマ、ページ ビルダー、または SEO プラグインにコピーします。"
+      ],
+      "We couldn't load your analytics (missing API configuration). Please reload the page.": [
+        "分析をロードできませんでした (API 構成が欠落しています)。ページをリロードしてください。"
+      ],
+      "We couldn't load your analytics right now. Please reload the page or try again shortly.": [
+        "現在、分析を読み込むことができませんでした。ページをリロードするか、しばらくしてからもう一度お試しください。"
+      ],
+      "We couldn't load your analytics right now. Please try again in a moment.": [
+        "現在、分析を読み込むことができませんでした。しばらくしてからもう一度お試しください。"
+      ],
+      "WebMCP add to cart tool": [
+        "WebMCP カートに追加ツール"
+      ],
+      "WebMCP “Add to cart” tool": [
+        "WebMCP 「カートに追加」ツール"
+      ],
+      "Website URL": [
+        "ウェブサイト URL"
+      ],
+      "Week of": [
+        "の週"
+      ],
+      "Week of %s": [
+        "%s の週"
+      ],
+      "Weekly Bot Visits": [
+        "毎週のボット訪問数"
+      ],
+      "Weekly Performance Metrics": [
+        "毎週のパフォーマンス指標"
+      ],
+      "Weekly Summary": [
+        "週間サマリー"
+      ],
+      "Weekly Visits": [
+        "毎週の訪問数"
+      ],
+      "Well-known endpoints": [
+        "有名なエンドポイント"
+      ],
+      "What we found": [
+        "私たちが見つけたこと"
+      ],
+      "When off, this content is left out of llms.txt, llms-full.txt and the markdown docs. Changes apply to the export files right away.": [
+        "オフにすると、このコンテンツは llms.txt、llms-full.txt、およびマークダウン ドキュメントから除外されます。変更はエクスポート ファイルにすぐに適用されます。"
+      ],
+      "Widget": [
+        "ウィジェット"
+      ],
+      "WordPress Abilities API": [
+        "WordPress Abilities API"
+      ],
+      "WordPress Version": [
+        "WordPress バージョン"
+      ],
+      "WordPress ecosystem": [
+        "WordPress エコシステム"
+      ],
+      "Working…": [
+        "働く…"
+      ],
+      "Write": [
+        "書く"
+      ],
+      "Write action": [
+        "書き込みアクション"
+      ],
+      "Write tools (%d)": [
+        "書き込みツール (%d)"
+      ],
+      "Write tools always require an authenticated read/write token — no mode changes that.": [
+        "書き込みツールには常に認証された読み取り/書き込みトークンが必要です。これはどのモードでも変更されません。"
+      ],
+      "You can select multiple images from the media library or upload them one by one.": [
+        "メディア ライブラリから複数の画像を選択することも、1 つずつアップロードすることもできます。"
+      ],
+      "You\\u2019ll be sent to this site to sign in and approve the connection (pick read-only or read + write).": [
+        "このサイトに送信され、サインインして接続を承認します (読み取り専用または読み取り + 書き込みを選択します)。"
+      ],
+      "Your access mode is Private, so ChatGPT cannot connect right now. The recommended path is enabling Public content access: anyone can then read your published content via MCP (the same data search engines see) — analytics stay private.": [
+        "アクセス モードはプライベートであるため、ChatGPT は現在接続できません。推奨される方法は、パブリック コンテンツ アクセスを有効にすることです。これにより、誰でも MCP 経由で公開コンテンツを読むことができます (同じデータ検索エンジンが参照します)。分析は非公開のままです。"
+      ],
+      "Your browser doesn\\u2019t support WebMCP yet — tools are registered for browsers/agents that do.": [
+        "お使いのブラウザはまだ WebMCP をサポートしていません。ツールはサポートしているブラウザ/エージェント用に登録されています。"
+      ],
+      "Your score and domain breakdown are shown above.": [
+        "スコアとドメインの内訳は上に表示されています。"
+      ],
+      "already outputs JSON-LD on your site. LLMagnet will not add a second block — use": [
+        "すでにサイトに JSON-LD が出力されています。 LLMagnet は 2 番目のブロックを追加しません。"
+      ],
+      "and click": [
+        "そしてクリックしてください"
+      ],
+      "another SEO plugin": [
+        "別の SEO プラグイン"
+      ],
+      "auth failed": [
+        "認証に失敗しました"
+      ],
+      "destructive": [
+        "破壊的な"
+      ],
+      "e.g. Claude Desktop": [
+        "例えばClaude デスクトップ"
+      ],
+      "e.g. IL, US": [
+        "例えばイリノイ州、米国"
+      ],
+      "for templates and extend schema inside": [
+        "テンプレートの場合は内部でスキーマを拡張します"
+      ],
+      "gear (bottom-left) →": [
+        "ギア（左下）→"
+      ],
+      "idempotent": [
+        "冪等"
+      ],
+      "in the graph (uses a sample product when available).": [
+        "グラフ内（サンプル品がある場合は使用）。"
+      ],
+      "in your workspace (Copilot agent mode).": [
+        "ワークスペース内 (Copilot エージェント モード)。"
+      ],
+      "includeSubDomains applies HSTS to every subdomain for a year — make sure all of them serve HTTPS before enabling.": [
+        "includeSubDomains は、HSTS をすべてのサブドメインに 1 年間適用します。有効にする前に、すべてのサブドメインが HTTPS を提供していることを確認してください。"
+      ],
+      "is available in this browser.": [
+        "このブラウザで利用可能です。"
+      ],
+      "llms.txt updated %s": [
+        "llms.txt が %s を更新しました"
+      ],
+      "namespace.": [
+        "名前空間。"
+      ],
+      "nosniff, Referrer-Policy, Permissions-Policy, HSTS, CSP report-only.": [
+        "nosniff、Referrer-Policy、Permissions-Policy、HSTS、CSP レポートのみ。"
+      ],
+      "or Elementor page settings.": [
+        "または Elementor ページ設定。"
+      ],
+      "projected": [
+        "投影された"
+      ],
+      "public: content modes": [
+        "パブリック: コンテンツモード"
+      ],
+      "public: read mode": [
+        "パブリック: 読み取りモード"
+      ],
+      "robots.txt AI crawler rules": [
+        "robots.txt AI クローラー ルール"
+      ],
+      "scope · stored hashed on the server.": [
+        "スコープ · サーバー上にハッシュされて保存されます。"
+      ],
+      "tab →": [
+        "タブ→"
+      ],
+      "to save your details and refresh the JSON-LD below, then publish when ready. This saves your graph and prints one JSON-LD script in the site HTML (wp_head). Other SEO plugins may also output schema—we don't remove theirs.": [
+        "詳細を保存し、以下の JSON-LD を更新し、準備ができたら公開します。これにより、グラフが保存され、サイト HTML (wp_head) に 1 つの JSON-LD スクリプトが出力されます。他の SEO プラグインもスキーマを出力する場合がありますが、それらのプラグインは削除しません。"
+      ],
+      "to see every finding with evidence and apply automated fixes.": [
+        "すべての結果を証拠とともに確認し、自動修正を適用します。"
+      ],
+      "using an Application Password.": [
+        "アプリケーションパスワードを使用して。"
+      ],
+      "will immediately lose access. This cannot be undone.": [
+        "すぐにアクセスできなくなります。これを元に戻すことはできません。"
+      ],
+      "you won't be able to see it again.": [
+        "もう二度と見ることはできなくなります。"
+      ],
+      "your AI client": [
+        "あなたの AI クライアント"
+      ],
+      "— WebMCP is currently off": [
+        "— WebMCP は現在オフです"
+      ],
+      "— all tools, including future write actions.": [
+        "— 今後の書き込みアクションを含むすべてのツール。"
+      ],
+      "— read-only tools (recommended).": [
+        "— 読み取り専用ツール (推奨)。"
+      ],
+      "✓ Optimal tag count": [
+        "✓ 最適なタグ数"
+      ],
+      "%1$d of %2$d completed": [
+        "%1$d/%2$d が完了しました"
+      ],
+      "%1$s score %2$d out of 100": [
+        "%1$s は 100 点中 %2$d をスコアします"
+      ],
+      "%d active OAuth connection(s).": [
+        "%d アクティブな OAuth 接続。"
+      ],
+      "%d stars": [
+        "%d つ星"
+      ],
+      "50% Off Your": [
+        "50% オフ"
+      ],
+      "50% off the first year. Annual plans only - don't miss out.": [
+        "初年度は 50% オフ。年間プランのみ - お見逃しなく。"
+      ],
+      "A short review on WordPress.org keeps the team motivated to ship the next update.": [
+        "WordPress.org での短いレビューにより、チームは次のアップデートをリリースする意欲を維持できます。"
+      ],
+      "All steps are complete — AI crawlers have discovered your content. You can close this checklist.": [
+        "すべての手順が完了しました。AI クローラーがコンテンツを発見しました。このチェックリストは閉じてかまいません。"
+      ],
+      "Analytics tools (scores, bot traffic) are not exposed in Public content mode. Enable OAuth above for a private connection with analytics, or switch to Public read (anyone can read analytics).": [
+        "分析ツール (スコア、ボット トラフィック) は、パブリック コンテンツ モードでは公開されません。分析とのプライベート接続のために上記の OAuth を有効にするか、パブリック読み取り (誰でも分析を読み取ることができます) に切り替えます。"
+      ],
+      "Claim 50% Off Now": [
+        "今すぐ50%オ​​フを請求しましょう"
+      ],
+      "Close": [
+        "近い"
+      ],
+      "Close drawer": [
+        "引き出しを閉める"
+      ],
+      "Collapse": [
+        "崩壊"
+      ],
+      "Combined score based on Bot Visibility (70%) and Content Quality (30%).": [
+        "ボットの可視性 (70%) とコンテンツの品質 (30%) に基づく総合スコア。"
+      ],
+      "Connect with us": [
+        "私たちとつながりましょう"
+      ],
+      "Control what LLMagnet stores and sends. Usage analytics only runs in the WordPress admin and never collects data from your site visitors.": [
+        "LLMagnet が何を保存し、送信するかを制御します。使用状況分析は WordPress 管理者でのみ実行され、サイト訪問者からデータを収集することはありません。"
+      ],
+      "Controls how this page appears in search results and AI summaries. Keep it between 120–160 characters.": [
+        "検索結果および AI 概要でこのページがどのように表示されるかを制御します。 120 ～ 160 文字以内にしてください。"
+      ],
+      "Could not save setting.": [
+        "設定を保存できませんでした。"
+      ],
+      "Could not update privacy settings: %s": [
+        "プライバシー設定を更新できませんでした: %s"
+      ],
+      "Disabled — ratings and actions are saved locally, but Mixpanel events are not sent.": [
+        "無効 — 評価とアクションはローカルに保存されますが、Mixpanel イベントは送信されません。"
+      ],
+      "Enable OAuth": [
+        "OAuth を有効にする"
+      ],
+      "Enable OAuth sign-in": [
+        "OAuth サインインを有効にする"
+      ],
+      "Enable in System Information": [
+        "システム情報で有効にする"
+      ],
+      "Enable the MCP server first.": [
+        "最初に MCP サーバーを有効にします。"
+      ],
+      "Enabled — Mixpanel events are being sent from this browser.": [
+        "有効 — Mixpanel イベントがこのブラウザから送信されています。"
+      ],
+      "Expand": [
+        "拡大する"
+      ],
+      "First AI bot visit detected": [
+        "最初の AI ボットの訪問が検出されました"
+      ],
+      "First Year of Pro": [
+        "プロ1年目"
+      ],
+      "For analytics in ChatGPT without opening analytics to the world, enable OAuth above and connect with Authentication set to \"OAuth\".": [
+        "分析を世界に公開せずに ChatGPT で分析するには、上記の OAuth を有効にし、認証を「OAuth」に設定して接続します。"
+      ],
+      "Join community": [
+        "コミュニティに参加する"
+      ],
+      "LLM attribution tracking": [
+        "LLM アトリビューション追跡"
+      ],
+      "Lets ChatGPT and other strict clients connect privately — no public access mode needed. Users approve each connection on a consent screen.": [
+        "ChatGPT および他の厳密なクライアントはプライベートに接続できます。パブリック アクセス モードは必要ありません。ユーザーは同意画面で各接続を承認します。"
+      ],
+      "Limited-time offer": [
+        "期間限定オファー"
+      ],
+      "Loading privacy settings…": [
+        "プライバシー設定を読み込んでいます…"
+      ],
+      "Loving LLMagnet so far?": [
+        "LLMagnet は今のところ気に入っていますか?"
+      ],
+      "Managed in the WooCommerce product editor.": [
+        "WooCommerce 製品エディターで管理されます。"
+      ],
+      "Managed in the WordPress post editor.": [
+        "WordPress 投稿エディターで管理されます。"
+      ],
+      "Need help? Raise a ticket": [
+        "助けが必要ですか?チケットを発券する"
+      ],
+      "OAuth sign-in (ChatGPT)": [
+        "OAuth サインイン (ChatGPT)"
+      ],
+      "Optimization Checklist": [
+        "最適化チェックリスト"
+      ],
+      "Post ID: %d": [
+        "投稿ID: %d"
+      ],
+      "Premium": [
+        "プレミアム"
+      ],
+      "Privacy & Data": [
+        "プライバシーとデータ"
+      ],
+      "Privacy Policy": [
+        "プライバシーポリシー"
+      ],
+      "Rate LLMagnet": [
+        "LLMagnet を評価する"
+      ],
+      "Saving email report settings is a premium feature. Upgrade to schedule automated reports.": [
+        "電子メール レポート設定の保存はプレミアム機能です。アップグレードして自動レポートをスケジュールします。"
+      ],
+      "Scheduled email reports are a premium feature. Preview the settings below and": [
+        "スケジュールされた電子メール レポートはプレミアム機能です。以下の設定をプレビューして、"
+      ],
+      "Score %d out of 100": [
+        "100 点満点中 %d のスコアを獲得"
+      ],
+      "Score scale": [
+        "スコアスケール"
+      ],
+      "See exactly how ChatGPT, Claude and Gemini find your site — full bot analytics, impressions, clicks and CTR.": [
+        "ChatGPT、Claude、Gemini がサイトをどのように見つけているかを正確に確認します (完全なボット分析、インプレッション数、クリック数、CTR)。"
+      ],
+      "Send anonymous admin usage events (page views, settings changes, star ratings) to help improve LLMagnet. Off by default until you opt in.": [
+        "LLMagnet の改善に役立てるため、匿名の管理者使用状況イベント (ページ ビュー、設定変更、星による評価) を送信します。オプトインするまでデフォルトではオフになっています。"
+      ],
+      "Sending analytics reports is a premium feature. Upgrade to send reports to your inbox.": [
+        "分析レポートの送信はプレミアム機能です。アップグレードしてレポートを受信トレイに送信します。"
+      ],
+      "Set a first-party cookie when visitors arrive from AI platforms (ChatGPT, Perplexity, etc.) so you can see which AI sources drive traffic.": [
+        "訪問者が AI プラットフォーム (ChatGPT、Perplexity など) から到着したときにファーストパーティ Cookie を設定すると、どの AI ソースがトラフィックを引き起こしているかを確認できます。"
+      ],
+      "Usage analytics (Mixpanel)": [
+        "使用状況分析 (Mixpanel)"
+      ],
+      "Usage analytics is off, so Mixpanel events (including this rating) are not sent. Your star rating is still saved.": [
+        "使用状況分析がオフになっているため、Mixpanel イベント (この評価を含む) は送信されません。あなたの星評価はまだ保存されています。"
+      ],
+      "Use coupon code": [
+        "クーポンコードを使用する"
+      ],
+      "Your access mode is Private, so ChatGPT cannot connect without authentication. Enable OAuth for a private connection (recommended), or switch to Public content access so anyone can read published content via MCP.": [
+        "アクセス モードはプライベートであるため、ChatGPT は認証なしでは接続できません。プライベート接続に対して OAuth を有効にするか (推奨)、パブリック コンテンツ アクセスに切り替えて、誰でも MCP 経由で公開コンテンツを読めるようにします。"
+      ],
+      "to enable them.": [
+        "それらを有効にするために。"
+      ],
+      "%d days free": [
+        "%d 日間無料"
+      ],
+      "50% off the first year. Annual plans only — don't miss out.": [
+        "初年度は 50% オフ。年間プランのみ - お見逃しなく。"
+      ],
+      "Every premium feature, unlocked. No credit card required.": [
+        "すべてのプレミアム機能がロック解除されています。クレジットカードは必要ありません。"
+      ],
+      "See exactly how ChatGPT, Claude and Gemini find your site.": [
+        "ChatGPT、Claude、Gemini がサイトをどのように検索するかを正確に確認します。"
+      ],
+      "See your full AI traffic picture": [
+        "AI トラフィックの全体像を確認する"
+      ],
+      "Start Free Trial": [
+        "無料トライアルを開始する"
+      ],
+      "Start free trial": [
+        "無料トライアルを開始する"
+      ],
+      "Start your %d-day free trial — no credit card needed": [
+        "%d 日間の無料トライアルを開始しましょう — クレジット カードは必要ありません"
+      ],
+      "Serve agent-card.json, agent-skills, mcp.json, security.txt, the api-catalog, and the change-password redirect.": [
+        "Agent-card.json、agent-skills、mcp.json、security.txt、api-catalog、およびchange-passwordリダイレクトを提供します。"
+      ],
+      "Free trial - %d day left": [
+        "無料トライアル - 残り %d 日"
+      ],
+      "Free trial - %d days left": [
+        "無料トライアル - 残り %d 日"
+      ]
+    }
+  }
+}

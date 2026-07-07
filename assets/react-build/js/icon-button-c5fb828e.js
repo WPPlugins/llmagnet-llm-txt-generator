@@ -1,0 +1,1 @@
+import{r as s,j as n}from"./index-9c2c3e00.js";import{B as e}from"./button-cfe778e2.js";import{a as m}from"./mixpanel-bc4ea6b5.js";const c=s.forwardRef(({className:t,size:o="icon-sm",...r},a)=>n.jsx(e,{ref:a,variant:"ghost",size:o,className:m("text-gray-400 hover:text-gray-600",t),...r}));c.displayName="IconButton";export{c as I};

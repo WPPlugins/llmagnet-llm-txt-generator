@@ -78,6 +78,23 @@ function get_trial_status() {
 		'trial_ends_ts'        => 0,
 		'trial_days_remaining' => 0,
 	];
+
+	if ( \LLMagnet_AI_SEO_Optimizer\Local_Plan::is_active() ) {
+		$data = \LLMagnet_AI_SEO_Optimizer\Admin_WP_Helper::get_plan_data();
+		if ( empty( $data['is_trial'] ) ) {
+			return $default;
+		}
+
+		$current_ts    = current_time( 'timestamp' );
+		$trial_ends_ts = $current_ts + ( 7 * DAY_IN_SECONDS );
+
+		return [
+			'is_trial'             => true,
+			'trial_started_ts'     => $current_ts,
+			'trial_ends_ts'        => $trial_ends_ts,
+			'trial_days_remaining' => 7,
+		];
+	}
 	
 	if ( ! function_exists( 'lltg_fs' ) ) {
 		return $default;
@@ -137,36 +154,12 @@ function get_trial_status() {
  * }
  */
 function get_plan_info() {
-	$default = [
-		'is_premium' => false,
-		'plan_name'  => 'free',
-		'plan_title' => 'Free Version',
-	];
-	
-	if ( ! function_exists( 'lltg_fs' ) ) {
-		return $default;
-	}
-	
-	$fs = lltg_fs();
-	
-	$plan_name = 'free';
-	$plan_title = 'Free Version';
-	
-	if ( $fs->is_plan( 'enterprise' ) ) {
-		$plan_name = 'enterprise';
-		$plan_title = 'Enterprise Version';
-	} elseif ( $fs->is_plan( 'plus' ) ) {
-		$plan_name = 'plus';
-		$plan_title = 'Plus Version';
-	} elseif ( $fs->is_plan( 'pro' ) ) {
-		$plan_name = 'pro';
-		$plan_title = 'Pro Version';
-	}
-	
+	$data = \LLMagnet_AI_SEO_Optimizer\Admin_WP_Helper::get_plan_data();
+
 	return [
-		'is_premium' => $fs->is_premium(),
-		'plan_name'  => $plan_name,
-		'plan_title' => $plan_title,
+		'is_premium' => ! empty( $data['is_premium'] ),
+		'plan_name'  => $data['plan_name'],
+		'plan_title' => $data['plan_title'],
 	];
 }
 

@@ -1,0 +1,60 @@
+{
+  "translation-revision-date": "2026-07-07 02:31+0300",
+  "generator": "LLMagnet bin/build-locale-files.py",
+  "source": "assets/react-build/js/editor.js",
+  "domain": "llmagnet-llm-txt-generator",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "llmagnet-llm-txt-generator",
+        "lang": "ja",
+        "plural-forms": "nplurals=1; plural=0;"
+      },
+      "Content length": [
+        "コンテンツの長さ"
+      ],
+      "Heading structure": [
+        "見出し構造"
+      ],
+      "Image ALT coverage": [
+        "画像 ALT カバレッジ"
+      ],
+      "Excerpt": [
+        "抜粋"
+      ],
+      "Tags & categories": [
+        "タグとカテゴリー"
+      ],
+      "Readability": [
+        "可読性"
+      ],
+      "Description length": [
+        "説明の長さ"
+      ],
+      "Tags": [
+        "タグ"
+      ],
+      "Category assigned": [
+        "割り当てられたカテゴリ"
+      ],
+      "Passed": [
+        "合格した"
+      ],
+      "Needs improvement": [
+        "改善が必要"
+      ],
+      "Missing": [
+        "ない"
+      ],
+      "AI bot visibility (70% of score)": [
+        "AI ボットの可視性 (スコアの 70%)"
+      ],
+      "%1$s is worth up to %2$s points of the total score": [
+        "%1$s は合計スコアの最大 %2$s ポイントの価値があります"
+      ],
+      "Recommendations": [
+        "推奨事項"
+      ]
+    }
+  }
+}

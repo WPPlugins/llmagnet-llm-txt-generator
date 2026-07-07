@@ -1,0 +1,3336 @@
+{
+  "translation-revision-date": "2026-07-07 02:52+0300",
+  "generator": "LLMagnet bin/build-locale-files.py",
+  "source": "assets/react-build/js/admin-shell.js",
+  "domain": "llmagnet-llm-txt-generator",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "llmagnet-llm-txt-generator",
+        "lang": "it_IT",
+        "plural-forms": "nplurals=2; plural=(n != 1);"
+      },
+      "Pages": [
+        "Pagine"
+      ],
+      "Bot Analytics": [
+        "Analisi dei bot"
+      ],
+      "Products": [
+        "Prodotti"
+      ],
+      "Reports": [
+        "Rapporti"
+      ],
+      "LLMs.txt": [
+        "LLMs.txt"
+      ],
+      "Schema JSON-LD": [
+        "Schema JSON-LD"
+      ],
+      "Agent Ready": [
+        "Agente pronto"
+      ],
+      "MCP & AI": [
+        "MCP & AI"
+      ],
+      "Error generating LLMS.txt. Please check server permissions.": [
+        "Errore durante la generazione di LLMS.txt. Controlla i permessi del server."
+      ],
+      "Settings saved successfully.": [
+        "Impostazioni salvate con successo."
+      ],
+      "AI visibility score %d of 100": [
+        "Punteggio visibilità AI %d di 100"
+      ],
+      "AI visibility score not calculated yet": [
+        "Punteggio di visibilità AI non ancora calcolato"
+      ],
+      "Open LLMagnet to improve this score": [
+        "Apri LLMagnet per migliorare questo punteggio"
+      ],
+      "Fix": [
+        "Aggiustare"
+      ],
+      "Unknown admin page.": [
+        "Pagina di amministrazione sconosciuta."
+      ],
+      "Analytics data not found.": [
+        "Dati analitici non trovati."
+      ],
+      "Unknown error": [
+        "Errore sconosciuto"
+      ],
+      "WordPress admin data not found.": [
+        "WordPress dati amministratore non trovati."
+      ],
+      "Error saving settings:": [
+        "Errore durante il salvataggio delle impostazioni:"
+      ],
+      "Error saving settings. Please try again.": [
+        "Errore durante il salvataggio delle impostazioni. Per favore riprova."
+      ],
+      "WordPress root directory is not writable. LLMS.txt cannot be generated.": [
+        "La directory root WordPress non è scrivibile. Impossibile generare LLMS.txt."
+      ],
+      "Something went wrong loading Bot Analytics.": [
+        "Qualcosa è andato storto durante il caricamento di Bot Analytics."
+      ],
+      "Bot analytics data not found.": [
+        "Dati di analisi del bot non trovati."
+      ],
+      "View Full Statistics →": [
+        "Visualizza le statistiche complete →"
+      ],
+      "Bot": [
+        "Bot"
+      ],
+      "Total Visits": [
+        "Visite totali"
+      ],
+      "Clicks": [
+        "Clic"
+      ],
+      "CTR": [
+        "CTR"
+      ],
+      "Trend": [
+        "Tendenza"
+      ],
+      "%s logo": [
+        "%s logo"
+      ],
+      "Last 24 hours": [
+        "Ultime 24 ore"
+      ],
+      "Last 7 days": [
+        "Ultimi 7 giorni"
+      ],
+      "Last 14 days": [
+        "Ultimi 14 giorni"
+      ],
+      "Last 30 days": [
+        "Ultimi 30 giorni"
+      ],
+      "Last 90 days": [
+        "Ultimi 90 giorni"
+      ],
+      "All time (charts aggregate up to 365 days)": [
+        "Tutto il tempo (grafici aggregati fino a 365 giorni)"
+      ],
+      "Custom: %1$s – %2$s": [
+        "Personalizzato: %1$s – %2$s"
+      ],
+      "Custom range": [
+        "Gamma personalizzata"
+      ],
+      "Report email address saved successfully.": [
+        "Segnala l'indirizzo email salvato con successo."
+      ],
+      "Failed to save email address.": [
+        "Impossibile salvare l'indirizzo e-mail."
+      ],
+      "Failed to save email address. Please try again.": [
+        "Impossibile salvare l'indirizzo e-mail. Per favore riprova."
+      ],
+      "Analytics report has been sent to your email.": [
+        "Il rapporto di analisi è stato inviato alla tua email."
+      ],
+      "Failed to send analytics report.": [
+        "Impossibile inviare il report di analisi."
+      ],
+      "Failed to send analytics report. Please try again later.": [
+        "Impossibile inviare il report di analisi. Per favore riprova più tardi."
+      ],
+      "Premium Feature": [
+        "Funzionalità premium"
+      ],
+      "Access to real analytics data is available in the premium version.": [
+        "L'accesso ai dati di analisi reali è disponibile nella versione premium."
+      ],
+      "Upgrade Now": [
+        "Aggiorna ora"
+      ],
+      "Analytics Reports": [
+        "Rapporti analitici"
+      ],
+      "Report Email Address": [
+        "Segnala indirizzo e-mail"
+      ],
+      "Saving...": [
+        "Risparmio..."
+      ],
+      "Save": [
+        "Salva"
+      ],
+      "Sending...": [
+        "Invio..."
+      ],
+      "Send Analytics Report Now": [
+        "Invia subito il report di analisi"
+      ],
+      "Select Models": [
+        "Seleziona modelli"
+      ],
+      "All Models": [
+        "Tutti i modelli"
+      ],
+      "%d Models": [
+        "%d Modelli"
+      ],
+      "Bot Traffic": [
+        "Traffico bot"
+      ],
+      "Available in Plus & Enterprise plans": [
+        "Disponibile nei piani Plus ed Enterprise"
+      ],
+      "Upgrade": [
+        "Aggiornamento"
+      ],
+      "Last 7 Days": [
+        "Ultimi 7 giorni"
+      ],
+      "Last 30 Days": [
+        "Ultimi 30 giorni"
+      ],
+      "Last 90 Days": [
+        "Ultimi 90 giorni"
+      ],
+      "Custom Range": [
+        "Gamma personalizzata"
+      ],
+      "Select Date Range": [
+        "Seleziona Intervallo di date"
+      ],
+      "Close date picker": [
+        "Chiudi il selettore della data"
+      ],
+      "This Quarter": [
+        "Questo trimestre"
+      ],
+      "This Year": [
+        "Quest'anno"
+      ],
+      "From": [
+        "Da"
+      ],
+      "To": [
+        "A"
+      ],
+      "Apply Custom Range": [
+        "Applica intervallo personalizzato"
+      ],
+      "Content length": [
+        "Lunghezza del contenuto"
+      ],
+      "Heading structure": [
+        "Struttura dell'intestazione"
+      ],
+      "Image ALT coverage": [
+        "Copertura ALT dell'immagine"
+      ],
+      "Excerpt": [
+        "Estratto"
+      ],
+      "Tags & categories": [
+        "Tag e categorie"
+      ],
+      "Readability": [
+        "Leggibilità"
+      ],
+      "Description length": [
+        "Lunghezza della descrizione"
+      ],
+      "Tags": [
+        "Tag"
+      ],
+      "Category assigned": [
+        "Categoria assegnata"
+      ],
+      "Passed": [
+        "Superato"
+      ],
+      "Needs improvement": [
+        "Ha bisogno di miglioramenti"
+      ],
+      "Missing": [
+        "Mancante"
+      ],
+      "AI bot visibility (70% of score)": [
+        "Visibilità del bot AI (70% del punteggio)"
+      ],
+      "%1$s is worth up to %2$s points of the total score": [
+        "%1$s vale fino a %2$s punti del punteggio totale"
+      ],
+      "Recommendations": [
+        "Raccomandazioni"
+      ],
+      "Please fill in both subject and description.": [
+        "Si prega di compilare sia l'oggetto che la descrizione."
+      ],
+      "Could not send feedback (missing API settings). Please reload the page.": [
+        "Impossibile inviare feedback (impostazioni API mancanti). Per favore ricarica la pagina."
+      ],
+      "Request failed (%d)": [
+        "Richiesta non riuscita (%d)"
+      ],
+      "Network error. Please try again.": [
+        "Errore di rete. Per favore riprova."
+      ],
+      "Feedback / bugs": [
+        "Feedback/bug"
+      ],
+      "Close feedback dialog": [
+        "Chiudi la finestra di dialogo di feedback"
+      ],
+      "Thanks — your feedback was sent.": [
+        "Grazie: il tuo feedback è stato inviato."
+      ],
+      "Subject": [
+        "Soggetto"
+      ],
+      "Have something to say?": [
+        "Hai qualcosa da dire?"
+      ],
+      "Description": [
+        "Descrizione"
+      ],
+      "Describe your request": [
+        "Descrivi la tua richiesta"
+      ],
+      "We attach technical details (WordPress, PHP, plugin version, your account, and recent debug log if available) to help us reproduce issues.": [
+        "Alleghiamo dettagli tecnici (WordPress, PHP, versione del plug-in, account e registro di debug recente, se disponibile) per aiutarci a riprodurre i problemi."
+      ],
+      "Cancel": [
+        "Cancellare"
+      ],
+      "Sending…": [
+        "Invio…"
+      ],
+      "Submit feedback": [
+        "Invia feedback"
+      ],
+      "Overview": [
+        "Panoramica"
+      ],
+      "Expand menu": [
+        "Espandi il menu"
+      ],
+      "Collapse menu": [
+        "Comprimi il menu"
+      ],
+      "News & updates": [
+        "Novità e aggiornamenti"
+      ],
+      "Updated %s": [
+        "Aggiornato %s"
+      ],
+      "Close news drawer": [
+        "Chiudi il cassetto delle notizie"
+      ],
+      "News feed is not available. Check your connection or": [
+        "Il feed di notizie non è disponibile. Controlla la tua connessione o"
+      ],
+      "in": [
+        "In"
+      ],
+      "No announcements right now.": [
+        "Nessun annuncio in questo momento."
+      ],
+      "Update": [
+        "Aggiornamento"
+      ],
+      "Read more": [
+        "Per saperne di più"
+      ],
+      "Page details": [
+        "Dettagli della pagina"
+      ],
+      "Remove tag": [
+        "Rimuovi l'etichetta"
+      ],
+      "Product details": [
+        "Dettagli del prodotto"
+      ],
+      "Score not calculated yet": [
+        "Punteggio non ancora calcolato"
+      ],
+      "Loading": [
+        "Caricamento"
+      ],
+      "General Settings": [
+        "Impostazioni generali"
+      ],
+      "Configure which content should be included in the llms.txt file and associated Markdown exports.": [
+        "Configura quale contenuto deve essere incluso nel file llms.txt e nelle esportazioni Markdown associate."
+      ],
+      "Content Types to Include": [
+        "Tipi di contenuto da includere"
+      ],
+      "Content Export": [
+        "Esportazione dei contenuti"
+      ],
+      "Include full content (unchecked = excerpt only)": [
+        "Includi contenuto completo (deselezionato = solo estratto)"
+      ],
+      "Time Period": [
+        "Periodo di tempo"
+      ],
+      "Number of days of content to include": [
+        "Numero di giorni di contenuti da includere"
+      ],
+      "Number of days of content to include (0 = all content)": [
+        "Numero di giorni di contenuti da includere (0 = tutto il contenuto)"
+      ],
+      "Cleanup on Uninstall": [
+        "Pulizia alla disinstallazione"
+      ],
+      "Delete llms.txt and llms-docs/ directory when plugin is uninstalled": [
+        "Elimina la directory llms.txt e llms-docs/ quando il plug-in viene disinstallato"
+      ],
+      "Save Changes": [
+        "Salva modifiche"
+      ],
+      "Success": [
+        "Successo"
+      ],
+      "Error": [
+        "Errore"
+      ],
+      "LLMS.txt Status": [
+        "Stato LLMS.txt"
+      ],
+      "Root Directory:": [
+        "Directory principale:"
+      ],
+      "Writable": [
+        "Scrivibile"
+      ],
+      "Not Writable": [
+        "Non scrivibile"
+      ],
+      "Last Generated:": [
+        "Ultima generazione:"
+      ],
+      "Never": [
+        "Mai"
+      ],
+      "Generating...": [
+        "Generazione..."
+      ],
+      "Generate Now": [
+        "Genera ora"
+      ],
+      "Failed to load news": [
+        "Impossibile caricare le notizie"
+      ],
+      "Network error": [
+        "Errore di rete"
+      ],
+      "News and updates (unread items)": [
+        "Notizie e aggiornamenti (articoli non letti)"
+      ],
+      "News and updates": [
+        "Novità e aggiornamenti"
+      ],
+      "Content settings data not found.": [
+        "Dati sulle impostazioni del contenuto non trovati."
+      ],
+      "No data available": [
+        "Nessun dato disponibile"
+      ],
+      "Dashboard data not found.": [
+        "Dati del dashboard non trovati."
+      ],
+      "Overview data not found.": [
+        "Dati generali non trovati."
+      ],
+      "Something went wrong loading Pages Analytics.": [
+        "Qualcosa è andato storto durante il caricamento di Pages Analytics."
+      ],
+      "Pages data not found.": [
+        "Dati delle pagine non trovati."
+      ],
+      "Products data not found.": [
+        "Dati dei prodotti non trovati."
+      ],
+      "WooCommerce Required": [
+        "WooCommerce Obbligatorio"
+      ],
+      "Products analytics requires WooCommerce to be installed and activated.": [
+        "L'analisi dei prodotti richiede che WooCommerce sia installato e attivato."
+      ],
+      "Once WooCommerce is active, you'll be able to track product views, add-to-cart events, and revenue from LLM traffic.": [
+        "Una volta attivo WooCommerce, sarai in grado di monitorare le visualizzazioni dei prodotti, gli eventi di aggiunta al carrello e le entrate derivanti dal traffico LLM."
+      ],
+      "Reports data not found.": [
+        "Dati dei report non trovati."
+      ],
+      "Schema data not loaded.": [
+        "Dati dello schema non caricati."
+      ],
+      "System information data not found.": [
+        "Dati delle informazioni di sistema non trovati."
+      ],
+      "Report settings saved successfully.": [
+        "Impostazioni del rapporto salvate correttamente."
+      ],
+      "Failed to save settings.": [
+        "Impossibile salvare le impostazioni."
+      ],
+      "Failed to save settings. Please try again.": [
+        "Impossibile salvare le impostazioni. Per favore riprova."
+      ],
+      "Analytics Reports is a premium feature. Please": [
+        "I report di Analytics sono una funzionalità premium. Per favore"
+      ],
+      "upgrade": [
+        "aggiornamento"
+      ],
+      "to access this functionality.": [
+        "per accedere a questa funzionalità."
+      ],
+      "Email Report Settings": [
+        "Impostazioni del rapporto e-mail"
+      ],
+      "Report Recipients": [
+        "Destinatari del rapporto"
+      ],
+      "Add multiple email addresses separated by commas (e.g., admin@example.com, team@example.com)": [
+        "Aggiungi più indirizzi email separati da virgole (ad esempio, admin@example.com, team@example.com)"
+      ],
+      "Report Frequency": [
+        "Frequenza del rapporto"
+      ],
+      "Daily": [
+        "Quotidiano"
+      ],
+      "Weekly": [
+        "Settimanale"
+      ],
+      "Monthly": [
+        "Mensile"
+      ],
+      "Quarterly": [
+        "Trimestrale"
+      ],
+      "Send Time": [
+        "Invia ora"
+      ],
+      "Company Logo": [
+        "Logo aziendale"
+      ],
+      "Enterprise": [
+        "Impresa"
+      ],
+      "Add your company logo to email reports. Available for Enterprise users only.": [
+        "Aggiungi il logo della tua azienda ai rapporti via email. Disponibile solo per gli utenti aziendali."
+      ],
+      "Change Logo": [
+        "Cambia logo"
+      ],
+      "Remove": [
+        "Rimuovere"
+      ],
+      "Select Logo": [
+        "Seleziona Logo"
+      ],
+      "Upgrade to Enterprise to add your company logo": [
+        "Esegui l'upgrade a Enterprise per aggiungere il logo della tua azienda"
+      ],
+      "Event alerts (opt-in)": [
+        "Avvisi sugli eventi (attivazione)"
+      ],
+      "Immediate emails when notable AI traffic events occur. Uses the report recipients above.": [
+        "E-mail immediate quando si verificano eventi di traffico AI notevoli. Utilizza i destinatari del report sopra."
+      ],
+      "New product crawled within an hour of publish": [
+        "Scansione del nuovo prodotto entro un'ora dalla pubblicazione"
+      ],
+      "Bot traffic drops more than 40% week-over-week": [
+        "Il traffico dei bot diminuisce di oltre il 40% settimana dopo settimana"
+      ],
+      "A new AI bot type is detected on your site": [
+        "Sul tuo sito è stato rilevato un nuovo tipo di bot AI"
+      ],
+      "Save Settings": [
+        "Salva impostazioni"
+      ],
+      "Send Report Now": [
+        "Invia segnalazione adesso"
+      ],
+      "Send an analytics report immediately to the recipients above.": [
+        "Invia immediatamente un report di analisi ai destinatari sopra indicati."
+      ],
+      "Email Template": [
+        "Modello di posta elettronica"
+      ],
+      "Template:": [
+        "Modello:"
+      ],
+      "Classic": [
+        "Classico"
+      ],
+      "Minimal": [
+        "Minimo"
+      ],
+      "Gradient": [
+        "Pendenza"
+      ],
+      "Professional": [
+        "Professionale"
+      ],
+      "Loading email preview...": [
+        "Caricamento anteprima email..."
+      ],
+      " — physical robots.txt detected": [
+        "— rilevato fisico robots.txt"
+      ],
+      "%1$d items included out of %2$d total items": [
+        "%1$d articoli inclusi su %2$d articoli totali"
+      ],
+      "%1$d of %2$d": [
+        "%1$d di %2$d"
+      ],
+      "%1$s: %2$d visits": [
+        "%1$s: %2$d visite"
+      ],
+      "%d image is missing alt text. Adding descriptive alt text improves accessibility and can help LLMs better understand your images.": [
+        "Nell'immagine %d manca il testo alternativo. L'aggiunta di testo alternativo descrittivo migliora l'accessibilità e può aiutare gli LLM a comprendere meglio le tue immagini."
+      ],
+      "%d loaded": [
+        "%d caricato"
+      ],
+      "%d missing": [
+        "%d mancante"
+      ],
+      "%d order": [
+        "%d ordine"
+      ],
+      "%d post included": [
+        "%d post incluso"
+      ],
+      "%d quick fix available": [
+        "%d soluzione rapida disponibile"
+      ],
+      "%d%% weight": [
+        "%dPRINTF1__ peso"
+      ],
+      "%s in llms.txt": [
+        "%s in llms.txt"
+      ],
+      "%s%% rate": [
+        "tariffa %sPRINTF1__"
+      ],
+      "A complete checklist to optimize your site for ChatGPT, Perplexity, Gemini, and the next generation of search.": [
+        "Un elenco di controllo completo per ottimizzare il tuo sito per ChatGPT, Perplexity, Gemini e la prossima generazione di ricerca."
+      ],
+      "AI Availability Score": [
+        "Punteggio disponibilità AI"
+      ],
+      "AI Search Optimization Checklist": [
+        "Elenco di controllo per l'ottimizzazione della ricerca AI"
+      ],
+      "AI Visibility: %d": [
+        "Visibilità IA: %d"
+      ],
+      "AI readiness fixes": [
+        "Correzioni per la preparazione dell'IA"
+      ],
+      "ATC Rate": [
+        "Tasso ATC"
+      ],
+      "Access to page analytics data is available in the premium version.": [
+        "L'accesso ai dati di analisi della pagina è disponibile nella versione premium."
+      ],
+      "Add llms.txt to robots.txt": [
+        "Aggiungi llms.txt a robots.txt"
+      ],
+      "Add to Cart": [
+        "Aggiungi al carrello"
+      ],
+      "Add to robots.txt": [
+        "Aggiungi a robots.txt"
+      ],
+      "All set. No actionable recommendations right now.": [
+        "Tutto pronto. Nessuna raccomandazione attuabile al momento."
+      ],
+      "Also attach the last lines of my debug.log to help diagnose this issue. The log may contain technical paths or data from other plugins; we mask obvious secrets, but only enable this if you are comfortable sharing it.": [
+        "Allega anche le ultime righe del mio debug.log per facilitare la diagnosi di questo problema. Il log può contenere percorsi tecnici o dati provenienti da altri plugin; mascheriamo segreti ovvi, ma lo abilitiamo solo se ti senti a tuo agio nel condividerlo."
+      ],
+      "Alt Text": [
+        "Testo alternativo"
+      ],
+      "An error occurred while generating files.": [
+        "Si è verificato un errore durante la generazione dei file."
+      ],
+      "Anonymous usage analytics, used only to improve LLMagnet. We never collect anything from your site visitors.": [
+        "Analisi di utilizzo anonime, utilizzate solo per migliorare LLMagnet. Non raccogliamo mai nulla dai visitatori del tuo sito."
+      ],
+      "Avg words/sentence": [
+        "Media parole/frasi"
+      ],
+      "Based on %1$d visits across %2$d pages in the last %3$d days": [
+        "Basato sulle visite %1$d alle pagine %2$d negli ultimi %3$d giorni"
+      ],
+      "Bot Impressions": [
+        "Impressioni dei bot"
+      ],
+      "Bot Quality": [
+        "Qualità bot"
+      ],
+      "Bot Summaries": [
+        "Riepiloghi dei bot"
+      ],
+      "Bot UTM clicks": [
+        "Clic del bot UTM"
+      ],
+      "Bot Visibility": [
+        "Visibilità dei bot"
+      ],
+      "Bot Visits": [
+        "Visite bot"
+      ],
+      "Bot Visits (30 Days)": [
+        "Visite bot (30 giorni)"
+      ],
+      "Bot visits will be automatically logged when LLM crawlers access your pages.": [
+        "Le visite dei bot verranno registrate automaticamente quando i crawler LLM accedono alle tue pagine."
+      ],
+      "Bot visits will be automatically logged when LLM crawlers access your product pages.": [
+        "Le visite del bot verranno registrate automaticamente quando i crawler LLM accedono alle pagine dei tuoi prodotti."
+      ],
+      "Bot visits will be automatically logged when LLM crawlers access your site.": [
+        "Le visite del bot verranno registrate automaticamente quando i crawler LLM accedono al tuo sito."
+      ],
+      "Breakdown by Post Type:": [
+        "Ripartizione per tipo di post:"
+      ],
+      "CURRENT FILE SIZE": [
+        "DIMENSIONE FILE ATTUALE"
+      ],
+      "CUSTOM INTRO TEXT": [
+        "TESTO INTRODUTTIVO PERSONALIZZATO"
+      ],
+      "Card View": [
+        "Visualizzazione scheda"
+      ],
+      "Categories": [
+        "Categorie"
+      ],
+      "Check for first LLM visit": [
+        "Verifica la prima visita LLM"
+      ],
+      "Cleanup on uninstall": [
+        "Pulizia alla disinstallazione"
+      ],
+      "Click on any product to view detailed analytics and optimize content to improve its visibility score.": [
+        "Fai clic su qualsiasi prodotto per visualizzare analisi dettagliate e ottimizzare i contenuti per migliorarne il punteggio di visibilità."
+      ],
+      "Clicks (30 Days)": [
+        "Clic (30 giorni)"
+      ],
+      "Combined score based on Bot Visibility (70%) and Content Quality (30%)": [
+        "Punteggio combinato basato sulla visibilità dei bot (70%) e sulla qualità dei contenuti (30%)"
+      ],
+      "Content Quality": [
+        "Qualità dei contenuti"
+      ],
+      "Content Stats": [
+        "Statistiche sui contenuti"
+      ],
+      "Content export options": [
+        "Opzioni di esportazione del contenuto"
+      ],
+      "Content optimization score. Based on length, headings, ALT texts, excerpt, tags, and readability.": [
+        "Punteggio di ottimizzazione dei contenuti. Basato su lunghezza, titoli, testi ALT, estratto, tag e leggibilità."
+      ],
+      "Content types to include": [
+        "Tipi di contenuto da includere"
+      ],
+      "Continue": [
+        "Continuare"
+      ],
+      "Continue setup": [
+        "Continua la configurazione"
+      ],
+      "Could not load the AI visibility score: %s": [
+        "Impossibile caricare il punteggio di visibilità AI: %s"
+      ],
+      "Coverage Calculation": [
+        "Calcolo della copertura"
+      ],
+      "Crawl Frequency": [
+        "Frequenza di scansione"
+      ],
+      "Crawler activity": [
+        "Attività del crawler"
+      ],
+      "Delete files when plugin is uninstalled": [
+        "Elimina i file quando il plugin viene disinstallato"
+      ],
+      "Describe this image...": [
+        "Descrivi questa immagine..."
+      ],
+      "Detailed diagnostics require an administrator account.": [
+        "La diagnostica dettagliata richiede un account amministratore."
+      ],
+      "Diagnostics": [
+        "Diagnostica"
+      ],
+      "Disabled": [
+        "Disabilitato"
+      ],
+      "Dismiss notification": [
+        "Ignora notifica"
+      ],
+      "EXCERPTS ONLY": [
+        "SOLO ESTRATTI"
+      ],
+      "Edit": [
+        "Modificare"
+      ],
+      "Email reports": [
+        "Rapporti via e-mail"
+      ],
+      "Enable in Settings": [
+        "Abilita nelle Impostazioni"
+      ],
+      "Enter a custom description for your llms.txt header (leave empty to use site tagline)": [
+        "Inserisci una descrizione personalizzata per l'intestazione llms.txt (lascia vuoto per utilizzare lo slogan del sito)"
+      ],
+      "Error Loading Page": [
+        "Errore durante il caricamento della pagina"
+      ],
+      "Error Loading Product": [
+        "Errore durante il caricamento del prodotto"
+      ],
+      "Excellent": [
+        "Eccellente"
+      ],
+      "Excerpt / Meta Description": [
+        "Estratto/Meta descrizione"
+      ],
+      "FULL CONTENT": [
+        "CONTENUTO COMPLETO"
+      ],
+      "Failed to load analytics data. Please try again later.": [
+        "Impossibile caricare i dati di analisi. Per favore riprova più tardi."
+      ],
+      "Failed to load page statistics: %s": [
+        "Impossibile caricare le statistiche della pagina: %s"
+      ],
+      "Failed to load product statistics: %s": [
+        "Impossibile caricare le statistiche del prodotto: %s"
+      ],
+      "Failed to save email": [
+        "Impossibile salvare l'e-mail"
+      ],
+      "Failed to save email. Please try again.": [
+        "Impossibile salvare l'e-mail. Per favore riprova."
+      ],
+      "Featured Image": [
+        "Immagine in primo piano"
+      ],
+      "File is %sMB. Consider reducing max posts.": [
+        "Il file è %sMB. Valuta la possibilità di ridurre il numero massimo di post."
+      ],
+      "Finish setup to get discovered by AI assistants": [
+        "Completa la configurazione per farti scoprire dagli assistenti IA"
+      ],
+      "Fix Missing Alt Text": [
+        "Correggi il testo alternativo mancante"
+      ],
+      "Fix Now": [
+        "Risolvilo adesso"
+      ],
+      "Fixing...": [
+        "Fissaggio..."
+      ],
+      "Formula: (Items in LLMS.txt ÷ Total Items) × 100": [
+        "Formula: (Articoli in LLMS.txt ÷ Articoli totali) × 100"
+      ],
+      "Full content export is off": [
+        "L'esportazione completa del contenuto è disattivata"
+      ],
+      "Full content or excerpts only": [
+        "Solo contenuto completo o estratti"
+      ],
+      "GENERATE LLMS-FULL.TXT": [
+        "GENERARE LLMS-FULL.TXT"
+      ],
+      "GROUP BY CONTENT TYPE": [
+        "RAGGRUPPARE PER TIPO DI CONTENUTO"
+      ],
+      "Gallery Images": [
+        "Immagini della Galleria"
+      ],
+      "Generate your llms.txt file": [
+        "Genera il tuo file llms.txt"
+      ],
+      "Get Started": [
+        "Inizia"
+      ],
+      "Get the Checklist": [
+        "Ottieni la lista di controllo"
+      ],
+      "Get weekly AI visibility reports delivered to your inbox so you always know how AI assistants interact with your site.": [
+        "Ricevi report settimanali sulla visibilità AI direttamente nella tua casella di posta in modo da sapere sempre come gli assistenti AI interagiscono con il tuo sito."
+      ],
+      "Getting started with AI visibility": [
+        "Iniziare con la visibilità dell'intelligenza artificiale"
+      ],
+      "Go to Dashboard": [
+        "Vai alla dashboard"
+      ],
+      "Good": [
+        "Bene"
+      ],
+      "Great job! Your site is well optimized for AI Search Engines.": [
+        "Ottimo lavoro! Il tuo sito è ben ottimizzato per i motori di ricerca AI."
+      ],
+      "Group by content type": [
+        "Raggruppa per tipo di contenuto"
+      ],
+      "Heading Structure": [
+        "Struttura dell'intestazione"
+      ],
+      "Help improve LLMagnet": [
+        "Aiutaci a migliorare LLMagnet"
+      ],
+      "Hi %s": [
+        "Ciao %s"
+      ],
+      "High priority": [
+        "Alta priorità"
+      ],
+      "How is the score calculated?": [
+        "Come viene calcolato il punteggio?"
+      ],
+      "How often AI bots visit this page. Based on crawl frequency, bot quality, and visit count.": [
+        "La frequenza con cui i bot IA visitano questa pagina. In base alla frequenza di scansione, alla qualità del bot e al conteggio delle visite."
+      ],
+      "How often AI bots visit this product. Based on crawl frequency, bot quality, and visit count.": [
+        "La frequenza con cui i bot IA visitano questo prodotto. In base alla frequenza di scansione, alla qualità del bot e al conteggio delle visite."
+      ],
+      "How often AI bots visit your site. More frequent visits mean better visibility.": [
+        "La frequenza con cui i bot AI visitano il tuo sito. Visite più frequenti significano migliore visibilità."
+      ],
+      "I agree and accept the terms": [
+        "Sono d'accordo e accetto i termini"
+      ],
+      "IMAGES": [
+        "IMMAGINI"
+      ],
+      "INCLUDE EXCERPTS": [
+        "INCLUDI ESTRATTI"
+      ],
+      "Images & ALT Text": [
+        "Immagini e testo alternativo"
+      ],
+      "Impressions": [
+        "Impressioni"
+      ],
+      "Include excerpts": [
+        "Includi estratti"
+      ],
+      "Include images": [
+        "Includi immagini"
+      ],
+      "LLM": [
+        "LLM"
+      ],
+      "LLM visit": [
+        "Visita LLM"
+      ],
+      "LLMagnet Dashboard": [
+        "LLMagnet Pannello di controllo"
+      ],
+      "LLMs-full.txt (complete content)": [
+        "LLMs-full.txt (contenuto completo)"
+      ],
+      "LLMs-full.txt Preview": [
+        "Anteprima LLMs-full.txt"
+      ],
+      "LLMs.txt Manager": [
+        "LLMs.txt Direttore"
+      ],
+      "LLMs.txt Preview": [
+        "LLMs.txt Anteprima"
+      ],
+      "LLMs.txt structure settings": [
+        "Impostazioni della struttura LLMs.txt"
+      ],
+      "Load More": [
+        "Carica altro"
+      ],
+      "Loading preview...": [
+        "Caricamento anteprima..."
+      ],
+      "Loading score…": [
+        "Caricamento punteggio…"
+      ],
+      "Loading...": [
+        "Caricamento..."
+      ],
+      "Long Description": [
+        "Descrizione lunga"
+      ],
+      "MAX POSTS": [
+        "POST MASSIMI"
+      ],
+      "MAX POSTS PER SECTION": [
+        "POST MAX PER SEZIONE"
+      ],
+      "Manage your LLMS.txt file and LLM response settings": [
+        "Gestisci il file LLMS.txt e le impostazioni di risposta LLM"
+      ],
+      "Manage your account": [
+        "Gestisci il tuo account"
+      ],
+      "Max posts for llms-full.txt": [
+        "Numero massimo di post per llms-full.txt"
+      ],
+      "Max posts per section": [
+        "Numero massimo di post per sezione"
+      ],
+      "Method: %1$s%2$s": [
+        "Metodo: %1$s%2$s"
+      ],
+      "Missing llms.txt reference": [
+        "Riferimento llms.txt mancante"
+      ],
+      "Models": [
+        "Modelli"
+      ],
+      "Monthly Reports": [
+        "Rapporti mensili"
+      ],
+      "Monthly reports are sent to: %s": [
+        "I report mensili vengono inviati a: %s"
+      ],
+      "Needs Attention": [
+        "Ha bisogno di attenzione"
+      ],
+      "Needs Improvement": [
+        "Ha bisogno di miglioramenti"
+      ],
+      "Next": [
+        "Prossimo"
+      ],
+      "No AI bot traffic in 30 days": [
+        "Nessun traffico bot AI in 30 giorni"
+      ],
+      "No AI bot visits yet — that is normal on a fresh install. Complete these steps so crawlers can discover your content.": [
+        "Ancora nessuna visita da parte di bot AI: è normale in una nuova installazione. Completa questi passaggi in modo che i crawler possano scoprire i tuoi contenuti."
+      ],
+      "No Bot Visits Yet": [
+        "Nessuna visita bot ancora"
+      ],
+      "No LLM bot visits have been recorded yet.": [
+        "Non è stata ancora registrata alcuna visita al bot LLM."
+      ],
+      "No Page Traffic Yet": [
+        "Nessun traffico sulla pagina ancora"
+      ],
+      "No Product Traffic Yet": [
+        "Nessun traffico di prodotti ancora"
+      ],
+      "No bot data available yet": [
+        "Nessun dato sul bot ancora disponibile"
+      ],
+      "No images found for this product. Add images in the WooCommerce product editor.": [
+        "Nessuna immagine trovata per questo prodotto. Aggiungi immagini nell'editor del prodotto WooCommerce."
+      ],
+      "No images found in this post.": [
+        "Nessuna immagine trovata in questo post."
+      ],
+      "No pages have received bot traffic yet.": [
+        "Nessuna pagina ha ancora ricevuto traffico bot."
+      ],
+      "No products have received bot traffic in the selected period.": [
+        "Nessun prodotto ha ricevuto traffico bot nel periodo selezionato."
+      ],
+      "Not generated yet": [
+        "Non ancora generato"
+      ],
+      "Of 100": [
+        "Di 100"
+      ],
+      "Open Content Settings": [
+        "Apri Impostazioni contenuto"
+      ],
+      "Open LLMagnet to fix": [
+        "Apri LLMagnet per risolvere il problema"
+      ],
+      "Open Schema JSON-LD": [
+        "Apri Schema JSON-LD"
+      ],
+      "Open in new tab": [
+        "Apri in una nuova scheda"
+      ],
+      "Open llms-full.txt in new tab": [
+        "Apri llms-full.txt in una nuova scheda"
+      ],
+      "Open llms.txt in new tab": [
+        "Apri llms.txt in una nuova scheda"
+      ],
+      "Overall": [
+        "Complessivamente"
+      ],
+      "Overview Statistics": [
+        "Panoramica Statistiche"
+      ],
+      "Page Health": [
+        "Salute della pagina"
+      ],
+      "Page Visibility Score": [
+        "Punteggio di visibilità della pagina"
+      ],
+      "Page editing and visibility scores are available in Plus and Enterprise plans.": [
+        "La modifica della pagina e i punteggi di visibilità sono disponibili nei piani Plus ed Enterprise."
+      ],
+      "Paragraphs": [
+        "Paragrafi"
+      ],
+      "Physical file": [
+        "File fisico"
+      ],
+      "Plus Feature": [
+        "Funzionalità aggiuntiva"
+      ],
+      "Premium feature - Upgrade to enable": [
+        "Funzionalità premium: aggiorna per abilitare"
+      ],
+      "Privacy": [
+        "Privacy"
+      ],
+      "Product Descriptions": [
+        "Descrizioni dei prodotti"
+      ],
+      "Product Visibility Score": [
+        "Punteggio di visibilità del prodotto"
+      ],
+      "Product content optimization. Based on descriptions, tags, categories, and image ALT texts.": [
+        "Ottimizzazione dei contenuti del prodotto. Basato su descrizioni, tag, categorie e testi ALT delle immagini."
+      ],
+      "Product editing and visibility scores are available in Plus and Enterprise plans.": [
+        "La modifica del prodotto e i punteggi di visibilità sono disponibili nei piani Plus ed Enterprise."
+      ],
+      "Products sorted by bot impressions. %d products tracked.": [
+        "Prodotti ordinati per impressioni del bot. %d prodotti tracciati."
+      ],
+      "Purchase Rate": [
+        "Tasso di acquisto"
+      ],
+      "Ratio of content pages vs technical/commercial pages being crawled.": [
+        "Rapporto tra pagine di contenuto e pagine tecniche/commerciali sottoposte a scansione."
+      ],
+      "Read our Privacy Policy": [
+        "Leggi la nostra Informativa sulla privacy"
+      ],
+      "Recalculate score": [
+        "Ricalcolare il punteggio"
+      ],
+      "Recommendations actions": [
+        "Azioni di raccomandazioni"
+      ],
+      "Recommended": [
+        "Raccomandato"
+      ],
+      "Reference your llms.txt in robots.txt so AI crawlers can automatically discover and read it.": [
+        "Fai riferimento al tuo llms.txt in robots.txt in modo che i crawler AI possano rilevarlo e leggerlo automaticamente."
+      ],
+      "Refresh preview": [
+        "Aggiorna l'anteprima"
+      ],
+      "Regenerating...": [
+        "Rigenerante..."
+      ],
+      "Reload page": [
+        "Ricarica la pagina"
+      ],
+      "Robots.txt integration": [
+        "Integrazione robots.txt"
+      ],
+      "Root directory is not writable. Please check file permissions before generating files.": [
+        "La directory principale non è scrivibile. Controlla i permessi dei file prima di generare file."
+      ],
+      "SHOW ABOUT SECTION": [
+        "MOSTRA SULLA SEZIONE"
+      ],
+      "SHOW PRODUCT PRICES": [
+        "MOSTRA I PREZZI DEI PRODOTTI"
+      ],
+      "STATUS": [
+        "STATO"
+      ],
+      "Save Alt Text": [
+        "Salva testo alternativo"
+      ],
+      "Save Email": [
+        "Salva e-mail"
+      ],
+      "Saved": [
+        "Salvato"
+      ],
+      "Schema health looks low (%1$d/100). JSON-LD helps AI and search engines read your site clearly.": [
+        "L'integrità dello schema sembra bassa (%1$d/100). JSON-LD aiuta l'intelligenza artificiale e i motori di ricerca a leggere chiaramente il tuo sito."
+      ],
+      "Score scale:": [
+        "Scala del punteggio:"
+      ],
+      "Select content for llms.txt and Markdown exports.": [
+        "Seleziona il contenuto per le esportazioni llms.txt e Markdown."
+      ],
+      "Set up email reports": [
+        "Imposta rapporti e-mail"
+      ],
+      "Settings saved": [
+        "Impostazioni salvate"
+      ],
+      "Setup %1$d/4 complete": [
+        "Configurazione %1$d/4 completata"
+      ],
+      "Short Description": [
+        "Breve descrizione"
+      ],
+      "Show about section": [
+        "Mostra informazioni sulla sezione"
+      ],
+      "Show product prices": [
+        "Mostra i prezzi dei prodotti"
+      ],
+      "Showing all %d pages": [
+        "Sono visualizzate tutte le pagine %d"
+      ],
+      "Site Homepage": [
+        "Home page del sito"
+      ],
+      "Site coverage in llms.txt": [
+        "Copertura del sito in llms.txt"
+      ],
+      "Skip": [
+        "Saltare"
+      ],
+      "Skip for now": [
+        "Salta per ora"
+      ],
+      "Some crawlers use robots.txt to discover llms.txt. Add the reference to improve discovery.": [
+        "Alcuni crawler utilizzano robots.txt per scoprire llms.txt. Aggiungi il riferimento per migliorare la scoperta."
+      ],
+      "Something went wrong loading this screen.": [
+        "Qualcosa è andato storto durante il caricamento di questa schermata."
+      ],
+      "Start setup": [
+        "Avvia la configurazione"
+      ],
+      "Step %d": [
+        "Passaggio %d"
+      ],
+      "Strengthen structured data (JSON-LD)": [
+        "Rafforzare i dati strutturati (JSON-LD)"
+      ],
+      "Suggestion": [
+        "Suggerimento"
+      ],
+      "Table View": [
+        "Visualizzazione tabella"
+      ],
+      "Test on ChatGPT": [
+        "Prova il ChatGPT"
+      ],
+      "Test your setup by asking ChatGPT about your site. This verifies everything is working correctly.": [
+        "Metti alla prova la tua configurazione chiedendo a ChatGPT informazioni sul tuo sito. Questo verifica che tutto funzioni correttamente."
+      ],
+      "The Ultimate AI Search Optimization Checklist": [
+        "La lista di controllo definitiva per l'ottimizzazione della ricerca basata sull'intelligenza artificiale"
+      ],
+      "This step is complete. Let's continue.": [
+        "Questo passaggio è completo. Continuiamo."
+      ],
+      "Total Revenue": [
+        "Entrate totali"
+      ],
+      "Total Score": [
+        "Punteggio totale"
+      ],
+      "Total number of bot visits in the analysis period.": [
+        "Numero totale di visite al bot nel periodo di analisi."
+      ],
+      "Total visits: %s": [
+        "Visite totali: %s"
+      ],
+      "Total:": [
+        "Totale:"
+      ],
+      "Track LLM bot traffic to your WooCommerce products and measure conversions.": [
+        "Tieni traccia del traffico dei bot LLM verso i tuoi prodotti WooCommerce e misura le conversioni."
+      ],
+      "Track LLM bot visits and engagement with your content.": [
+        "Tieni traccia delle visite ai bot LLM e del coinvolgimento con i tuoi contenuti."
+      ],
+      "Track impressions, clicks, CTR and real AI bot traffic.": [
+        "Tieni traccia di impressioni, clic, CTR e traffico bot AI reale."
+      ],
+      "Traffic Volume": [
+        "Volume del traffico"
+      ],
+      "Traffic in the last 30 days": [
+        "Traffico negli ultimi 30 giorni"
+      ],
+      "Trial": [
+        "Prova"
+      ],
+      "Try Again": [
+        "Riprova"
+      ],
+      "Turn on Full Content to provide richer context to AI crawlers in your exported content.": [
+        "Attiva Contenuto completo per fornire un contesto più ricco ai crawler AI nei contenuti esportati."
+      ],
+      "Type of AI bots visiting. User-facing AI (ChatGPT, Perplexity) are valued higher.": [
+        "Tipo di bot IA in visita. L'intelligenza artificiale rivolta all'utente (ChatGPT, Perplexity) ha un valore più alto."
+      ],
+      "Type: %s image": [
+        "Digitare: immagine %s"
+      ],
+      "UTM Clicks": [
+        "Clic UTM"
+      ],
+      "Unlock Full AI": [
+        "Sblocca l'IA completa"
+      ],
+      "Upgrade to Pro": [
+        "Passa a Pro"
+      ],
+      "Upgrade to see this bot": [
+        "Esegui l'upgrade per vedere questo bot"
+      ],
+      "View LLMS.txt": [
+        "Visualizza LLMS.txt"
+      ],
+      "View all": [
+        "Visualizza tutto"
+      ],
+      "View scan & recommendations": [
+        "Visualizza scansione e consigli"
+      ],
+      "View score breakdown": [
+        "Visualizza la ripartizione del punteggio"
+      ],
+      "View which pages on your site have received traffic from LLM bots.": [
+        "Visualizza quali pagine del tuo sito hanno ricevuto traffico dai bot LLM."
+      ],
+      "Visibility Score": [
+        "Punteggio di visibilità"
+      ],
+      "Visibility Score Breakdown": [
+        "Ripartizione del punteggio di visibilità"
+      ],
+      "Wait for the first AI bot crawl (usually 24–72 hours)": [
+        "Attendi la prima scansione del bot AI (di solito 24-72 ore)"
+      ],
+      "Waiting for your first LLM visit...": [
+        "In attesa della tua prima visita LLM..."
+      ],
+      "Warning:": [
+        "Avvertimento:"
+      ],
+      "We attach basic technical details (WordPress, PHP, plugin version, your account) to help us reproduce issues.": [
+        "Alleghiamo i dettagli tecnici di base (WordPress, PHP, versione del plugin, il tuo account) per aiutarci a riprodurre i problemi."
+      ],
+      "We have not detected AI bot visits yet. Publish more crawlable content and regenerate llms.txt.": [
+        "Non abbiamo ancora rilevato visite di bot AI. Pubblica più contenuti scansionabili e rigenera llms.txt."
+      ],
+      "We're thrilled to have you here. LLMagnet helps you create powerful, AI-powered forms that turn feedback into actionable insights. Let's get you set up.": [
+        "Siamo entusiasti di averti qui. LLMagnet ti aiuta a creare moduli potenti basati sull'intelligenza artificiale che trasformano il feedback in informazioni fruibili. Ti sistemiamo."
+      ],
+      "Weekly AI visibility reports show exactly how LLMs engage with your site. Save your email now — reports activate automatically the moment you go Pro.": [
+        "I rapporti settimanali sulla visibilità dell'intelligenza artificiale mostrano esattamente come i LLM interagiscono con il tuo sito. Salva subito la tua email: i report si attivano automaticamente nel momento in cui passi alla versione Pro."
+      ],
+      "Welcome": [
+        "Benvenuto"
+      ],
+      "Welcome to LLMagnet": [
+        "Benvenuto in LLMagnet"
+      ],
+      "When off, this content is left out of llms.txt, llms-full.txt and the markdown docs.": [
+        "Quando è disattivato, questo contenuto viene escluso da llms.txt, llms-full.txt e dai documenti di markdown."
+      ],
+      "Whether crawled pages are still accessible and published.": [
+        "Indica se le pagine sottoposte a scansione sono ancora accessibili e pubblicate."
+      ],
+      "WooCommerce product analytics is available in the Plus and Enterprise plans.": [
+        "L'analisi del prodotto WooCommerce è disponibile nei piani Plus ed Enterprise."
+      ],
+      "WordPress filter (virtual)": [
+        "WordPress filtro (virtuale)"
+      ],
+      "Words": [
+        "Parole"
+      ],
+      "You can change this email in the settings section below.": [
+        "Puoi modificare questa email nella sezione delle impostazioni di seguito."
+      ],
+      "You have unsaved changes — save to refresh the score.": [
+        "Sono presenti modifiche non salvate: salva per aggiornare la partitura."
+      ],
+      "You haven't started setup yet": [
+        "Non hai ancora iniziato la configurazione"
+      ],
+      "You're all set!": [
+        "È tutto pronto!"
+      ],
+      "You're doing well, but there's room for improvement.": [
+        "Stai andando bene, ma c'è margine di miglioramento."
+      ],
+      "You're missing opportunities to reach users through AI Search Engines.": [
+        "Stai perdendo opportunità per raggiungere gli utenti tramite i motori di ricerca AI."
+      ],
+      "Your AI visibility is live. LLMagnet is now working to get your site discovered by AI assistants.": [
+        "La tua visibilità AI è in tempo reale. LLMagnet sta ora lavorando per far scoprire il tuo sito agli assistenti AI."
+      ],
+      "Your AI visibility journey starts here": [
+        "Il tuo viaggio nella visibilità dell'IA inizia qui"
+      ],
+      "Your llms.txt file helps AI assistants understand and reference your site content. Generate it with one click.": [
+        "Il tuo file llms.txt aiuta gli assistenti AI a comprendere e fare riferimento ai contenuti del tuo sito. Generalo con un clic."
+      ],
+      "Your llms.txt file is not available yet, so AI crawlers may miss your content.": [
+        "Il tuo file llms.txt non è ancora disponibile, quindi i crawler AI potrebbero non vedere i tuoi contenuti."
+      ],
+      "llms.txt": [
+        "llms.txt"
+      ],
+      "robots.txt updated with llms.txt reference.": [
+        "robots.txt aggiornato con riferimento llms.txt."
+      ],
+      "there": [
+        "Là"
+      ],
+      " (or use Elementor page settings for page-specific markup)": [
+        "(o utilizza le impostazioni della pagina Elementor per il markup specifico della pagina)"
+      ],
+      " Link also in your email.": [
+        "Link anche nella tua email."
+      ],
+      " · Last ping: %1$d URL(s), HTTP %2$d": [
+        "· Ultimo ping: %1$d URL(s), HTTP %2$d"
+      ],
+      "%1$d (%2$d read / %3$d write)": [
+        "%1$d (%2$d lettura / %3$d scrittura)"
+      ],
+      "%1$d characters (consider shortening)": [
+        "%1$d caratteri (considerare l'accorciamento)"
+      ],
+      "%1$d characters (recommended: 120-160)": [
+        "%1$d caratteri (consigliati: 120-160)"
+      ],
+      "%1$d characters (recommended: 150-300)": [
+        "%1$d caratteri (consigliato: 150-300)"
+      ],
+      "%1$d characters (recommended: 50-125)": [
+        "%1$d caratteri (consigliato: 50-125)"
+      ],
+      "%1$d characters (recommended: 500-2000)": [
+        "%1$d caratteri (consigliati: 500-2000)"
+      ],
+      "%1$d characters — Optimal": [
+        "%1$d caratteri: ottimale"
+      ],
+      "%1$d characters ✓": [
+        "%1$d caratteri ✓"
+      ],
+      "%1$d image found without media library attachment. Edit ALT text in the WordPress editor.": [
+        "Immagine %1$d trovata senza allegato alla libreria multimediale. Modifica il testo ALT nell'editor WordPress."
+      ],
+      "%1$d tools (%2$d read / %3$d write)": [
+        "%1$d strumenti (%2$d lettura / %3$d scrittura)"
+      ],
+      "%1$d tools from the shared registry. Anonymous callers can reach %2$d in Public content mode and %3$d in Public read mode.": [
+        "%1$d strumenti dal registro condiviso. I chiamanti anonimi possono raggiungere %2$d in modalità contenuto pubblico e %3$d in modalità lettura pubblica."
+      ],
+      "%1$s is active. Page caches that ignore the Vary: Accept header can serve markdown to regular visitors. Exclude this site from full-page caching for negotiated responses, or keep this off and rely on .md URLs.": [
+        "%1$s è attivo. Le cache delle pagine che ignorano l'intestazione Vary: Accept possono offrire un markdown ai visitatori abituali. Escludi questo sito dalla memorizzazione nella cache dell'intera pagina per le risposte negoziate oppure mantienilo disattivato e fai affidamento su .md URLs."
+      ],
+      "%1$s total visits across %2$d pages": [
+        "%1$s visite totali nelle pagine %2$d"
+      ],
+      "%1$s visits across %2$d pages": [
+        "%1$s visite nelle pagine %2$d"
+      ],
+      "%1$s visits • %2$d pages": [
+        "%1$s visite • %2$d pagine"
+      ],
+      "%1$s — Click to hide": [
+        "%1$s: fai clic per nascondere"
+      ],
+      "%1$s — Click to show": [
+        "%1$s: fai clic per mostrare"
+      ],
+      "%d URL scanned — all published pages, recent posts, and products.": [
+        "%d URL scansionato: tutte le pagine pubblicate, i post recenti e i prodotti."
+      ],
+      "%d character": [
+        "%d carattere"
+      ],
+      "%d image selected successfully!": [
+        "%d immagine selezionata con successo!"
+      ],
+      "%d post": [
+        "%d post"
+      ],
+      "%d product": [
+        "%d prodotto"
+      ],
+      "%d to improve": [
+        "%d da migliorare"
+      ],
+      "%d%% of score": [
+        "%dPRINTF1__ del punteggio"
+      ],
+      "%s Analytics": [
+        "%s Analisi"
+      ],
+      "%s Visits": [
+        "%s Visite"
+      ],
+      "%s handles JSON-LD": [
+        "%s gestisce JSON-LD"
+      ],
+      "%s%% have image ALT": [
+        "%sPRINTF1__ hanno l'immagine ALT"
+      ],
+      "%s%% have short descriptions": [
+        "%s%% contengono brevi descrizioni"
+      ],
+      "%s%% missing tags": [
+        "%sPRINTF1__ tag mancanti"
+      ],
+      "(+1 legacy token)": [
+        "(+1 token legacy)"
+      ],
+      "(or a project's": [
+        "(o di un progetto"
+      ],
+      "A sampled audit (homepage + a few representative pages) scores your site across 7 domains of agent-readiness standards and shows exactly what to fix — much of it with one click.": [
+        "Un controllo a campione (home page + alcune pagine rappresentative) assegna un punteggio al tuo sito in 7 domini di standard di preparazione degli agenti e mostra esattamente cosa correggere, in gran parte con un clic."
+      ],
+      "AI Integrations": [
+        "Integrazioni IA"
+      ],
+      "AI SEO Optimizer": [
+        "AI SEO Ottimizzatore"
+      ],
+      "AI Visibility Report": [
+        "Rapporto sulla visibilità dell'IA"
+      ],
+      "AI assistants can connect to this site over the Model Context Protocol.": [
+        "Gli assistenti IA possono connettersi a questo sito tramite il Model Context Protocol."
+      ],
+      "AI clients": [
+        "Clienti dell'intelligenza artificiale"
+      ],
+      "AI input": [
+        "Ingresso dell'IA"
+      ],
+      "AI training": [
+        "Formazione sull'intelligenza artificiale"
+      ],
+      "AI → Revenue Funnel": [
+        "AI → Imbuto delle entrate"
+      ],
+      "Abilities API": [
+        "Abilities API"
+      ],
+      "Access mode": [
+        "Modalità di accesso"
+      ],
+      "Access tokens": [
+        "Token di accesso"
+      ],
+      "Action": [
+        "Azione"
+      ],
+      "Actions": [
+        "Azioni"
+      ],
+      "Active": [
+        "Attivo"
+      ],
+      "Active API Tokens": [
+        "Gettoni API attivi"
+      ],
+      "Activity log": [
+        "Registro delle attività"
+      ],
+      "Actor": [
+        "Attore"
+      ],
+      "Add": [
+        "Aggiungere"
+      ],
+      "Add H2 and H3 headings to structure your content for better readability and SEO.": [
+        "Aggiungi intestazioni H2 e H3 per strutturare i tuoi contenuti per una migliore leggibilità e SEO."
+      ],
+      "Add New Images": [
+        "Aggiungi nuove immagini"
+      ],
+      "Add a product to the WooCommerce cart (write action, opted in)": [
+        "Aggiungi un prodotto al carrello WooCommerce (scrivi azione, attivato)"
+      ],
+      "Add a short excerpt that describes this page...": [
+        "Aggiungi un breve estratto che descriva questa pagina..."
+      ],
+      "Add descriptive ALT text...": [
+        "Aggiungi testo ALT descrittivo..."
+      ],
+      "Add more tags (3-8 recommended)": [
+        "Aggiungi più tag (3-8 consigliati)"
+      ],
+      "Add products to see readiness insights.": [
+        "Aggiungi prodotti per visualizzare informazioni dettagliate sulla preparazione."
+      ],
+      "Add social profile": [
+        "Aggiungi profilo sociale"
+      ],
+      "Add tag...": [
+        "Aggiungi tag..."
+      ],
+      "Add the snippet to": [
+        "Aggiungi lo snippet a"
+      ],
+      "Add your address to output LocalBusiness schema with a PostalAddress block. Available for all site types.": [
+        "Aggiungi il tuo indirizzo allo schema LocalBusiness di output con un blocco PostalAddress. Disponibile per tutti i tipi di sito."
+      ],
+      "After text": [
+        "Dopo il testo"
+      ],
+      "After text response": [
+        "Dopo la risposta via SMS"
+      ],
+      "Agent response": [
+        "Risposta dell'agente"
+      ],
+      "Agent-Ready Score": [
+        "Punteggio pronto per l'agente"
+      ],
+      "Agent-Ready Score %1$d out of 100": [
+        "Punteggio agente pronto %1$d su 100"
+      ],
+      "Agent-readiness features": [
+        "Funzionalità di preparazione dell'agente"
+      ],
+      "All (%d)": [
+        "Tutti (%d)"
+      ],
+      "All MCP requests are rejected while the server is disabled.": [
+        "Tutte le richieste MCP vengono rifiutate mentre il server è disabilitato."
+      ],
+      "All good": [
+        "Tutto bene"
+      ],
+      "All-Time Bot Visits": [
+        "Visite bot di tutti i tempi"
+      ],
+      "All-Time Statistics": [
+        "Statistiche di tutti i tempi"
+      ],
+      "All-Time Total": [
+        "Totale di tutti i tempi"
+      ],
+      "An error occurred while uploading the image.": [
+        "Si è verificato un errore durante il caricamento dell'immagine."
+      ],
+      "Analytics tools (scores, bot traffic) are not exposed in Public content mode. They require Public read mode — which makes them readable by anyone — or future OAuth support.": [
+        "Gli strumenti di analisi (punteggi, traffico bot) non sono esposti nella modalità di contenuto pubblico. Richiedono la modalità di lettura pubblica, che li rende leggibili da chiunque, o il futuro supporto OAuth."
+      ],
+      "Analytics tools in ChatGPT require Public read mode (with its warning) or OAuth support planned for a later release.": [
+        "Gli strumenti di analisi in ChatGPT richiedono la modalità di lettura pubblica (con il relativo avviso) o il supporto OAuth pianificato per una versione successiva."
+      ],
+      "Analytics unavailable": [
+        "Analisi non disponibile"
+      ],
+      "Analyzing pages…": [
+        "Analisi delle pagine…"
+      ],
+      "Anyone can read your published content via MCP (search, markdown, site info). Enables no-auth clients like ChatGPT connectors.": [
+        "Chiunque può leggere i tuoi contenuti pubblicati tramite MCP (ricerca, markdown, informazioni sul sito). Abilita client senza autenticazione come i connettori ChatGPT."
+      ],
+      "Anyone on the internet will be able to read this site's AI analytics — visibility scores, bot traffic, and recommendations — without authentication.": [
+        "Chiunque su Internet sarà in grado di leggere le analisi AI di questo sito (punteggi di visibilità, traffico bot e consigli) senza autenticazione."
+      ],
+      "Anyone on the internet will be able to read this site\\u2019s AI analytics (scores, bot traffic, recommendations).": [
+        "Chiunque su Internet sarà in grado di leggere le analisi AI di questo sito (punteggi, traffico bot, consigli)."
+      ],
+      "Anyone will be able to read your published content via MCP — the same data search engines already see. Analytics tools stay private, and write tools still require an authenticated read/write token.": [
+        "Chiunque sarà in grado di leggere i tuoi contenuti pubblicati tramite MCP: gli stessi motori di ricerca già vedono. Gli strumenti di analisi rimangono privati ​​e gli strumenti di scrittura richiedono comunque un token di lettura/scrittura autenticato."
+      ],
+      "Attach an image that will be displayed with responses from all Large Language Models (ChatGPT, Claude, Gemini, GPT-4, etc.) and included in the llms.txt file.": [
+        "Allega un'immagine che verrà visualizzata con le risposte di tutti i modelli linguistici di grandi dimensioni (ChatGPT, Claude, Gemini, GPT-4 e così via) e inclusa nel file llms.txt."
+      ],
+      "Attach multiple images that will be displayed with responses from all Large Language Models (ChatGPT, Claude, Gemini, GPT-4, etc.) and included in the llms.txt file.": [
+        "Allega più immagini che verranno visualizzate con le risposte di tutti i modelli linguistici di grandi dimensioni (ChatGPT, Claude, Gemini, GPT-4 e così via) e incluse nel file llms.txt."
+      ],
+      "Attention": [
+        "Attenzione"
+      ],
+      "Audit your site against current agent-readiness standards and fix the gaps — discovery files, machine-readable content, WebMCP, and security headers.": [
+        "Controlla il tuo sito rispetto agli attuali standard di disponibilità degli agenti e correggi le lacune: file di rilevamento, contenuto leggibile dalla macchina, WebMCP e intestazioni di sicurezza."
+      ],
+      "Auditing your site…": [
+        "Controllo del tuo sito…"
+      ],
+      "Auth header:": [
+        "Intestazione di autenticazione:"
+      ],
+      "Auth: tokens + legacy, Application Passwords": [
+        "Autenticazione: token + legacy, password dell'applicazione"
+      ],
+      "Auth: tokens, Application Passwords": [
+        "Autenticazione: token, password dell'applicazione"
+      ],
+      "Authentication is required by default. Token secrets are hashed at rest (SHA-256) and shown exactly once. New tokens are read-only unless you choose otherwise, and write tools always require a read/write token regardless of access mode.": [
+        "L'autenticazione è richiesta per impostazione predefinita. I segreti dei token vengono sottoposti ad hashing a riposo (SHA-256) e mostrati esattamente una volta. I nuovi token sono di sola lettura, a meno che non si scelga diversamente, e gli strumenti di scrittura richiedono sempre un token di lettura/scrittura indipendentemente dalla modalità di accesso."
+      ],
+      "Automated Reporting System": [
+        "Sistema di reporting automatizzato"
+      ],
+      "Available (WordPress %1$s) — %2$d LLMagnet abilities registered under the": [
+        "Disponibili (WordPress %1$s) — %2$d LLMagnet capacità registrate sotto"
+      ],
+      "Available on Plus and Enterprise (or trial).": [
+        "Disponibile su Plus ed Enterprise (o versione di prova)."
+      ],
+      "Available — %d abilities registered": [
+        "Disponibili: capacità %d registrate"
+      ],
+      "Avg Product Visibility": [
+        "Visibilità media del prodotto"
+      ],
+      "Before text": [
+        "Prima del testo"
+      ],
+      "Before text response": [
+        "Prima della risposta via SMS"
+      ],
+      "Blog / publisher": [
+        "Blog/editore"
+      ],
+      "Bot Name": [
+        "Nome del bot"
+      ],
+      "Bot Product Views": [
+        "Visualizzazioni prodotto bot"
+      ],
+      "Bot Views": [
+        "Visualizzazioni bot"
+      ],
+      "Bot Visits for the Week of %s": [
+        "Visite bot per la settimana di %s"
+      ],
+      "Bot visits to products will appear here.": [
+        "Le visite dei bot ai prodotti verranno visualizzate qui."
+      ],
+      "Bot visits will appear here once crawlers access your pages.": [
+        "Le visite dei bot verranno visualizzate qui una volta che i crawler accedono alle tue pagine."
+      ],
+      "Brand or organization name": [
+        "Nome del marchio o dell'organizzazione"
+      ],
+      "Brief product summary shown in listings...": [
+        "Breve riepilogo del prodotto mostrato nelle inserzioni..."
+      ],
+      "Business / organization": [
+        "Azienda/organizzazione"
+      ],
+      "Canonical fill (only without an SEO plugin)": [
+        "Riempimento canonico (solo senza plugin SEO)"
+      ],
+      "Categories are managed in the WooCommerce product editor": [
+        "Le categorie sono gestite nell'editor del prodotto WooCommerce"
+      ],
+      "Categories are managed in the WordPress post editor": [
+        "Le categorie sono gestite nell'editor dei post WordPress"
+      ],
+      "Change Image": [
+        "Cambia immagine"
+      ],
+      "ChatGPT connects and gets your tools. Revoke anytime from the Access tokens / Connections card below.": [
+        "ChatGPT si connette e ottiene i tuoi strumenti. Revoca in qualsiasi momento dai token di accesso/scheda connessioni di seguito."
+      ],
+      "ChatGPT custom connectors can't send a Bearer header, so they use OAuth instead. This server now runs its own OAuth 2.1 sign-in, so you can connect privately — no need to make any content public. You stay in control: you approve the connection on a consent screen and can revoke it anytime.": [
+        "I connettori personalizzati ChatGPT non possono inviare un'intestazione Bearer, quindi utilizzano OAuth. Questo server ora esegue il proprio accesso OAuth 2.1, quindi puoi connetterti in privato, senza bisogno di rendere pubblici i contenuti. Mantieni il controllo: approvi la connessione su una schermata di consenso e puoi revocarla in qualsiasi momento."
+      ],
+      "ChatGPT custom connectors don't support custom headers, so Bearer tokens can't be used. Connectors require OAuth (currently turned off for this server — enable it in settings to connect privately) or no-auth. Deep-research connectors also need search/fetch-style tools — this server ships search_content and get_content_markdown for exactly that. ✔": [
+        "I connettori personalizzati ChatGPT non supportano intestazioni personalizzate, pertanto non è possibile utilizzare i token di connessione. I connettori richiedono OAuth (attualmente disattivato per questo server: abilitalo nelle impostazioni per connettersi in privato) o nessuna autenticazione. I connettori per la ricerca approfondita necessitano anche di strumenti in stile ricerca/recupero: questo server fornisce search_content e get_content_markdown esattamente per questo. ✔"
+      ],
+      "ChatGPT gets the content and site-info tools (published, public data only).": [
+        "ChatGPT ottiene il contenuto e gli strumenti di informazioni sul sito (pubblicati, solo dati pubblici)."
+      ],
+      "Choose bot models to show data": [
+        "Scegli i modelli di bot per mostrare i dati"
+      ],
+      "City": [
+        "Città"
+      ],
+      "Click": [
+        "Clic"
+      ],
+      "Click the": [
+        "Fare clic su"
+      ],
+      "Clients using": [
+        "Clienti che utilizzano"
+      ],
+      "Close dialog": [
+        "Chiudi la finestra di dialogo"
+      ],
+      "Coming soon": [
+        "Prossimamente"
+      ],
+      "Connect AI assistants to this site over the Model Context Protocol — analytics, content, and llms.txt tools from one endpoint.": [
+        "Connetti gli assistenti IA a questo sito tramite il Model Context Protocol: analisi, contenuti e strumenti llms.txt da un unico endpoint."
+      ],
+      "Connect your AI client": [
+        "Connetti il ​​tuo client AI"
+      ],
+      "Consider reducing tags (3-8 recommended)": [
+        "Valuta la possibilità di ridurre i tag (consigliati 3-8)"
+      ],
+      "Content": [
+        "Contenuto"
+      ],
+      "Content negotiation (Accept: text/markdown)": [
+        "Negoziazione del contenuto (Accetta: testo/markdown)"
+      ],
+      "Content-Signal": [
+        "Segnale di contenuto"
+      ],
+      "Copied": [
+        "Copiato"
+      ],
+      "Copy": [
+        "Copia"
+      ],
+      "Copy config": [
+        "Copia config"
+      ],
+      "Copy for Elementor": [
+        "Copia per Elementor"
+      ],
+      "Copy prompt with token": [
+        "Copia il prompt con il token"
+      ],
+      "Copy setup prompt": [
+        "Copia richiesta di configurazione"
+      ],
+      "Copy the schema below (use": [
+        "Copia lo schema seguente (usa"
+      ],
+      "Copy this prompt and paste it into %1$s. The agent will create the config, connect to this site, and verify the tools — no manual editing needed.": [
+        "Copia questo messaggio e incollalo in %1$s. L'agente creerà la configurazione, si connetterà a questo sito e verificherà gli strumenti, senza bisogno di modifiche manuali."
+      ],
+      "Copy with script": [
+        "Copia con script"
+      ],
+      "Copy with token": [
+        "Copia con token"
+      ],
+      "Copy your new token now —": [
+        "Copia il tuo nuovo token adesso —"
+      ],
+      "Copy-paste configs pre-filled with this site's MCP endpoint.": [
+        "Configurazioni copia-incolla precompilate con l'endpoint MCP di questo sito."
+      ],
+      "Could not generate": [
+        "Impossibile generare"
+      ],
+      "Could not generate PDF.": [
+        "Impossibile generare PDF."
+      ],
+      "Could not load MCP status: %s": [
+        "Impossibile caricare lo stato MCP: %s"
+      ],
+      "Could not publish": [
+        "Impossibile pubblicare"
+      ],
+      "Country code": [
+        "Codice paese"
+      ],
+      "Create a read token below.": [
+        "Crea un token di lettura qui sotto."
+      ],
+      "Create a read token in the Access tokens card below.": [
+        "Crea un token di lettura nella scheda Token di accesso di seguito."
+      ],
+      "Create access token": [
+        "Crea token di accesso"
+      ],
+      "Create named token": [
+        "Crea token denominato"
+      ],
+      "Create token": [
+        "Crea gettone"
+      ],
+      "Created": [
+        "Creato"
+      ],
+      "Cumulative Statistics": [
+        "Statistiche cumulative"
+      ],
+      "Current Image": [
+        "Immagine corrente"
+      ],
+      "Current Images (%d)": [
+        "Immagini correnti (%d)"
+      ],
+      "Dear Administrator,": [
+        "Caro amministratore,"
+      ],
+      "Delete legacy token": [
+        "Elimina il token precedente"
+      ],
+      "Delete legacy token?": [
+        "Eliminare il token precedente?"
+      ],
+      "Detailed findings and one-click fixes are a Pro feature": [
+        "Risultati dettagliati e correzioni con un clic sono una funzionalità Pro"
+      ],
+      "Detailed product description with features, benefits, specifications...": [
+        "Descrizione dettagliata del prodotto con caratteristiche, vantaggi, specifiche..."
+      ],
+      "Detected": [
+        "Rilevato"
+      ],
+      "Detected — LLMagnet abilities are also reachable through the adapter's endpoint with an Application Password:": [
+        "Rilevate: le funzionalità LLMagnet sono raggiungibili anche tramite l'endpoint dell'adattatore con una password dell'applicazione:"
+      ],
+      "Directory Status": [
+        "Stato della directory"
+      ],
+      "Display Position": [
+        "Posizione di visualizzazione"
+      ],
+      "Download PDF": [
+        "Scarica PDF"
+      ],
+      "Downloaded PDF. Email failed: %s": [
+        "Scaricato PDF. E-mail non riuscita: %s"
+      ],
+      "Duration": [
+        "Durata"
+      ],
+      "Edit post in WordPress": [
+        "Modifica post in WordPress"
+      ],
+      "Edit product in WooCommerce →": [
+        "Modifica il prodotto in WooCommerce →"
+      ],
+      "Email Preview": [
+        "Anteprima e-mail"
+      ],
+      "Enable MCP server": [
+        "Abilita il server MCP"
+      ],
+      "Enable public content": [
+        "Abilita contenuto pubblico"
+      ],
+      "Enable public content access": [
+        "Abilita l'accesso ai contenuti pubblici"
+      ],
+      "Enable public content access?": [
+        "Abilitare l'accesso ai contenuti pubblici?"
+      ],
+      "Enable public read": [
+        "Abilita la lettura pubblica"
+      ],
+      "Enable public read access?": [
+        "Abilitare l'accesso pubblico in lettura?"
+      ],
+      "Enable the server to run the self-test.": [
+        "Abilitare il server per eseguire l'autotest."
+      ],
+      "Enabled (private)": [
+        "Abilitato (privato)"
+      ],
+      "Enabled (public content mode)": [
+        "Abilitato (modalità contenuto pubblico)"
+      ],
+      "Enabled (public read mode)": [
+        "Abilitato (modalità di lettura pubblica)"
+      ],
+      "Endpoint": [
+        "Punto finale"
+      ],
+      "Endpoint:": [
+        "Punto finale:"
+      ],
+      "Enter to send · public WebMCP route": [
+        "Inserisci per inviare · il percorso pubblico WebMCP"
+      ],
+      "Error fetching data": [
+        "Errore durante il recupero dei dati"
+      ],
+      "Error: %s": [
+        "Errore: %s"
+      ],
+      "Error: network request failed.": [
+        "Errore: richiesta di rete non riuscita."
+      ],
+      "Everything ships off by default — enable what you want agents to use.": [
+        "Tutto viene spedito per impostazione predefinita: abilita ciò che desideri che gli agenti utilizzino."
+      ],
+      "Exposed tools": [
+        "Strumenti esposti"
+      ],
+      "Fail": [
+        "Fallire"
+      ],
+      "Failed to create token.": [
+        "Impossibile creare il token."
+      ],
+      "Failed to load MCP status.": [
+        "Impossibile caricare lo stato MCP."
+      ],
+      "Failed to load data": [
+        "Impossibile caricare i dati"
+      ],
+      "Failed to load page details": [
+        "Impossibile caricare i dettagli della pagina"
+      ],
+      "Failed to load product details": [
+        "Impossibile caricare i dettagli del prodotto"
+      ],
+      "Failed to load recommendations": [
+        "Impossibile caricare i consigli"
+      ],
+      "Failed to load timeline data.": [
+        "Impossibile caricare i dati della sequenza temporale."
+      ],
+      "Failed to revoke token.": [
+        "Impossibile revocare il token."
+      ],
+      "Failed to save": [
+        "Impossibile salvare"
+      ],
+      "Failed to save page": [
+        "Impossibile salvare la pagina"
+      ],
+      "Failed to save product": [
+        "Impossibile salvare il prodotto"
+      ],
+      "Failed to update page": [
+        "Impossibile aggiornare la pagina"
+      ],
+      "Failed to update product": [
+        "Impossibile aggiornare il prodotto"
+      ],
+      "Failed to upload image.": [
+        "Impossibile caricare l'immagine."
+      ],
+      "Fair": [
+        "Giusto"
+      ],
+      "Featured": [
+        "In primo piano"
+      ],
+      "Fill OG/canonical tags only when no SEO plugin owns them.": [
+        "Compila i tag OG/canonici solo quando nessun plugin SEO li possiede."
+      ],
+      "Fix issues in Products →": [
+        "Risolvi i problemi in Prodotti →"
+      ],
+      "Fix schema": [
+        "Correggi lo schema"
+      ],
+      "Free": [
+        "Gratuito"
+      ],
+      "Freq": [
+        "Freq"
+      ],
+      "Frequency": [
+        "Frequenza"
+      ],
+      "Generate your llms.txt →": [
+        "Genera il tuo llms.txt →"
+      ],
+      "Generated JSON-LD (preview)": [
+        "Generato JSON-LD (anteprima)"
+      ],
+      "Generated Markdown Files": [
+        "File Markdown generati"
+      ],
+      "Good (%d)": [
+        "Buono (%d)"
+      ],
+      "HTTP %1$d — enable WebMCP first; the public routes are off while the toggle is off": [
+        "HTTP %1$d: abilita prima WebMCP; i percorsi pubblici sono disattivati ​​mentre l'interruttore è disattivato"
+      ],
+      "HTTP %d": [
+        "HTTP %d"
+      ],
+      "HTTP Link headers advertising llms.txt, the agent card, and schemamap.xml.": [
+        "Intestazioni del collegamento HTTP che pubblicizzano llms.txt, la scheda agente e schemamap.xml."
+      ],
+      "Handled externally": [
+        "Gestito esternamente"
+      ],
+      "Heads up — ChatGPT works differently": [
+        "Attenzione: ChatGPT funziona diversamente"
+      ],
+      "Health": [
+        "Salute"
+      ],
+      "Help search engines and AI understand your site with structured data. Scan what you already have, follow plain-language recommendations, then generate and publish JSON-LD without writing code.": [
+        "Aiuta i motori di ricerca e l'intelligenza artificiale a comprendere il tuo sito con dati strutturati. Esegui la scansione di ciò che hai già, segui i consigli in linguaggio semplice, quindi genera e pubblica JSON-LD senza scrivere codice."
+      ],
+      "Home": [
+        "Casa"
+      ],
+      "I've saved my token": [
+        "Ho salvato il mio token"
+      ],
+      "Image": [
+        "Immagine"
+      ],
+      "Image %d": [
+        "Immagine %d"
+      ],
+      "Image Position": [
+        "Posizione dell'immagine"
+      ],
+      "Image removed successfully!": [
+        "Immagine rimossa con successo!"
+      ],
+      "Image selected": [
+        "Immagine selezionata"
+      ],
+      "Image size must be less than 5MB.": [
+        "La dimensione dell'immagine deve essere inferiore a 5 MB."
+      ],
+      "Image uploaded successfully!": [
+        "Immagine caricata con successo!"
+      ],
+      "In ChatGPT, open Settings → Connectors (developer mode) → Add custom connector.": [
+        "In ChatGPT, apri Impostazioni → Connettori (modalità sviluppatore) → Aggiungi connettore personalizzato."
+      ],
+      "In ChatGPT, open Settings → Connectors (enable Developer mode) → Add custom connector.": [
+        "In ChatGPT, apri Impostazioni → Connettori (abilita la modalità sviluppatore) → Aggiungi connettore personalizzato."
+      ],
+      "Include a Product example": [
+        "Includi un esempio di prodotto"
+      ],
+      "IndexNow is already provided by %1$s — LLMagnet defers to avoid double pings.": [
+        "IndexNow è già fornito da %1$s — LLMagnet differisce per evitare doppi ping."
+      ],
+      "Indexed Images": [
+        "Immagini indicizzate"
+      ],
+      "Invalid JSON": [
+        "JSON non valido"
+      ],
+      "Invalid JSON response from server": [
+        "Risposta JSON non valida dal server"
+      ],
+      "Invalid post ID": [
+        "ID postale non valido"
+      ],
+      "Invalid product ID": [
+        "ID prodotto non valido"
+      ],
+      "It has full access and is stored in plaintext. Replace it with a managed token: create a named token above, update your clients, then delete the legacy one.": [
+        "Ha accesso completo ed è archiviato in testo non crittografato. Sostituiscilo con un token gestito: crea un token denominato sopra, aggiorna i tuoi clienti, quindi elimina quello legacy."
+      ],
+      "Key file:": [
+        "Fascicolo chiave:"
+      ],
+      "LLM Bot Analytics": [
+        "Analisi dei bot LLM"
+      ],
+      "LLM Bot Analytics Report": [
+        "Rapporto sull'analisi dei bot LLM"
+      ],
+      "LLM Response Image": [
+        "Immagine di risposta LLM"
+      ],
+      "LLM Response Image %d": [
+        "Immagine di risposta LLM %d"
+      ],
+      "LLM Response Image (Premium Feature)": [
+        "Immagine di risposta LLM (funzione Premium)"
+      ],
+      "LLM Response Images (Premium Feature)": [
+        "Immagini di risposta LLM (funzione Premium)"
+      ],
+      "LLMS.txt Size": [
+        "Dimensioni LLMS.txt"
+      ],
+      "LLMagnet detected that %1$s already outputs structured data. We will not print a second schema block on the live site. Copy the templates below and add or extend schema inside %1$s%2$s — avoid duplicating Organization, WebSite, or Product entities.": [
+        "LLMagnet ha rilevato che %1$s restituisce già dati strutturati. Non stamperemo un secondo blocco di schema sul sito live. Copia i modelli seguenti e aggiungi o estendi lo schema all'interno di %1$s%2$s: evita di duplicare entità Organizzazione, Sito Web o Prodotto."
+      ],
+      "LLMagnet onboarding": [
+        "LLMagnet onboarding"
+      ],
+      "LLMagnet tools are also exposed as standard WordPress Abilities, so any WP-native AI agent can use them.": [
+        "Gli strumenti LLMagnet sono esposti anche come abilità WordPress standard, quindi qualsiasi agente AI nativo di WP può utilizzarli."
+      ],
+      "Label": [
+        "Etichetta"
+      ],
+      "Last run: %s": [
+        "Ultima esecuzione: %s"
+      ],
+      "Last used": [
+        "Ultimo usato"
+      ],
+      "Learn more": [
+        "Saperne di più"
+      ],
+      "Learn more:": [
+        "Saperne di più:"
+      ],
+      "Legacy token (set via WP-CLI) is active": [
+        "Il token legacy (impostato tramite WP-CLI) è attivo"
+      ],
+      "Let your AI set it up for you": [
+        "Lascia che la tua IA lo imposti per te"
+      ],
+      "Lets browser agents add products to the cart via WooCommerce’s own Store API. Off by default.": [
+        "Consente agli agenti browser di aggiungere prodotti al carrello tramite il negozio API di WooCommerce. Disattivato per impostazione predefinita."
+      ],
+      "Link discovery headers": [
+        "Intestazioni di rilevamento dei collegamenti"
+      ],
+      "Live status of the W3C Web Model Context API in your own browser, and the tools this site registers for agents.": [
+        "Stato in tempo reale del contesto del modello Web W3C API nel tuo browser e strumenti che questo sito registra per gli agenti."
+      ],
+      "Loading MCP status…": [
+        "Caricamento dello stato MCP…"
+      ],
+      "Loading chart": [
+        "Grafico di caricamento"
+      ],
+      "Loading table": [
+        "Tabella di caricamento"
+      ],
+      "Local business (address & phone)": [
+        "Attività commerciale locale (indirizzo e telefono)"
+      ],
+      "Location (optional)": [
+        "Posizione (facoltativo)"
+      ],
+      "Logo": [
+        "Logo"
+      ],
+      "Logo image URL (optional)": [
+        "Immagine del logo URL (facoltativo)"
+      ],
+      "Logo preview": [
+        "Anteprima del logo"
+      ],
+      "MCP & AI sections": [
+        "MCP e sezioni AI"
+      ],
+      "MCP Adapter Plugin": [
+        "MCP Adapter Plug-in"
+      ],
+      "MCP Adapter plugin": [
+        "MCP Adapter plugin"
+      ],
+      "MCP Server": [
+        "MCP Server"
+      ],
+      "MCP Tools": [
+        "MCP Strumenti"
+      ],
+      "MCP connection": [
+        "Connessione MCP"
+      ],
+      "MCP endpoint URL": [
+        "MCP punto finale URL"
+      ],
+      "MCP server is active": [
+        "Il server MCP è attivo"
+      ],
+      "MCP server is disabled": [
+        "Il server MCP è disabilitato"
+      ],
+      "Manage on the MCP & AI page": [
+        "Gestisci nella pagina MCP e AI"
+      ],
+      "Managed User-agent groups for AI crawlers plus the Content-Signal block.": [
+        "Gruppi user-agent gestiti per crawler AI più il blocco Content-Signal."
+      ],
+      "Manual: %s": [
+        "Manuale: %s"
+      ],
+      "Markdown content negotiation": [
+        "Markdown negoziazione dei contenuti"
+      ],
+      "Media library": [
+        "Biblioteca multimediale"
+      ],
+      "Mentions in the last 30 days": [
+        "Menzioni negli ultimi 30 giorni"
+      ],
+      "Meta-description fill (an SEO plugin does this better)": [
+        "Compilazione della meta-descrizione (un plugin SEO lo fa meglio)"
+      ],
+      "Missing ALT text": [
+        "Testo ALT mancante"
+      ],
+      "Missing schema (%d)": [
+        "Schema mancante (%d)"
+      ],
+      "My Website": [
+        "Il mio sito web"
+      ],
+      "Needs attention (%d)": [
+        "Richiede attenzione (%d)"
+      ],
+      "New token secret": [
+        "Nuovo token segreto"
+      ],
+      "No AI Commerce Activity": [
+        "Nessuna attività commerciale basata sull'intelligenza artificiale"
+      ],
+      "No AI-attributed commerce activity in the last 30 days.": [
+        "Nessuna attività commerciale attribuita all'intelligenza artificiale negli ultimi 30 giorni."
+      ],
+      "No MCP calls yet — connect a client above.": [
+        "Nessuna chiamata MCP ancora: connetti un client sopra."
+      ],
+      "No Products Found": [
+        "Nessun prodotto trovato"
+      ],
+      "No Products Viewed": [
+        "Nessun prodotto visualizzato"
+      ],
+      "No categories assigned": [
+        "Nessuna categoria assegnata"
+      ],
+      "No headings found": [
+        "Nessuna intestazione trovata"
+      ],
+      "No image selected": [
+        "Nessuna immagine selezionata"
+      ],
+      "No missing entities detected for this page. Run a fresh scan if you recently updated schema.": [
+        "Nessuna entità mancante rilevata per questa pagina. Esegui una nuova scansione se hai aggiornato lo schema di recente."
+      ],
+      "No page traffic yet.": [
+        "Nessun traffico sulla pagina ancora."
+      ],
+      "No parameters.": [
+        "Nessun parametro."
+      ],
+      "No product traffic yet.": [
+        "Nessun traffico di prodotti ancora."
+      ],
+      "No products were viewed by bots in the last week.": [
+        "Nessun prodotto è stato visualizzato dai bot nell'ultima settimana."
+      ],
+      "No recommendations yet. Run a scan to see tailored suggestions.": [
+        "Nessun consiglio ancora. Esegui una scansione per visualizzare suggerimenti personalizzati."
+      ],
+      "No tags (add 3-8 recommended)": [
+        "Nessun tag (se ne consiglia l'aggiunta da 3 a 8)"
+      ],
+      "No tags yet. Add tags below.": [
+        "Nessun tag ancora. Aggiungi i tag qui sotto."
+      ],
+      "No tokens yet. Create one to connect an AI client.": [
+        "Nessun token ancora. Creane uno per connettere un client AI."
+      ],
+      "Not Agent Ready yet": [
+        "Agente non ancora pronto"
+      ],
+      "Not Generated": [
+        "Non generato"
+      ],
+      "Not applicable": [
+        "Non applicabile"
+      ],
+      "Not available (requires WP 6.9+, running %s)": [
+        "Non disponibile (richiede WP 6.9+, con %s in esecuzione)"
+      ],
+      "Not available on WordPress %1$s. The Abilities API ships with WordPress 6.9+ — update WordPress to expose LLMagnet tools as native abilities.": [
+        "Non disponibile su WordPress %1$s. Abilities API viene fornito con WordPress 6.9+: aggiorna WordPress per esporre gli strumenti LLMagnet come funzionalità native."
+      ],
+      "Not detected": [
+        "Non rilevato"
+      ],
+      "Not detected. The official adapter exposes all WordPress abilities (including LLMagnet's) over a second MCP endpoint.": [
+        "Non rilevato. L'adattatore ufficiale espone tutte le funzionalità WordPress (incluse quelle di LLMagnet) su un secondo endpoint MCP."
+      ],
+      "Not enough visibility history yet. Keep tracking to see trends.": [
+        "Cronologia visibilità ancora insufficiente. Continua a monitorare per vedere le tendenze."
+      ],
+      "OK": [
+        "OK"
+      ],
+      "On WordPress 6.9+ with the official MCP Adapter plugin, these tools are also available at": [
+        "Su WordPress 6.9+ con il plugin ufficiale MCP Adapter, questi strumenti sono disponibili anche su"
+      ],
+      "Open Claude Desktop's config: Settings → Developer → Edit Config (": [
+        "Apri Claude Configurazione del desktop: Impostazioni → Sviluppatore → Modifica configurazione ("
+      ],
+      "Open Graph verify-or-fill": [
+        "Open Graph verifica o compila"
+      ],
+      "Open LLMagnet →": [
+        "Apri LLMagnet →"
+      ],
+      "Open in Elementor": [
+        "Apri tra Elementor"
+      ],
+      "Open the page in Elementor.": [
+        "Apri la pagina in Elementor."
+      ],
+      "Open this page in": [
+        "Apri questa pagina in"
+      ],
+      "Optimal tag count": [
+        "Conteggio ottimale dei tag"
+      ],
+      "Other": [
+        "Altro"
+      ],
+      "PDF downloaded and emailed to you.": [
+        "PDF scaricato e inviato via email."
+      ],
+      "PDF downloaded. Email could not be sent (API settings missing).": [
+        "PDF scaricato. Impossibile inviare l'e-mail (impostazioni API mancanti)."
+      ],
+      "Page analytics is available in the premium version.": [
+        "L'analisi della pagina è disponibile nella versione premium."
+      ],
+      "Page schema from Elementor is merged into the single LLMagnet JSON-LD block (site graph + page entities) — not a separate script tag.": [
+        "Lo schema della pagina da Elementor è unito nel singolo blocco LLMagnet JSON-LD (grafico del sito + entità della pagina), non in un tag di script separato."
+      ],
+      "Parameter": [
+        "Parametro"
+      ],
+      "Pass": [
+        "Passaggio"
+      ],
+      "Paste in Elementor": [
+        "Incolla in Elementor"
+      ],
+      "Paste into": [
+        "Incolla in"
+      ],
+      "Paste the endpoint URL:": [
+        "Incolla l'endpoint URL:"
+      ],
+      "Paste the snippet (it uses the mcp-remote shim for Bearer auth).": [
+        "Incolla lo snippet (utilizza lo shim mcp-remote per l'autenticazione Bearer)."
+      ],
+      "Phone": [
+        "Telefono"
+      ],
+      "Ping IndexNow-backed engines when content is published or updated.": [
+        "Effettua il ping dei motori supportati da IndexNow quando il contenuto viene pubblicato o aggiornato."
+      ],
+      "Plain permalinks — clients must use the ?rest_route= URL shown below": [
+        "Permalink semplici: i clienti devono utilizzare il ?rest_route= URL mostrato di seguito"
+      ],
+      "Please enter a label (e.g. \"Claude Desktop\").": [
+        "Inserisci un'etichetta (ad esempio \"Claude Desktop\")."
+      ],
+      "Please find below the comprehensive analytics report for LLM bot visits to your website. This report covers your AI Visibility Score, weekly performance metrics, and cumulative all-time statistics.": [
+        "Di seguito trovi il rapporto analitico completo per le visite dei bot LLM al tuo sito web. Questo rapporto copre il punteggio di visibilità AI, i parametri di prestazione settimanali e le statistiche cumulative di tutti i tempi."
+      ],
+      "Please select an image file.": [
+        "Seleziona un file immagine."
+      ],
+      "Plugin Version": [
+        "Versione plug-in"
+      ],
+      "Plus": [
+        "Più"
+      ],
+      "Poor": [
+        "Povero"
+      ],
+      "Post": [
+        "Inviare"
+      ],
+      "Postal code": [
+        "Codice Postale"
+      ],
+      "Posts Available to Export": [
+        "Post disponibili per l'esportazione"
+      ],
+      "Powered by": [
+        "Offerto da"
+      ],
+      "Premium Feature:": [
+        "Funzionalità premium:"
+      ],
+      "Premium Product Example": [
+        "Esempio di prodotto premium"
+      ],
+      "Preview": [
+        "Anteprima"
+      ],
+      "Preview unavailable for this URL.": [
+        "Anteprima non disponibile per questo URL."
+      ],
+      "Previous": [
+        "Precedente"
+      ],
+      "Private (recommended)": [
+        "Privato (consigliato)"
+      ],
+      "Private connection ready — OAuth is on ✔": [
+        "Connessione privata pronta: OAuth è attivo ✔"
+      ],
+      "Pro": [
+        "Pro"
+      ],
+      "Pro feature": [
+        "Funzionalità professionale"
+      ],
+      "Product Readiness for AI": [
+        "Preparazione del prodotto per l'intelligenza artificiale"
+      ],
+      "Product analytics is available in the Plus and Enterprise plans.": [
+        "L'analisi del prodotto è disponibile nei piani Plus ed Enterprise."
+      ],
+      "Product image": [
+        "Immagine del prodotto"
+      ],
+      "Product of the Week": [
+        "Prodotto della settimana"
+      ],
+      "Protocol %s": [
+        "Protocollo %s"
+      ],
+      "Public access is on (%1$s) — ChatGPT can connect without authentication.": [
+        "L'accesso pubblico è attivo (%1$s) — ChatGPT può connettersi senza autenticazione."
+      ],
+      "Public content": [
+        "Contenuti pubblici"
+      ],
+      "Public read": [
+        "Lettura pubblica"
+      ],
+      "Publish to website": [
+        "Pubblica sul sito web"
+      ],
+      "Published content also becomes readable anonymously. Write tools still require an authenticated read/write token.": [
+        "I contenuti pubblicati diventano leggibili anche in forma anonima. Gli strumenti di scrittura richiedono ancora un token di lettura/scrittura autenticato."
+      ],
+      "Purchases": [
+        "Acquisti"
+      ],
+      "Re-add the feed <link rel=\"alternate\"> tags if your theme removed them.": [
+        "Aggiungi nuovamente i tag <link rel=\"alternate\"> del feed se il tuo tema li ha rimossi."
+      ],
+      "Re-run audit": [
+        "Rieseguire il controllo"
+      ],
+      "Read": [
+        "Leggere"
+      ],
+      "Read the MCP security docs": [
+        "Leggi i documenti sulla sicurezza MCP"
+      ],
+      "Read tools (%d)": [
+        "Strumenti di lettura (%d)"
+      ],
+      "Read-write": [
+        "Leggi-scrivi"
+      ],
+      "Recent activity": [
+        "Attività recente"
+      ],
+      "Recommended: at least 3 social profiles (e.g. LinkedIn, X, Facebook).": [
+        "Consigliato: almeno 3 profili social (es. LinkedIn, X, Facebook)."
+      ],
+      "Refresh": [
+        "Aggiorna"
+      ],
+      "Refresh activity": [
+        "Aggiorna attività"
+      ],
+      "Refresh recommendations": [
+        "Aggiorna i consigli"
+      ],
+      "Refresh score data": [
+        "Aggiorna i dati del punteggio"
+      ],
+      "Region / state": [
+        "Regione/stato"
+      ],
+      "Register search/content tools on navigator.modelContext for browser agents on every front-end page.": [
+        "Registra gli strumenti di ricerca/contenuto su navigator.modelContext per gli agenti browser su ogni pagina front-end."
+      ],
+      "Registered tools (%d)": [
+        "Strumenti registrati (%d)"
+      ],
+      "Reload Cursor; the server appears under MCP settings.": [
+        "Ricarica Cursor; il server viene visualizzato nelle impostazioni MCP."
+      ],
+      "Remove social profile": [
+        "Rimuovi profilo social"
+      ],
+      "Replace %1$s with a token from the Access tokens card below.": [
+        "Sostituisci %1$s con un token dalla scheda Token di accesso di seguito."
+      ],
+      "Required": [
+        "Necessario"
+      ],
+      "Requires a token or Application Password for every request.": [
+        "Richiede un token o una password dell'applicazione per ogni richiesta."
+      ],
+      "Respectfully,": [
+        "Rispettosamente,"
+      ],
+      "Restart Claude Desktop.": [
+        "Riavvia il desktop Claude."
+      ],
+      "Restore RSS feed links": [
+        "Ripristina i collegamenti ai feed RSS"
+      ],
+      "Result": [
+        "Risultato"
+      ],
+      "Retry": [
+        "Riprova"
+      ],
+      "Revenue from AI": [
+        "Entrate dall'intelligenza artificiale"
+      ],
+      "Review the notes above. Run a fresh scan if you recently updated schema on this page.": [
+        "Rivedi le note sopra. Esegui una nuova scansione se hai aggiornato di recente lo schema in questa pagina."
+      ],
+      "Revoke": [
+        "Revocare"
+      ],
+      "Revoke token": [
+        "Revoca token"
+      ],
+      "Revoke token?": [
+        "Revocare il token?"
+      ],
+      "Root Path": [
+        "Percorso radice"
+      ],
+      "Run a scan to compute score.": [
+        "Esegui una scansione per calcolare il punteggio."
+      ],
+      "Run a scan to see structured data coverage.": [
+        "Esegui una scansione per visualizzare la copertura dei dati strutturati."
+      ],
+      "Run audit": [
+        "Esegui il controllo"
+      ],
+      "Run fresh scan": [
+        "Esegui una nuova scansione"
+      ],
+      "Run search": [
+        "Esegui la ricerca"
+      ],
+      "Run this in your terminal:": [
+        "Esegui questo nel tuo terminale:"
+      ],
+      "Run your first Agent-Ready audit": [
+        "Esegui il tuo primo controllo Agent-Ready"
+      ],
+      "Running audit…": [
+        "Esecuzione del controllo…"
+      ],
+      "Sampled audit of your site against current agent-readiness standards — discovery files, machine-readable content, security headers, and WebMCP.": [
+        "Controllo a campione del tuo sito rispetto agli attuali standard di disponibilità degli agenti: file di rilevamento, contenuto leggibile dalla macchina, intestazioni di sicurezza e WebMCP."
+      ],
+      "Save & Generate preview": [
+        "Salva e genera anteprima"
+      ],
+      "Saved.": [
+        "Salvato."
+      ],
+      "Saving…": [
+        "Risparmio…"
+      ],
+      "Scale: Poor · Fair · Good · Excellent — from the scan (JSON-LD coverage, checks, and issues).": [
+        "Scala: Scarso · Discreto · Buono · Eccellente: dalla scansione (copertura, controlli e problemi di JSON-LD)."
+      ],
+      "Scan": [
+        "Scansione"
+      ],
+      "Scan failed": [
+        "Scansione non riuscita"
+      ],
+      "Scan running in the background — results update as pages are analyzed.": [
+        "Scansione in esecuzione in background: i risultati vengono aggiornati man mano che le pagine vengono analizzate."
+      ],
+      "Scanning %1$d/%2$d pages (%3$d%%)": [
+        "Scansione di %1$d/%2$d pagine (%3$d%%)"
+      ],
+      "Scans and recommendations are available for everyone. Generating and publishing JSON-LD requires Pro, Plus, or Enterprise (trials included).": [
+        "Scansioni e consigli sono disponibili per tutti. La generazione e la pubblicazione di JSON-LD richiedono Pro, Plus o Enterprise (prove incluse)."
+      ],
+      "Schema JSON-LD sections": [
+        "Schema JSON-LD sezioni"
+      ],
+      "Schema builder": [
+        "Costruttore di schemi"
+      ],
+      "Schema found": [
+        "Schema trovato"
+      ],
+      "Schema health score %1$d out of 100": [
+        "Punteggio di integrità dello schema %1$d su 100"
+      ],
+      "Schema health score loading": [
+        "Caricamento del punteggio di integrità dello schema"
+      ],
+      "Schema validator": [
+        "Validatore di schemi"
+      ],
+      "Scope": [
+        "Ambito"
+      ],
+      "Search": [
+        "Ricerca"
+      ],
+      "Search your site like an agent would…": [
+        "Cerca nel tuo sito come farebbe un agente..."
+      ],
+      "Security headers": [
+        "Intestazioni di sicurezza"
+      ],
+      "Select Company Logo": [
+        "Seleziona Logo aziendale"
+      ],
+      "Select Images": [
+        "Seleziona Immagini"
+      ],
+      "Select LLM Response Image": [
+        "Seleziona Immagine di risposta LLM"
+      ],
+      "Select LLM Response Images": [
+        "Seleziona Immagini di risposta LLM"
+      ],
+      "Select an image to display with responses from all Large Language Models. This image will be included in the llms.txt file and will work with ChatGPT, Claude, Gemini, GPT-4, and other LLMs.": [
+        "Seleziona un'immagine da visualizzare con le risposte di tutti i modelli linguistici di grandi dimensioni. Questa immagine verrà inclusa nel file llms.txt e funzionerà con ChatGPT, Claude, Gemini, GPT-4 e altri LLM."
+      ],
+      "Select from Media Library": [
+        "Seleziona dalla Libreria multimediale"
+      ],
+      "Select logo": [
+        "Seleziona il logo"
+      ],
+      "Selected image": [
+        "Immagine selezionata"
+      ],
+      "Self-test request failed.": [
+        "Richiesta di autotest non riuscita."
+      ],
+      "Self-test results": [
+        "Risultati dell'autotest"
+      ],
+      "Serve agent-card.json, agent-skills, mcp.json, security.txt, and the change-password redirect.": [
+        "Fornisce agent-card.json, agent-skills, mcp.json, security.txt e il reindirizzamento change-password."
+      ],
+      "Serve any page as clean markdown at {permalink}.md.": [
+        "Servi qualsiasi pagina come markdown pulito su {permalink}.md."
+      ],
+      "Serve markdown on the normal permalink when an agent sends Accept: text/markdown.": [
+        "Fornisce il markdown sul normale permalink quando un agente invia Accept: text/markdown."
+      ],
+      "Set Authentication to \"None\".": [
+        "Imposta l'autenticazione su \"Nessuno\"."
+      ],
+      "Set Authentication to \"OAuth\". ChatGPT discovers the sign-in automatically.": [
+        "Imposta l'autenticazione su \"OAuth\". ChatGPT rileva automaticamente l'accesso."
+      ],
+      "Short": [
+        "Corto"
+      ],
+      "Short description": [
+        "Breve descrizione"
+      ],
+      "Should you require any additional information or have questions regarding this report, please do not hesitate to contact us.": [
+        "Se avete bisogno di ulteriori informazioni o avete domande riguardo a questo rapporto, non esitate a contattarci."
+      ],
+      "Showing %1$d–%2$d of %3$d": [
+        "Visualizzazione di %1$d–%2$d di %3$d"
+      ],
+      "Site type": [
+        "Tipo di sito"
+      ],
+      "Smoke test with curl:": [
+        "Prova del fumo con ricciolo:"
+      ],
+      "Smoke-test": [
+        "Prova del fumo"
+      ],
+      "Social profiles": [
+        "Profili sociali"
+      ],
+      "State your AI content-usage preferences in robots.txt (requires AI crawler rules).": [
+        "Indica le tue preferenze di utilizzo dei contenuti AI in robots.txt (richiede le regole del crawler AI)."
+      ],
+      "Status": [
+        "Stato"
+      ],
+      "Streamable HTTP (stateless)": [
+        "HTTP streaming (senza stato)"
+      ],
+      "Street": [
+        "Strada"
+      ],
+      "Structure health": [
+        "Salute della struttura"
+      ],
+      "Test connection": [
+        "Testare la connessione"
+      ],
+      "The WP-CLI legacy token will stop working immediately. Make sure every client has been switched to a managed token first.": [
+        "Il token legacy WP-CLI smetterà di funzionare immediatamente. Assicurati prima che ogni client sia passato a un token gestito."
+      ],
+      "The excerpt controls how this page appears in search results and social sharing. Keep it between 120-160 characters.": [
+        "L'estratto controlla il modo in cui questa pagina appare nei risultati di ricerca e nella condivisione sui social. Mantienilo tra 120 e 160 caratteri."
+      ],
+      "The last 50 MCP calls handled by this server.": [
+        "Le ultime 50 chiamate MCP gestite da questo server."
+      ],
+      "This feature is available for premium users only. Upgrade to attach images to your LLM responses.": [
+        "Questa funzione è disponibile solo per gli utenti premium. Esegui l'upgrade per allegare immagini alle tue risposte LLM."
+      ],
+      "This feature is available for premium users only. Upgrade to attach multiple images to your LLM responses.": [
+        "Questa funzione è disponibile solo per gli utenti premium. Esegui l'upgrade per allegare più immagini alle tue risposte LLM."
+      ],
+      "This is an automated report generated by LLMagnet AI SEO Optimizer.": [
+        "Questo è un rapporto automatico generato da LLMagnet AI SEO Optimizer."
+      ],
+      "This report shows LLM bot visits to your website during the week of %s.": [
+        "Questo report mostra le visite del bot LLM al tuo sito web durante la settimana del %s."
+      ],
+      "Time": [
+        "Tempo"
+      ],
+      "Tip: ChatGPT's general-purpose custom connectors require a paid plan with Developer mode. The consent screen and token issuance are handled entirely by your site.": [
+        "Suggerimento: i connettori personalizzati per uso generico di ChatGPT richiedono un piano a pagamento con modalità sviluppatore. La schermata di consenso e l'emissione del token sono gestiti interamente dal tuo sito."
+      ],
+      "Token": [
+        "Gettone"
+      ],
+      "Token created": [
+        "Gettone creato"
+      ],
+      "Tokens grant API access to this site's LLMagnet data. Treat them like passwords.": [
+        "I token concedono a API l'accesso ai dati LLMagnet di questo sito. Trattateli come password."
+      ],
+      "Tool": [
+        "Attrezzo"
+      ],
+      "Tools": [
+        "Utensili"
+      ],
+      "Top Pages": [
+        "Pagine principali"
+      ],
+      "Total": [
+        "Totale"
+      ],
+      "Transport:": [
+        "Trasporto:"
+      ],
+      "Try WebMCP": [
+        "Prova WebMCP"
+      ],
+      "Type": [
+        "Tipo"
+      ],
+      "Types": [
+        "Tipi"
+      ],
+      "URL": [
+        "URL"
+      ],
+      "URL Structure": [
+        "URL Struttura"
+      ],
+      "Unknown": [
+        "Sconosciuto"
+      ],
+      "Untitled": [
+        "Senza titolo"
+      ],
+      "Upload Error": [
+        "Errore di caricamento"
+      ],
+      "Upload New": [
+        "Carica nuovo"
+      ],
+      "Upload New Image": [
+        "Carica nuova immagine"
+      ],
+      "Upload failed. Please check your connection and try again.": [
+        "Caricamento non riuscito. Controlla la connessione e riprova."
+      ],
+      "Upload failed. Please try again.": [
+        "Caricamento non riuscito. Per favore riprova."
+      ],
+      "Uploading...": [
+        "Caricamento..."
+      ],
+      "Use this image": [
+        "Usa questa immagine"
+      ],
+      "Use this logo": [
+        "Usa questo logo"
+      ],
+      "Uses your WordPress site logo when set. You can also paste a URL or pick from the media library.": [
+        "Utilizza il logo del tuo sito WordPress quando impostato. Puoi anche incollare un URL o sceglierlo dal catalogo multimediale."
+      ],
+      "Valid JSON": [
+        "Valido JSON"
+      ],
+      "View": [
+        "Visualizzazione"
+      ],
+      "View plans": [
+        "Visualizza i piani"
+      ],
+      "View pricing plans": [
+        "Visualizza i piani tariffari"
+      ],
+      "View products →": [
+        "Visualizza i prodotti →"
+      ],
+      "View-only on your plan.": [
+        "Solo visualizzazione sul tuo piano."
+      ],
+      "Visibility Score Over Time": [
+        "Punteggio di visibilità nel tempo"
+      ],
+      "Visibility score over time": [
+        "Punteggio di visibilità nel tempo"
+      ],
+      "Visit": [
+        "Visita"
+      ],
+      "Visit Types": [
+        "Visita Tipi"
+      ],
+      "Visit Volume": [
+        "Visita Volume"
+      ],
+      "Vol": [
+        "vol"
+      ],
+      "Volume": [
+        "Volume"
+      ],
+      "Warning": [
+        "Avvertimento"
+      ],
+      "We analyzed this page and found structured data gaps. Copy the JSON-LD below into your theme, page builder, or SEO plugin.": [
+        "Abbiamo analizzato questa pagina e abbiamo trovato lacune nei dati strutturati. Copia il JSON-LD di seguito nel tuo tema, nel generatore di pagine o nel plug-in SEO."
+      ],
+      "We couldn't load your analytics (missing API configuration). Please reload the page.": [
+        "Non è stato possibile caricare le tue analisi (configurazione API mancante). Per favore ricarica la pagina."
+      ],
+      "We couldn't load your analytics right now. Please reload the page or try again shortly.": [
+        "Impossibile caricare le tue analisi in questo momento. Ricarica la pagina o riprova a breve."
+      ],
+      "We couldn't load your analytics right now. Please try again in a moment.": [
+        "Impossibile caricare le tue analisi in questo momento. Per favore riprova tra poco."
+      ],
+      "WebMCP add to cart tool": [
+        "WebMCP strumento aggiungi al carrello"
+      ],
+      "WebMCP “Add to cart” tool": [
+        "WebMCP Strumento “Aggiungi al carrello”."
+      ],
+      "Website URL": [
+        "Sito web URL"
+      ],
+      "Week of": [
+        "Settimana di"
+      ],
+      "Week of %s": [
+        "Settimana di %s"
+      ],
+      "Weekly Bot Visits": [
+        "Visite settimanali ai bot"
+      ],
+      "Weekly Performance Metrics": [
+        "Metriche delle prestazioni settimanali"
+      ],
+      "Weekly Summary": [
+        "Riepilogo settimanale"
+      ],
+      "Weekly Visits": [
+        "Visite settimanali"
+      ],
+      "Well-known endpoints": [
+        "Endpoint noti"
+      ],
+      "What we found": [
+        "Cosa abbiamo trovato"
+      ],
+      "When off, this content is left out of llms.txt, llms-full.txt and the markdown docs. Changes apply to the export files right away.": [
+        "Quando è disattivato, questo contenuto viene escluso da llms.txt, llms-full.txt e dai documenti di markdown. Le modifiche si applicano immediatamente ai file di esportazione."
+      ],
+      "Widget": [
+        "widget"
+      ],
+      "WordPress Abilities API": [
+        "WordPress Abilities API"
+      ],
+      "WordPress Version": [
+        "WordPress Versione"
+      ],
+      "WordPress ecosystem": [
+        "WordPress ecosistema"
+      ],
+      "Working…": [
+        "Lavorando…"
+      ],
+      "Write": [
+        "Scrivere"
+      ],
+      "Write action": [
+        "Scrivi l'azione"
+      ],
+      "Write tools (%d)": [
+        "Strumenti di scrittura (%d)"
+      ],
+      "Write tools always require an authenticated read/write token — no mode changes that.": [
+        "Gli strumenti di scrittura richiedono sempre un token di lettura/scrittura autenticato: nessuna modalità lo modifica."
+      ],
+      "You can select multiple images from the media library or upload them one by one.": [
+        "Puoi selezionare più immagini dal catalogo multimediale o caricarle una per una."
+      ],
+      "You\\u2019ll be sent to this site to sign in and approve the connection (pick read-only or read + write).": [
+        "Verrai indirizzato a questo sito per accedere e approvare la connessione (scegli sola lettura o lettura + scrittura)."
+      ],
+      "Your access mode is Private, so ChatGPT cannot connect right now. The recommended path is enabling Public content access: anyone can then read your published content via MCP (the same data search engines see) — analytics stay private.": [
+        "La tua modalità di accesso è Privata, quindi ChatGPT non può connettersi in questo momento. Il percorso consigliato è abilitare l'accesso ai contenuti pubblici: chiunque può quindi leggere i tuoi contenuti pubblicati tramite MCP (vedono gli stessi motori di ricerca dei dati) — l'analisi rimane privata."
+      ],
+      "Your browser doesn\\u2019t support WebMCP yet — tools are registered for browsers/agents that do.": [
+        "Il tuo browser non supporta ancora WebMCP: gli strumenti sono registrati per browser/agenti che lo supportano."
+      ],
+      "Your score and domain breakdown are shown above.": [
+        "Il tuo punteggio e la suddivisione del dominio sono mostrati sopra."
+      ],
+      "already outputs JSON-LD on your site. LLMagnet will not add a second block — use": [
+        "restituisce già JSON-LD sul tuo sito. LLMagnet non aggiungerà un secondo blocco: utilizza"
+      ],
+      "and click": [
+        "e fare clic"
+      ],
+      "another SEO plugin": [
+        "un altro plugin SEO"
+      ],
+      "auth failed": [
+        "autenticazione non riuscita"
+      ],
+      "destructive": [
+        "distruttivo"
+      ],
+      "e.g. Claude Desktop": [
+        "per esempio. Claude Desktop"
+      ],
+      "e.g. IL, US": [
+        "per esempio. IL, Stati Uniti"
+      ],
+      "for templates and extend schema inside": [
+        "per i modelli ed estendere lo schema all'interno"
+      ],
+      "gear (bottom-left) →": [
+        "ingranaggio (in basso a sinistra) →"
+      ],
+      "idempotent": [
+        "idempotente"
+      ],
+      "in the graph (uses a sample product when available).": [
+        "nel grafico (utilizza un prodotto campione quando disponibile)."
+      ],
+      "in your workspace (Copilot agent mode).": [
+        "nel tuo spazio di lavoro (modalità agente Copilot)."
+      ],
+      "includeSubDomains applies HSTS to every subdomain for a year — make sure all of them serve HTTPS before enabling.": [
+        "includeSubDomains applica HSTS a ogni sottodominio per un anno: assicurati che tutti servano HTTPS prima dell'abilitazione."
+      ],
+      "is available in this browser.": [
+        "è disponibile in questo browser."
+      ],
+      "llms.txt updated %s": [
+        "llms.txt aggiornato %s"
+      ],
+      "namespace.": [
+        "spazio dei nomi."
+      ],
+      "nosniff, Referrer-Policy, Permissions-Policy, HSTS, CSP report-only.": [
+        "nosniff, Referrer-Policy, Permissions-Policy, HSTS, CSP report-only."
+      ],
+      "or Elementor page settings.": [
+        "o le impostazioni della pagina Elementor."
+      ],
+      "projected": [
+        "proiettato"
+      ],
+      "public: content modes": [
+        "pubblico: modalità di contenuto"
+      ],
+      "public: read mode": [
+        "pubblico: modalità di lettura"
+      ],
+      "robots.txt AI crawler rules": [
+        "robots.txt Regole del crawler AI"
+      ],
+      "scope · stored hashed on the server.": [
+        "ambito · hash memorizzato sul server."
+      ],
+      "tab →": [
+        "scheda →"
+      ],
+      "to save your details and refresh the JSON-LD below, then publish when ready. This saves your graph and prints one JSON-LD script in the site HTML (wp_head). Other SEO plugins may also output schema—we don't remove theirs.": [
+        "per salvare i tuoi dettagli e aggiornare il JSON-LD di seguito, quindi pubblica quando sei pronto. Ciò salva il grafico e stampa uno script JSON-LD nell'HTML del sito (wp_head). Anche altri plugin SEO potrebbero generare schemi: non li rimuoviamo."
+      ],
+      "to see every finding with evidence and apply automated fixes.": [
+        "per vedere ogni risultato con prove e applicare correzioni automatizzate."
+      ],
+      "using an Application Password.": [
+        "utilizzando una password dell'applicazione."
+      ],
+      "will immediately lose access. This cannot be undone.": [
+        "perderà immediatamente l'accesso. Questa operazione non può essere annullata."
+      ],
+      "you won't be able to see it again.": [
+        "non potrai vederlo più."
+      ],
+      "your AI client": [
+        "il tuo cliente AI"
+      ],
+      "— WebMCP is currently off": [
+        "— WebMCP è attualmente disattivato"
+      ],
+      "— all tools, including future write actions.": [
+        "— tutti gli strumenti, comprese le future azioni di scrittura."
+      ],
+      "— read-only tools (recommended).": [
+        "— strumenti di sola lettura (consigliati)."
+      ],
+      "✓ Optimal tag count": [
+        "✓ Conteggio ottimale dei tag"
+      ],
+      "%1$d of %2$d completed": [
+        "%1$d di %2$d completato"
+      ],
+      "%1$s score %2$d out of 100": [
+        "%1$s punteggio %2$d su 100"
+      ],
+      "%d active OAuth connection(s).": [
+        "%d connessioni OAuth attive."
+      ],
+      "%d stars": [
+        "%d stelle"
+      ],
+      "50% Off Your": [
+        "Sconto del 50% sul tuo"
+      ],
+      "50% off the first year. Annual plans only - don't miss out.": [
+        "Sconto del 50% sul primo anno. Solo piani annuali: da non perdere."
+      ],
+      "A short review on WordPress.org keeps the team motivated to ship the next update.": [
+        "Una breve revisione su WordPress.org mantiene il team motivato a pubblicare il prossimo aggiornamento."
+      ],
+      "All steps are complete — AI crawlers have discovered your content. You can close this checklist.": [
+        "Tutti i passaggi sono completati: i crawler AI hanno scoperto i tuoi contenuti. Puoi chiudere questa lista di controllo."
+      ],
+      "Analytics tools (scores, bot traffic) are not exposed in Public content mode. Enable OAuth above for a private connection with analytics, or switch to Public read (anyone can read analytics).": [
+        "Gli strumenti di analisi (punteggi, traffico bot) non sono esposti nella modalità di contenuto pubblico. Abilita OAuth sopra per una connessione privata con l'analisi o passa alla lettura pubblica (chiunque può leggere l'analisi)."
+      ],
+      "Claim 50% Off Now": [
+        "Richiedi subito uno sconto del 50%."
+      ],
+      "Close": [
+        "Vicino"
+      ],
+      "Close drawer": [
+        "Chiudere il cassetto"
+      ],
+      "Collapse": [
+        "Crollo"
+      ],
+      "Combined score based on Bot Visibility (70%) and Content Quality (30%).": [
+        "Punteggio combinato basato sulla visibilità dei bot (70%) e sulla qualità dei contenuti (30%)."
+      ],
+      "Connect with us": [
+        "Connettiti con noi"
+      ],
+      "Control what LLMagnet stores and sends. Usage analytics only runs in the WordPress admin and never collects data from your site visitors.": [
+        "Controlla cosa LLMagnet memorizza e invia. L'analisi dell'utilizzo viene eseguita solo nell'amministratore WordPress e non raccoglie mai dati dai visitatori del tuo sito."
+      ],
+      "Controls how this page appears in search results and AI summaries. Keep it between 120–160 characters.": [
+        "Controlla il modo in cui questa pagina viene visualizzata nei risultati di ricerca e nei riepiloghi AI. Mantienilo tra 120 e 160 caratteri."
+      ],
+      "Could not save setting.": [
+        "Impossibile salvare l'impostazione."
+      ],
+      "Could not update privacy settings: %s": [
+        "Impossibile aggiornare le impostazioni sulla privacy: %s"
+      ],
+      "Disabled — ratings and actions are saved locally, but Mixpanel events are not sent.": [
+        "Disabilitato: le valutazioni e le azioni vengono salvate localmente, ma gli eventi Mixpanel non vengono inviati."
+      ],
+      "Enable OAuth": [
+        "Abilita OAuth"
+      ],
+      "Enable OAuth sign-in": [
+        "Abilita l'accesso OAuth"
+      ],
+      "Enable in System Information": [
+        "Abilita in Informazioni di sistema"
+      ],
+      "Enable the MCP server first.": [
+        "Abilita prima il server MCP."
+      ],
+      "Enabled — Mixpanel events are being sent from this browser.": [
+        "Abilitato: gli eventi Mixpanel vengono inviati da questo browser."
+      ],
+      "Expand": [
+        "Espandere"
+      ],
+      "First AI bot visit detected": [
+        "Rilevata la prima visita del bot AI"
+      ],
+      "First Year of Pro": [
+        "Primo anno da professionista"
+      ],
+      "For analytics in ChatGPT without opening analytics to the world, enable OAuth above and connect with Authentication set to \"OAuth\".": [
+        "Per le analisi in ChatGPT senza aprire le analisi al mondo, abilita OAuth sopra e connettiti con l'autenticazione impostata su \"OAuth\"."
+      ],
+      "Join community": [
+        "Unisciti alla comunità"
+      ],
+      "LLM attribution tracking": [
+        "Monitoraggio dell'attribuzione LLM"
+      ],
+      "Lets ChatGPT and other strict clients connect privately — no public access mode needed. Users approve each connection on a consent screen.": [
+        "Consente a ChatGPT e ad altri client rigidi di connettersi privatamente, senza necessità di modalità di accesso pubblico. Gli utenti approvano ogni connessione in una schermata di consenso."
+      ],
+      "Limited-time offer": [
+        "Offerta a tempo limitato"
+      ],
+      "Loading privacy settings…": [
+        "Caricamento delle impostazioni sulla privacy…"
+      ],
+      "Loving LLMagnet so far?": [
+        "Ti è piaciuto LLMagnet finora?"
+      ],
+      "Managed in the WooCommerce product editor.": [
+        "Gestito nell'editor del prodotto WooCommerce."
+      ],
+      "Managed in the WordPress post editor.": [
+        "Gestito nell'editor di post WordPress."
+      ],
+      "Need help? Raise a ticket": [
+        "Hai bisogno di aiuto? Alza un biglietto"
+      ],
+      "OAuth sign-in (ChatGPT)": [
+        "OAuth accesso (ChatGPT)"
+      ],
+      "Optimization Checklist": [
+        "Lista di controllo per l'ottimizzazione"
+      ],
+      "Post ID: %d": [
+        "ID articolo: %d"
+      ],
+      "Premium": [
+        "Premio"
+      ],
+      "Privacy & Data": [
+        "Privacy e dati"
+      ],
+      "Privacy Policy": [
+        "politica sulla riservatezza"
+      ],
+      "Rate LLMagnet": [
+        "Tariffa LLMagnet"
+      ],
+      "Saving email report settings is a premium feature. Upgrade to schedule automated reports.": [
+        "Il salvataggio delle impostazioni del rapporto email è una funzionalità premium. Esegui l'upgrade per pianificare report automatizzati."
+      ],
+      "Scheduled email reports are a premium feature. Preview the settings below and": [
+        "I rapporti e-mail pianificati sono una funzionalità premium. Visualizza in anteprima le impostazioni di seguito e"
+      ],
+      "Score %d out of 100": [
+        "Punteggio %d su 100"
+      ],
+      "Score scale": [
+        "Scala del punteggio"
+      ],
+      "See exactly how ChatGPT, Claude and Gemini find your site — full bot analytics, impressions, clicks and CTR.": [
+        "Scopri esattamente come ChatGPT, Claude e Gemini trovano il tuo sito: analisi complete dei bot, impressioni, clic e CTR."
+      ],
+      "Send anonymous admin usage events (page views, settings changes, star ratings) to help improve LLMagnet. Off by default until you opt in.": [
+        "Invia eventi di utilizzo anonimi da parte dell'amministratore (visualizzazioni di pagine, modifiche alle impostazioni, valutazioni a stelle) per contribuire a migliorare LLMagnet. Disattivato per impostazione predefinita finché non lo attivi."
+      ],
+      "Sending analytics reports is a premium feature. Upgrade to send reports to your inbox.": [
+        "L'invio di report analitici è una funzionalità premium. Esegui l'upgrade per inviare report alla tua casella di posta."
+      ],
+      "Set a first-party cookie when visitors arrive from AI platforms (ChatGPT, Perplexity, etc.) so you can see which AI sources drive traffic.": [
+        "Imposta un cookie originale quando i visitatori arrivano da piattaforme AI (ChatGPT, Perplexity, ecc.) in modo da poter vedere quali fonti AI indirizzano il traffico."
+      ],
+      "Usage analytics (Mixpanel)": [
+        "Analisi dell'utilizzo (Mixpanel)"
+      ],
+      "Usage analytics is off, so Mixpanel events (including this rating) are not sent. Your star rating is still saved.": [
+        "L'analisi dell'utilizzo è disattivata, quindi gli eventi Mixpanel (inclusa questa valutazione) non vengono inviati. La tua valutazione a stelle è ancora salvata."
+      ],
+      "Use coupon code": [
+        "Utilizza il codice coupon"
+      ],
+      "Your access mode is Private, so ChatGPT cannot connect without authentication. Enable OAuth for a private connection (recommended), or switch to Public content access so anyone can read published content via MCP.": [
+        "La tua modalità di accesso è Privata, quindi ChatGPT non può connettersi senza autenticazione. Abilita OAuth per una connessione privata (consigliato) o passa all'accesso al contenuto pubblico in modo che chiunque possa leggere il contenuto pubblicato tramite MCP."
+      ],
+      "to enable them.": [
+        "per abilitarli."
+      ],
+      "%d days free": [
+        "%d giorni gratuiti"
+      ],
+      "50% off the first year. Annual plans only — don't miss out.": [
+        "Sconto del 50% sul primo anno. Solo piani annuali: non lasciarteli scappare."
+      ],
+      "Every premium feature, unlocked. No credit card required.": [
+        "Tutte le funzionalità premium sbloccate. Nessuna carta di credito richiesta."
+      ],
+      "See exactly how ChatGPT, Claude and Gemini find your site.": [
+        "Scopri esattamente come ChatGPT, Claude e Gemini trovano il tuo sito."
+      ],
+      "See your full AI traffic picture": [
+        "Visualizza il tuo quadro completo del traffico AI"
+      ],
+      "Start Free Trial": [
+        "Inizia la prova gratuita"
+      ],
+      "Start free trial": [
+        "Inizia la prova gratuita"
+      ],
+      "Start your %d-day free trial — no credit card needed": [
+        "Inizia la tua prova gratuita di %d giorni: non è necessaria la carta di credito"
+      ],
+      "Serve agent-card.json, agent-skills, mcp.json, security.txt, the api-catalog, and the change-password redirect.": [
+        "Fornisce agent-card.json, agent-skills, mcp.json, security.txt, api-catalog e il reindirizzamento change-password."
+      ],
+      "Free trial - %d day left": [
+        "Prova gratuita: rimane %d giorno"
+      ],
+      "Free trial - %d days left": [
+        "Prova gratuita - %d giorni rimasti"
+      ]
+    }
+  }
+}

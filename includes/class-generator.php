@@ -11,6 +11,12 @@ if ( ! class_exists( __NAMESPACE__ . '\\Markdown_Converter' ) ) {
     require_once __DIR__ . '/class-markdown-converter.php';
 }
 
+// The autoloader maps class names to hyphenated file names inconsistently for
+// this helper, so require it explicitly to keep it available during activation.
+if ( ! class_exists( __NAMESPACE__ . '\\Admin_WP_Helper' ) ) {
+    require_once __DIR__ . '/class-admin-wp-helper.php';
+}
+
 /**
  * Generator class for creating and updating llms.txt and Markdown files
  */
@@ -966,14 +972,7 @@ class Generator {
      * @return bool True if premium user, false otherwise
      */
     private function is_premium_user() {
-        // Check if Freemius is available and user has premium access
-        if (function_exists('lltg_fs')) {
-            $fs = lltg_fs();
-            return $fs->can_use_premium_code();
-        }
-        
-        // Fallback to admin check if Freemius is not available
-        return current_user_can('manage_options');
+        return Admin_WP_Helper::can_use_premium_code();
     }
 
     /**
@@ -1360,7 +1359,7 @@ class Generator {
      * @return bool
      */
     public function generate_llms_full(): bool {
-        if (function_exists('lltg_fs') && lltg_fs()->is_free_plan()) {
+        if ( ! Admin_WP_Helper::can_use_premium_code() ) {
             return false;
         }
 

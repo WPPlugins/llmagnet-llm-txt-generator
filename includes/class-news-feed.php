@@ -204,24 +204,12 @@ class News_Feed {
      * @return array{plan_name: string, is_trial: bool}
      */
     private function get_freemius_plan_snapshot() {
-        $out = [
-            'plan_name' => 'free',
-            'is_trial'  => false,
+        $plan_data = Admin_WP_Helper::get_plan_data();
+
+        return [
+            'plan_name' => $plan_data['plan_name'],
+            'is_trial'  => ! empty( $plan_data['is_trial'] ),
         ];
-        if ( function_exists( 'lltg_fs' ) ) {
-            $fs = \lltg_fs();
-            if ( $fs->is_plan( 'enterprise' ) ) {
-                $out['plan_name'] = 'enterprise';
-            } elseif ( $fs->is_plan( 'plus' ) ) {
-                $out['plan_name'] = 'plus';
-            } elseif ( $fs->is_plan( 'pro' ) ) {
-                $out['plan_name'] = 'pro';
-            } else {
-                $out['plan_name'] = 'free';
-            }
-            $out['is_trial'] = $fs->is_trial();
-        }
-        return $out;
     }
 
     /**

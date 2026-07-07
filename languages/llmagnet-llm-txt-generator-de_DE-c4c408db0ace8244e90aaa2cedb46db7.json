@@ -1,0 +1,24 @@
+{
+  "translation-revision-date": "2026-07-07 02:31+0300",
+  "generator": "LLMagnet bin/build-locale-files.py",
+  "source": "assets/react-build/js/wp-dashboard-widget.js",
+  "domain": "llmagnet-llm-txt-generator",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "llmagnet-llm-txt-generator",
+        "lang": "de_DE",
+        "plural-forms": "nplurals=2; plural=(n != 1);"
+      },
+      "Generate your llms.txt →": [
+        "Generieren Sie Ihren llms.txt →"
+      ],
+      "Open LLMagnet →": [
+        "Öffnen Sie LLMagnet →"
+      ],
+      "llms.txt updated %s": [
+        "llms.txt aktualisiert %s"
+      ]
+    }
+  }
+}

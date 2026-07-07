@@ -204,6 +204,13 @@ class Main {
     private $news_feed;
 
     /**
+     * Promo modal instance
+     *
+     * @var Promo_Modal
+     */
+    private $promo_modal;
+
+    /**
      * Privacy / data governance instance
      *
      * @var Privacy
@@ -626,6 +633,9 @@ class Main {
 
         $this->news_feed = new News_Feed();
         add_action('rest_api_init', [$this->news_feed, 'register_rest_routes']);
+
+        $this->promo_modal = new Promo_Modal();
+        add_action('rest_api_init', [$this->promo_modal, 'register_rest_routes']);
 
         // Make the WooCommerce instance globally accessible
         global $llmagnet_woocommerce;

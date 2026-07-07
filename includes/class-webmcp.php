@@ -94,11 +94,7 @@ class Webmcp {
         if ( ! Agent_Readiness_Options::is_feature_enabled( 'webmcp' ) ) {
             return false;
         }
-        if ( ! function_exists( 'lltg_fs' ) ) {
-            return false;
-        }
-        $fs = lltg_fs();
-        return (bool) ( $fs->can_use_premium_code() || $fs->is_trial() );
+        return Admin_WP_Helper::can_use_premium_code() || Admin_WP_Helper::is_trial();
     }
 
     /**
@@ -107,11 +103,7 @@ class Webmcp {
      * @return bool
      */
     private function has_commerce_plan(): bool {
-        if ( ! function_exists( 'lltg_fs' ) ) {
-            return false;
-        }
-        $fs = lltg_fs();
-        return $fs->is_plan( 'plus' ) || $fs->is_plan( 'enterprise' );
+        return Admin_WP_Helper::has_commerce_access();
     }
 
     /**

@@ -16,6 +16,7 @@ namespace LLMagnet_AI_SEO_Optimizer;
 
 // Require WooCommerce class for is_active() check
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-local-plan.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin-wp-helper.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-settings-sanitizer.php';
 
@@ -69,6 +70,52 @@ class Admin {
 
         // Add admin notices
         add_action('admin_notices', [$this, 'admin_notices']);
+
+        // "Start Free Trial" entry in the WP admin menu (free plan only).
+        add_action('admin_menu', [$this, 'add_trial_menu_item'], 999);
+        add_action('admin_head', [$this, 'trial_menu_item_styles']);
+    }
+
+    /**
+     * Add a direct "Start Free Trial" link to the plugin's WP admin submenu.
+     *
+     * Only shown while the site is eligible for a trial (free plan, not in
+     * trial, not paying, trial never utilized).
+     *
+     * @return void
+     */
+    public function add_trial_menu_item() {
+        if (!Admin_WP_Helper::is_trial_promo_eligible()) {
+            return;
+        }
+
+        global $submenu;
+        if (!isset($submenu['llmagnet-ai-seo-optimizer'])) {
+            return;
+        }
+
+        // Plain link submenu entry (no page callback needed).
+        $submenu['llmagnet-ai-seo-optimizer'][] = [ // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+            '<span class="llmagnet-trial-menu-item">&#127881; ' . esc_html__('Start Free Trial', 'llmagnet-llm-txt-generator') . '</span>',
+            'manage_options',
+            esc_url(Admin_WP_Helper::trial_url()),
+        ];
+    }
+
+    /**
+     * Highlight the Start Free Trial submenu item.
+     *
+     * @return void
+     */
+    public function trial_menu_item_styles() {
+        if (!Admin_WP_Helper::is_trial_promo_eligible()) {
+            return;
+        }
+        echo '<style>
+            #adminmenu .llmagnet-trial-menu-item { color: #6BE59E; font-weight: 600; }
+            #adminmenu li:hover .llmagnet-trial-menu-item,
+            #adminmenu li.current .llmagnet-trial-menu-item { color: #8ff5b8; }
+        </style>';
     }
 
     /**

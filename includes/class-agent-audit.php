@@ -15,10 +15,11 @@
  * - `severity`    (string)   'blocking' | 'important' | 'nice' (3 / 2 / 1 points).
  * - `label`       (string)   Human-readable check name.
  * - `description` (string)   What the check verifies.
- * - `fix`         (array)    [ 'type' => 'auto'|'toggle'|'manual',
+ * - `fix`         (array)    [ 'type' => 'auto'|'toggle'|'manual'|'link',
  *                              'action' => string|null  (apply_fix() action id),
  *                              'available' => bool      (false = "coming soon"),
- *                              'label' => string ].
+ *                              'label' => string,
+ *                              'url' => string          ('link' only: admin URL) ].
  * - `test`        (callable) ( Agent_Audit_Context $ctx ): array — returns a
  *                            Finding fragment [ 'status' => pass|warn|fail|
  *                            handled_externally|not_applicable, 'details' => string ].
@@ -419,6 +420,51 @@ class Agent_Audit {
     }
 
     /**
+     * Fix descriptor that sends the user to another admin page (no
+     * automated action — the prerequisite lives outside this audit).
+     *
+     * @param string $url   Admin URL to link to.
+     * @param string $label Link label.
+     * @return array
+     */
+    private function fix_link( string $url, string $label ): array {
+        return [ 'type' => 'link', 'action' => null, 'available' => true, 'label' => $label, 'url' => $url ];
+    }
+
+    /**
+     * Whether the LLMagnet MCP server is enabled in llmagnet_mcp_settings.
+     *
+     * The /.well-known/mcp.json provider declines (404) while the server is
+     * off, so the mcp_card check routes the user to the MCP & AI page first.
+     *
+     * @return bool
+     */
+    private function mcp_server_enabled(): bool {
+        if ( ! class_exists( __NAMESPACE__ . '\\MCP' ) ) {
+            return false;
+        }
+        $settings = MCP::get_settings();
+        return ! empty( $settings['enabled'] );
+    }
+
+    /**
+     * Whether the on-plugin OAuth 2.1 server (MCP_OAuth) is enabled.
+     *
+     * The /.well-known/oauth-authorization-server discovery document is
+     * only published while the oauth_enabled MCP setting is on, so the
+     * oauth_discovery check routes the user to the MCP & AI page first.
+     *
+     * @return bool
+     */
+    private function mcp_oauth_enabled(): bool {
+        if ( ! class_exists( __NAMESPACE__ . '\\MCP' ) ) {
+            return false;
+        }
+        $settings = MCP::get_settings();
+        return ! empty( $settings['oauth_enabled'] );
+    }
+
+    /**
      * Domain 1 — Agent Discovery & Identity (weight 25).
      *
      * @return array<string, array>
@@ -535,8 +581,22 @@ class Agent_Audit {
                 'id' => 'mcp_card', 'domain' => $d, 'severity' => 'important',
                 'label' => __( 'MCP server card discoverable', 'llmagnet-llm-txt-generator' ),
                 'description' => __( '/.well-known/mcp.json advertises this site\'s MCP server to agents.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_toggle( 'enable_well_known', __( 'Enable well-known endpoints', 'llmagnet-llm-txt-generator' ) ),
-                'test' => $this->well_known_test( '.well-known/mcp.json' ),
+                // The card is only served while the MCP server itself runs, so
+                // when the server is off the fix is enabling it (MCP & AI page),
+                // not the well-known toggle.
+                'fix' => $this->mcp_server_enabled()
+                    ? $this->fix_toggle( 'enable_well_known', __( 'Enable well-known endpoints', 'llmagnet-llm-txt-generator' ) )
+                    : $this->fix_link( admin_url( 'admin.php?page=llmagnet-ai-seo-mcp' ), __( 'Enable the MCP server', 'llmagnet-llm-txt-generator' ) ),
+                'test' => function ( Agent_Audit_Context $ctx ) {
+                    if ( ! $this->mcp_server_enabled() ) {
+                        return [
+                            'status'  => 'fail',
+                            'details' => __( 'The MCP server is disabled, so /.well-known/mcp.json is not published. Enable the MCP server first (MCP & AI page).', 'llmagnet-llm-txt-generator' ),
+                        ];
+                    }
+                    $test = $this->well_known_test( '.well-known/mcp.json' );
+                    return $test( $ctx );
+                },
             ],
             'link_headers' => [
                 'id' => 'link_headers', 'domain' => $d, 'severity' => 'important',
@@ -555,14 +615,9 @@ class Agent_Audit {
             'api_catalog' => [
                 'id' => 'api_catalog', 'domain' => $d, 'severity' => 'nice',
                 'label' => __( '/.well-known/api-catalog (RFC 9727)', 'llmagnet-llm-txt-generator' ),
-                'description' => __( 'An API catalog listing the site\'s programmatic interfaces.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_manual( __( 'Publish an api-catalog document on your host', 'llmagnet-llm-txt-generator' ) ),
-                'test' => function ( Agent_Audit_Context $ctx ) {
-                    $res = $ctx->fetch( home_url( '/.well-known/api-catalog' ) );
-                    return 200 === $res['status']
-                        ? [ 'status' => 'pass', 'details' => 'api-catalog resolves.' ]
-                        : [ 'status' => 'fail', 'details' => 'No /.well-known/api-catalog (optional, RFC 9727).' ];
-                },
+                'description' => __( 'An API catalog (RFC 9264 linkset) listing the site\'s programmatic interfaces — the REST API and the MCP server.', 'llmagnet-llm-txt-generator' ),
+                'fix' => $this->fix_toggle( 'enable_well_known', __( 'Enable well-known endpoints', 'llmagnet-llm-txt-generator' ) ),
+                'test' => $this->well_known_test( '.well-known/api-catalog' ),
             ],
             'dns_aid' => [
                 'id' => 'dns_aid', 'domain' => $d, 'severity' => 'nice',
@@ -595,7 +650,7 @@ class Agent_Audit {
                 'id' => 'jsonld_present', 'domain' => $d, 'severity' => 'blocking',
                 'label' => __( 'JSON-LD on sampled pages', 'llmagnet-llm-txt-generator' ),
                 'description' => __( 'Structured data is how agents understand entities on your pages.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_manual( __( 'Use the Schema JSON-LD wizard', 'llmagnet-llm-txt-generator' ) ),
+                'fix' => $this->fix_link( admin_url( 'admin.php?page=llmagnet-ai-seo-schema-jsonld' ), __( 'Open the Schema JSON-LD wizard', 'llmagnet-llm-txt-generator' ) ),
                 'test' => function ( Agent_Audit_Context $ctx ) {
                     $with = 0;
                     $total = 0;
@@ -623,7 +678,7 @@ class Agent_Audit {
                 'id' => 'schema_valid', 'domain' => $d, 'severity' => 'blocking',
                 'label' => __( 'Schema validates', 'llmagnet-llm-txt-generator' ),
                 'description' => __( 'Invalid structured data is worse than none — agents discard it.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_manual( __( 'Run a scan on the Schema JSON-LD page', 'llmagnet-llm-txt-generator' ) ),
+                'fix' => $this->fix_link( admin_url( 'admin.php?page=llmagnet-ai-seo-schema-jsonld' ), __( 'Run a scan on the Schema JSON-LD page', 'llmagnet-llm-txt-generator' ) ),
                 'test' => function () {
                     $history = get_option( 'llmagnet_schema_scan_history', [] );
                     $last    = is_array( $history ) && ! empty( $history ) ? end( $history ) : null;
@@ -777,7 +832,7 @@ class Agent_Audit {
                 'id' => 'breadcrumb_jsonld', 'domain' => $d, 'severity' => 'important',
                 'label' => __( 'BreadcrumbList markup', 'llmagnet-llm-txt-generator' ),
                 'description' => __( 'Breadcrumb structured data tells agents where a page sits in your site hierarchy.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_manual( __( 'Use the Schema JSON-LD wizard', 'llmagnet-llm-txt-generator' ) ),
+                'fix' => $this->fix_link( admin_url( 'admin.php?page=llmagnet-ai-seo-schema-jsonld' ), __( 'Open the Schema JSON-LD wizard', 'llmagnet-llm-txt-generator' ) ),
                 'test' => function ( Agent_Audit_Context $ctx ) {
                     foreach ( $ctx->get_singular_samples() as $sample ) {
                         if ( false !== stripos( $sample['body'], 'BreadcrumbList' ) ) {
@@ -1367,12 +1422,24 @@ class Agent_Audit {
                 'id' => 'oauth_discovery', 'domain' => $d, 'severity' => 'nice',
                 'label' => __( 'OAuth discovery metadata', 'llmagnet-llm-txt-generator' ),
                 'description' => __( '/.well-known/oauth-authorization-server for agent auth flows.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_manual( __( 'Requires an OAuth provider plugin', 'llmagnet-llm-txt-generator' ) ),
+                // LLMagnet ships its own OAuth 2.1 server (MCP_OAuth) that
+                // publishes this document — the fix is enabling it on the
+                // MCP & AI page, not installing a separate provider plugin.
+                'fix' => $this->mcp_oauth_enabled()
+                    ? $this->fix_manual( __( 'Check permalinks / MCP settings', 'llmagnet-llm-txt-generator' ) )
+                    : $this->fix_link( admin_url( 'admin.php?page=llmagnet-ai-seo-mcp' ), __( 'Enable OAuth sign-in connections', 'llmagnet-llm-txt-generator' ) ),
                 'test' => function ( Agent_Audit_Context $ctx ) {
                     $res = $ctx->fetch( home_url( '/.well-known/oauth-authorization-server' ) );
-                    return 200 === $res['status']
-                        ? [ 'status' => 'pass', 'details' => 'OAuth discovery metadata resolves.' ]
-                        : [ 'status' => 'fail', 'details' => 'No OAuth discovery metadata (optional).' ];
+                    if ( 200 === $res['status'] ) {
+                        return [ 'status' => 'pass', 'details' => 'OAuth discovery metadata resolves.' ];
+                    }
+                    if ( ! $this->mcp_oauth_enabled() ) {
+                        return [
+                            'status'  => 'fail',
+                            'details' => __( 'OAuth sign-in connections are disabled, so the discovery document is not published. Enable the MCP server and OAuth on the MCP & AI page (optional check).', 'llmagnet-llm-txt-generator' ),
+                        ];
+                    }
+                    return [ 'status' => 'fail', 'details' => sprintf( 'OAuth is enabled but /.well-known/oauth-authorization-server returned HTTP %d — check permalinks/MCP settings.', $res['status'] ) ];
                 },
             ],
             'commerce_x402' => [
@@ -1690,11 +1757,7 @@ class Agent_Audit {
      * @return bool
      */
     public static function can_fix(): bool {
-        if ( ! function_exists( 'lltg_fs' ) ) {
-            return false;
-        }
-        $fs = lltg_fs();
-        return (bool) ( $fs->can_use_premium_code() || $fs->is_trial() );
+        return Admin_WP_Helper::can_use_premium_code() || Admin_WP_Helper::is_trial();
     }
 
     /**
@@ -1703,11 +1766,7 @@ class Agent_Audit {
      * @return bool
      */
     public static function has_commerce_plan(): bool {
-        if ( ! function_exists( 'lltg_fs' ) ) {
-            return false;
-        }
-        $fs = lltg_fs();
-        return $fs->is_plan( 'plus' ) || $fs->is_plan( 'enterprise' );
+        return Admin_WP_Helper::has_commerce_access();
     }
 
     /**

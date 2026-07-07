@@ -255,12 +255,6 @@ class Agent_Skills_Registry {
      * @return bool
      */
     private static function has_commerce_plan(): bool {
-        if ( ! function_exists( 'lltg_fs' ) ) {
-            return false;
-        }
-
-        $fs = lltg_fs();
-
-        return $fs->is_plan( 'plus' ) || $fs->is_plan( 'enterprise' );
+        return Admin_WP_Helper::has_commerce_access();
     }
 }

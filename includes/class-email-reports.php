@@ -59,15 +59,7 @@ class Email_Reports {
      * @return bool
      */
     public static function can_send_scheduled_email_reports() {
-        if (!function_exists('lltg_fs')) {
-            return false;
-        }
-        $fs = lltg_fs();
-        if (!$fs) {
-            return false;
-        }
-
-        return $fs->can_use_premium_code();
+        return Admin_WP_Helper::can_use_premium_code();
     }
 
     /**
@@ -77,38 +69,15 @@ class Email_Reports {
      * @return array Plan info with name, is_paying, is_trial
      */
     private function get_user_plan() {
-        $plan_info = [
-            'plan_name' => 'free',
-            'is_paying' => false,
-            'is_trial' => false,
-            'is_plus_or_higher' => false,
-            'is_enterprise' => false,
+        $plan_data = Admin_WP_Helper::get_plan_data();
+
+        return [
+            'plan_name' => $plan_data['plan_name'],
+            'is_paying' => ! empty( $plan_data['is_paying'] ),
+            'is_trial' => ! empty( $plan_data['is_trial'] ),
+            'is_enterprise' => ( 'enterprise' === $plan_data['plan_name'] ),
+            'is_plus_or_higher' => in_array( $plan_data['plan_name'], [ 'plus', 'enterprise' ], true ),
         ];
-
-        if (function_exists('lltg_fs')) {
-            $fs = lltg_fs();
-            if (!$fs) {
-                return $plan_info;
-            }
-
-            // Determine plan name using is_plan() checks (same as Admin class)
-            if ($fs->is_plan('enterprise')) {
-                $plan_info['plan_name'] = 'enterprise';
-            } elseif ($fs->is_plan('plus')) {
-                $plan_info['plan_name'] = 'plus';
-            } elseif ($fs->is_plan('pro')) {
-                $plan_info['plan_name'] = 'pro';
-            } else {
-                $plan_info['plan_name'] = 'free';
-            }
-            
-            $plan_info['is_paying'] = $fs->is_paying();
-            $plan_info['is_trial'] = $fs->is_trial();
-            $plan_info['is_enterprise'] = ($plan_info['plan_name'] === 'enterprise');
-            $plan_info['is_plus_or_higher'] = in_array($plan_info['plan_name'], ['plus', 'enterprise']);
-        }
-
-        return $plan_info;
     }
 
     /**

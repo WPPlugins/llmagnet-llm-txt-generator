@@ -21,6 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Admin_Assets {
     /**
+     * User meta: saved overview star rating (1–5) for the current admin user.
+     */
+    const OVERVIEW_STAR_RATING_USER_META = 'llmagnet_overview_star_rating';
+
+    /**
      * Generator instance
      *
      * @var Generator
@@ -93,6 +98,23 @@ class Admin_Assets {
                     'required'          => true,
                     'type'              => 'string',
                     'sanitize_callback' => 'sanitize_text_field',
+                ],
+            ],
+        ] );
+
+        register_rest_route( 'llm-analytics/v1', '/overview/star-rating', [
+            'methods'             => 'POST',
+            'callback'            => [ $this, 'rest_save_overview_star_rating' ],
+            'permission_callback' => function () {
+                return current_user_can( 'manage_options' );
+            },
+            'args'                => [
+                'rating' => [
+                    'required'          => true,
+                    'type'              => 'integer',
+                    'minimum'           => 1,
+                    'maximum'           => 5,
+                    'sanitize_callback' => 'absint',
                 ],
             ],
         ] );
@@ -213,9 +235,9 @@ class Admin_Assets {
                 . 'document.head.appendChild(s);'
                 . 'document.addEventListener("click",function(e){'
                 . 'var a=e.target.closest("a[href]");'
-                . 'if(!a)return;'
+                . 'if(!a||a.hasAttribute("download"))return;'
                 . 'var h=a.href||"";'
-                . 'if(!h||h===location.href||h.startsWith("javascript:")||a.target==="_blank")return;'
+                . 'if(!h||h===location.href||h.startsWith("javascript:")||h.startsWith("blob:")||h.startsWith("data:")||a.target==="_blank")return;'
                 . 'document.documentElement.classList.add("llmagnet-nav");'
                 . '},true);'
                 . '})();'
@@ -477,8 +499,63 @@ class Admin_Assets {
             'onboarding' => $this->onboarding->build_onboarding_payload(),
             'onboardingUserDisplayName' => $onboarding_user_display_name,
             'analyticsData' => $this->get_analytics_data(),
+            'overviewStarRating' => $this->get_overview_star_rating_for_current_user(),
         ];
 
+    }
+
+    /**
+     * Saved overview star rating for the current admin user (0 = none).
+     *
+     * @return int
+     */
+    private function get_overview_star_rating_for_current_user(): int {
+        $user_id = get_current_user_id();
+        if ( ! $user_id ) {
+            return 0;
+        }
+
+        $rating = (int) get_user_meta( $user_id, self::OVERVIEW_STAR_RATING_USER_META, true );
+        if ( $rating < 1 || $rating > 5 ) {
+            return 0;
+        }
+
+        return $rating;
+    }
+
+    /**
+     * POST /overview/star-rating — persist the admin user's overview star rating.
+     *
+     * @param \WP_REST_Request $request REST request.
+     * @return \WP_REST_Response|\WP_Error
+     */
+    public function rest_save_overview_star_rating( \WP_REST_Request $request ) {
+        $user_id = get_current_user_id();
+        if ( ! $user_id ) {
+            return new \WP_Error(
+                'not_logged_in',
+                __( 'You must be logged in to save a rating.', 'llmagnet-llm-txt-generator' ),
+                [ 'status' => 401 ]
+            );
+        }
+
+        $rating = (int) $request->get_param( 'rating' );
+        if ( $rating < 1 || $rating > 5 ) {
+            return new \WP_Error(
+                'invalid_rating',
+                __( 'Rating must be between 1 and 5.', 'llmagnet-llm-txt-generator' ),
+                [ 'status' => 400 ]
+            );
+        }
+
+        update_user_meta( $user_id, self::OVERVIEW_STAR_RATING_USER_META, $rating );
+
+        return rest_ensure_response(
+            [
+                'success' => true,
+                'rating'  => $rating,
+            ]
+        );
     }
 
     /**
@@ -488,6 +565,27 @@ class Admin_Assets {
      * @return array<string, mixed>
      */
     private function get_admin_shell_globals_for_wp_page( string $wp_page ): array {
+        $globals = $this->get_page_specific_globals( $wp_page );
+
+        // Free-trial promo context for the persistent shell (sidebar CTA).
+        // Refreshed on every client-side navigation so the CTA disappears as
+        // soon as the site starts a trial or upgrades.
+        $globals['llmagnetTrialPromo'] = [
+            'eligible' => Admin_WP_Helper::is_trial_promo_eligible(),
+            'trialUrl' => Admin_WP_Helper::trial_url(),
+            'trialDays' => 30,
+        ];
+
+        return $globals;
+    }
+
+    /**
+     * Page-specific localized payloads (window key => payload).
+     *
+     * @param string $wp_page Page slug (?page= value).
+     * @return array<string, mixed>
+     */
+    private function get_page_specific_globals( string $wp_page ): array {
         switch ( $wp_page ) {
             case 'llmagnet-ai-seo-optimizer':
             case 'llmagnet-ai-seo-overview':

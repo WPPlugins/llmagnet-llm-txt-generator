@@ -3,7 +3,7 @@ Contributors: llmagnet
 Tags: llms.txt, AI, SEO, connector, Claude
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 3.4.1
+Stable tag: 3.4.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -52,7 +52,7 @@ AI bots are already visiting your site. The question is: are they understanding 
 Make your site readable and actionable for autonomous AI agents and AI crawlers. Every feature ships **off by default** — enable only what you want agents to use.
 * **WebMCP browser tools** – Register search and content tools on `navigator.modelContext` so in-browser agents can interact with your site on every front-end page (built on the emerging W3C Web Model Context API)
 * **Markdown endpoints** – Serve any page as clean markdown at `{permalink}.md`, plus content negotiation that returns markdown on the normal URL when an agent sends `Accept: text/markdown`
-* **Well-known agent discovery** – Serve `agent-card.json`, `agent-skills`, `mcp.json`, `security.txt`, and the change-password redirect so agents can discover what your site offers
+* **Well-known agent discovery** – Serve `agent-card.json`, `agent-skills`, `mcp.json`, `security.txt`, the RFC 9727 `api-catalog`, and the change-password redirect so agents can discover what your site offers
 * **AI crawler controls in robots.txt** – Managed `User-agent` groups for AI crawlers plus a Content-Signal block to declare how your content may be used
 * **Link discovery headers** – HTTP `Link` headers advertising `llms.txt`, the agent card, and `schemamap.xml` for automatic discovery
 * **IndexNow** – Ping IndexNow-backed engines automatically when content is published or updated for faster (re)indexing

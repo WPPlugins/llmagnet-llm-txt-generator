@@ -11,7 +11,7 @@
  * Plugin Name:       LLMagnet AI SEO Optimizer
  * Plugin URI:        https://llmagnet.com/
  * Description:       Automatically creates and maintains an llms.txt file and associated Markdown files for LLM crawlers.
- * Version:           3.4.1
+ * Version:           3.4.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            llmagnet
@@ -28,7 +28,7 @@ if (!defined('WPINC')) {
 }
 
 // Define plugin constants
-define('LLMAGNET_AISEO_VERSION', '3.4.1');
+define('LLMAGNET_AISEO_VERSION', '3.4.2');
 define('LLMAGNET_AISEO_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('LLMAGNET_AISEO_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -133,8 +133,8 @@ if ( ! function_exists( 'lltg_fs' ) ) {
                 'is_premium_only'     => false,
                 'is_activation_mode'  => true,
                 'trial'               => array(
-                    'days'               => 7,
-                    'is_require_payment' => true,
+                    'days'               => 30,
+                    'is_require_payment' => false,
                 ),
                 'has_affiliation'     => 'all',
                 'menu'                => array(
@@ -154,6 +154,27 @@ if ( ! function_exists( 'lltg_fs' ) ) {
     $lltg_fs_instance = lltg_fs();
     if ( $lltg_fs_instance ) {
         $lltg_fs_instance->set_basename( false, __FILE__ );
+
+        /*
+         * Free-trial promotion customizations (conversion-optimized):
+         * - Custom, benefit-led copy for the sticky trial admin notice.
+         * - Show the notice immediately after install instead of after 24h.
+         */
+        $lltg_fs_instance->override_i18n( array(
+            'hey'                       => 'Unlock everything',
+            'trial-x-promotion-message' => 'You\'ve seen what %1$s can do — now see it at full power. Get every %2$s feature free for %3$d days: full AI bot analytics, revenue attribution, schema automation, and more.',
+            'start-free-trial'          => 'Start my free trial',
+            // Trial with a payment method required.
+            'no-commitment-for-x-days'  => 'No commitment for %s days — cancel anytime',
+            // Trial without a payment method.
+            'no-cc-required'            => 'No credit card. No commitment. Cancel anytime',
+        ) );
+
+        // Show the first trial promotion notice immediately (default is 24 hours).
+        $lltg_fs_instance->add_filter( 'show_first_trial_after_n_sec', function () {
+            return 0;
+        } );
+
         do_action( 'lltg_fs_loaded' );
     }
 }
@@ -180,8 +201,10 @@ spl_autoload_register(function ($class) {
 
     // Replace the namespace prefix with the base directory, replace namespace
     // separators with directory separators, append with .php
-    // Add 'class-' prefix and convert to lowercase for WordPress naming convention
-    $file = $base_dir . 'class-' . strtolower(str_replace('\\', '/', $relative_class)) . '.php';
+    // Add 'class-' prefix and convert to lowercase for WordPress naming convention.
+    // Underscores in class names map to hyphens in file names (e.g.
+    // Admin_WP_Helper => class-admin-wp-helper.php).
+    $file = $base_dir . 'class-' . strtolower(str_replace(['\\', '_'], ['/', '-'], $relative_class)) . '.php';
 
     // If the file exists, require it
     if (file_exists($file)) {
@@ -201,6 +224,7 @@ spl_autoload_register(function ($class) {
 $required_files = [
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-main.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-generator.php',
+    LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-local-plan.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin-wp-helper.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin.php',
     LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-cron.php',

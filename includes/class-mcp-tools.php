@@ -1595,14 +1595,7 @@ class MCP_Tools {
 		if ( ! class_exists( __NAMESPACE__ . '\\WooCommerce' ) || ! WooCommerce::is_active() ) {
 			return false;
 		}
-		if ( ! function_exists( 'lltg_fs' ) ) {
-			return false;
-		}
-		$fs = lltg_fs();
-		if ( ! $fs ) {
-			return false;
-		}
-		return (bool) ( $fs->is_trial() || $fs->is_plan( 'plus' ) || $fs->is_plan( 'enterprise' ) );
+		return Admin_WP_Helper::has_commerce_access();
 	}
 
 	/**

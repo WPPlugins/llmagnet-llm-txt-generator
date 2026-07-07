@@ -307,10 +307,10 @@ class Schema_Jsonld {
 	 * Plan: Pro, Plus, Enterprise, or trial — can generate/publish non-commerce schema.
 	 */
 	public static function can_use_schema_tools(): bool {
-		if ( function_exists( 'lltg_fs' ) ) {
-			$fs = lltg_fs();
-			return (bool) ( $fs->can_use_premium_code() || $fs->is_trial() );
+		if ( Admin_WP_Helper::can_use_premium_code() || Admin_WP_Helper::is_trial() ) {
+			return true;
 		}
+
 		return current_user_can( 'manage_options' );
 	}
 
@@ -318,13 +318,10 @@ class Schema_Jsonld {
 	 * Plus / Enterprise / trial — commerce-related schema pack.
 	 */
 	public static function can_use_commerce_schema(): bool {
-		if ( function_exists( 'lltg_fs' ) ) {
-			$fs = lltg_fs();
-			if ( $fs->is_trial() ) {
-				return true;
-			}
-			return $fs->is_plan( 'plus' ) || $fs->is_plan( 'enterprise' );
+		if ( Admin_WP_Helper::has_commerce_access() ) {
+			return true;
 		}
+
 		return current_user_can( 'manage_options' );
 	}
 

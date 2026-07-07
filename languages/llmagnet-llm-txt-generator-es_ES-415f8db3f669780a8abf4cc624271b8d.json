@@ -1,5 +1,5 @@
 {
-  "translation-revision-date": "2026-06-23 01:06+0300",
+  "translation-revision-date": "2026-07-07 03:09+0300",
   "generator": "LLMagnet bin/build-locale-files.py",
   "source": "assets/react-build/js/admin-shell.js",
   "domain": "llmagnet-llm-txt-generator",
@@ -1319,7 +1319,7 @@
         "Ver desglose de puntuación"
       ],
       "View which pages on your site have received traffic from LLM bots.": [
-        "Vea qué páginas de su sitio han recibido tráfico de robots LLM."
+        "Vea qué páginas de su sitio han recibido tráfico de los robots LLM."
       ],
       "Visibility Score": [
         "Puntuación de visibilidad"
@@ -1763,7 +1763,7 @@
         "Los conectores personalizados ChatGPT no pueden enviar un encabezado de portador, por lo que utilizan OAuth en su lugar. Este servidor ahora ejecuta su propio inicio de sesión OAuth 2.1, por lo que puede conectarse de forma privada, sin necesidad de hacer público ningún contenido. Tú mantienes el control: apruebas la conexión en una pantalla de consentimiento y puedes revocarla en cualquier momento."
       ],
       "ChatGPT custom connectors don't support custom headers, so Bearer tokens can't be used. Connectors require OAuth (currently turned off for this server — enable it in settings to connect privately) or no-auth. Deep-research connectors also need search/fetch-style tools — this server ships search_content and get_content_markdown for exactly that. ✔": [
-        "Los conectores personalizados ChatGPT no admiten encabezados personalizados, por lo que no se pueden usar tokens de portador. Los conectores requieren OAuth (actualmente desactivado para este servidor; habilítelo en la configuración para conectarse de forma privada) o sin autenticación. Los conectores de investigación profunda también necesitan herramientas de estilo de búsqueda/obtención; este servidor incluye search_content y get_content_markdown exactamente para eso. ✔"
+        "Los conectores personalizados ChatGPT no admiten encabezados personalizados, por lo que no se pueden utilizar tokens de portador. Los conectores requieren OAuth (actualmente desactivado para este servidor; habilítelo en la configuración para conectarse de forma privada) o sin autenticación. Los conectores de investigación profunda también necesitan herramientas de estilo de búsqueda/obtención; este servidor incluye search_content y get_content_markdown exactamente para eso. ✔"
       ],
       "ChatGPT gets the content and site-info tools (published, public data only).": [
         "ChatGPT obtiene el contenido y las herramientas de información del sitio (publicados, solo datos públicos)."
@@ -1808,7 +1808,7 @@
         "Señal de contenido"
       ],
       "Copied": [
-        "copiado"
+        "Copiado"
       ],
       "Copy": [
         "Copiar"
@@ -2168,7 +2168,7 @@
         "Tamaño LLMS.txt"
       ],
       "LLMagnet detected that %1$s already outputs structured data. We will not print a second schema block on the live site. Copy the templates below and add or extend schema inside %1$s%2$s — avoid duplicating Organization, WebSite, or Product entities.": [
-        "LLMagnet detectó que %1$s ya genera datos estructurados. We will not print a second schema block on the live site. Copie las plantillas a continuación y agregue o extienda el esquema dentro de %1$s%2$s; evite duplicar entidades de Organización, Sitio web o Producto."
+        "LLMagnet detectó que %1$s ya genera datos estructurados. No imprimiremos un segundo bloque de esquema en el sitio en vivo. Copie las plantillas a continuación y agregue o extienda el esquema dentro de %1$s%2$s; evite duplicar entidades de Organización, Sitio web o Producto."
       ],
       "LLMagnet onboarding": [
         "LLMagnet incorporación"
@@ -2624,7 +2624,7 @@
         "Ejecute un escaneo para calcular la puntuación."
       ],
       "Run a scan to see structured data coverage.": [
-        "Ejecute un escaneo para ver la cobertura de datos estructurados."
+        "Ejecute un análisis para ver la cobertura de datos estructurados."
       ],
       "Run audit": [
         "Ejecutar auditoría"
@@ -3123,6 +3123,213 @@
       ],
       "✓ Optimal tag count": [
         "✓ Recuento óptimo de etiquetas"
+      ],
+      "%1$d of %2$d completed": [
+        "%1$d de %2$d completado"
+      ],
+      "%1$s score %2$d out of 100": [
+        "%1$s puntuación %2$d sobre 100"
+      ],
+      "%d active OAuth connection(s).": [
+        "%d conexión(es) OAuth activas."
+      ],
+      "%d stars": [
+        "%d estrellas"
+      ],
+      "50% Off Your": [
+        "50% de descuento en tu"
+      ],
+      "50% off the first year. Annual plans only - don't miss out.": [
+        "50% de descuento el primer año. Solo planes anuales: no te lo pierdas."
+      ],
+      "A short review on WordPress.org keeps the team motivated to ship the next update.": [
+        "Una breve reseña en WordPress.org mantiene al equipo motivado para enviar la próxima actualización."
+      ],
+      "All steps are complete — AI crawlers have discovered your content. You can close this checklist.": [
+        "Todos los pasos están completos: los rastreadores de IA han descubierto su contenido. Puede cerrar esta lista de verificación."
+      ],
+      "Analytics tools (scores, bot traffic) are not exposed in Public content mode. Enable OAuth above for a private connection with analytics, or switch to Public read (anyone can read analytics).": [
+        "Las herramientas de análisis (puntuaciones, tráfico de bots) no están expuestas en el modo de contenido público. Habilite OAuth arriba para una conexión privada con análisis o cambie a lectura pública (cualquiera puede leer análisis)."
+      ],
+      "Claim 50% Off Now": [
+        "Solicite un 50 % de descuento ahora"
+      ],
+      "Close": [
+        "Cerca"
+      ],
+      "Close drawer": [
+        "Cerrar cajón"
+      ],
+      "Collapse": [
+        "Colapsar"
+      ],
+      "Combined score based on Bot Visibility (70%) and Content Quality (30%).": [
+        "Puntuación combinada basada en la visibilidad del bot (70%) y la calidad del contenido (30%)."
+      ],
+      "Connect with us": [
+        "Conéctate con nosotros"
+      ],
+      "Control what LLMagnet stores and sends. Usage analytics only runs in the WordPress admin and never collects data from your site visitors.": [
+        "Controle lo que LLMagnet almacena y envía. El análisis de uso solo se ejecuta en el administrador WordPress y nunca recopila datos de los visitantes de su sitio."
+      ],
+      "Controls how this page appears in search results and AI summaries. Keep it between 120–160 characters.": [
+        "Controla cómo aparece esta página en los resultados de búsqueda y en los resúmenes de IA. Mantenlo entre 120 y 160 caracteres."
+      ],
+      "Could not save setting.": [
+        "No se pudo guardar la configuración."
+      ],
+      "Could not update privacy settings: %s": [
+        "No se pudo actualizar la configuración de privacidad: %s"
+      ],
+      "Disabled — ratings and actions are saved locally, but Mixpanel events are not sent.": [
+        "Deshabilitado: las calificaciones y acciones se guardan localmente, pero los eventos Mixpanel no se envían."
+      ],
+      "Enable OAuth": [
+        "Habilitar OAuth"
+      ],
+      "Enable OAuth sign-in": [
+        "Habilitar el inicio de sesión OAuth"
+      ],
+      "Enable in System Information": [
+        "Habilitar en Información del sistema"
+      ],
+      "Enable the MCP server first.": [
+        "Primero habilite el servidor MCP."
+      ],
+      "Enabled — Mixpanel events are being sent from this browser.": [
+        "Habilitado: Mixpanel eventos se envían desde este navegador."
+      ],
+      "Expand": [
+        "Expandir"
+      ],
+      "First AI bot visit detected": [
+        "Detectada la primera visita de un robot con IA"
+      ],
+      "First Year of Pro": [
+        "Primer año profesional"
+      ],
+      "For analytics in ChatGPT without opening analytics to the world, enable OAuth above and connect with Authentication set to \"OAuth\".": [
+        "Para análisis en ChatGPT sin abrir análisis al mundo, habilite OAuth arriba y conéctese con la autenticación configurada en \"OAuth\"."
+      ],
+      "Join community": [
+        "Únete a la comunidad"
+      ],
+      "LLM attribution tracking": [
+        "Seguimiento de atribución de LLM"
+      ],
+      "Lets ChatGPT and other strict clients connect privately — no public access mode needed. Users approve each connection on a consent screen.": [
+        "Permite que ChatGPT y otros clientes estrictos se conecten de forma privada, sin necesidad de un modo de acceso público. Los usuarios aprueban cada conexión en una pantalla de consentimiento."
+      ],
+      "Limited-time offer": [
+        "Oferta por tiempo limitado"
+      ],
+      "Loading privacy settings…": [
+        "Cargando configuración de privacidad…"
+      ],
+      "Loving LLMagnet so far?": [
+        "¿Te encanta LLMagnet hasta ahora?"
+      ],
+      "Managed in the WooCommerce product editor.": [
+        "Gestionado en el editor de productos WooCommerce."
+      ],
+      "Managed in the WordPress post editor.": [
+        "Gestionado en el editor de publicaciones WordPress."
+      ],
+      "Need help? Raise a ticket": [
+        "¿Necesitar ayuda? levantar un boleto"
+      ],
+      "OAuth sign-in (ChatGPT)": [
+        "OAuth inicio de sesión (ChatGPT)"
+      ],
+      "Optimization Checklist": [
+        "Lista de verificación de optimización"
+      ],
+      "Post ID: %d": [
+        "ID de publicación: %d"
+      ],
+      "Premium": [
+        "De primera calidad"
+      ],
+      "Privacy & Data": [
+        "Privacidad y datos"
+      ],
+      "Privacy Policy": [
+        "política de privacidad"
+      ],
+      "Rate LLMagnet": [
+        "Califica LLMagnet"
+      ],
+      "Saving email report settings is a premium feature. Upgrade to schedule automated reports.": [
+        "Guardar la configuración del informe de correo electrónico es una característica premium. Actualice para programar informes automatizados."
+      ],
+      "Scheduled email reports are a premium feature. Preview the settings below and": [
+        "Los informes por correo electrónico programados son una característica premium. Obtenga una vista previa de la configuración a continuación y"
+      ],
+      "Score %d out of 100": [
+        "Puntuación %d sobre 100"
+      ],
+      "Score scale": [
+        "Escala de puntuación"
+      ],
+      "See exactly how ChatGPT, Claude and Gemini find your site — full bot analytics, impressions, clicks and CTR.": [
+        "Vea exactamente cómo ChatGPT, Claude y Gemini encuentran su sitio: análisis completos de bots, impresiones, clics y CTR."
+      ],
+      "Send anonymous admin usage events (page views, settings changes, star ratings) to help improve LLMagnet. Off by default until you opt in.": [
+        "Envíe eventos de uso de administrador anónimos (vistas de página, cambios de configuración, calificaciones de estrellas) para ayudar a mejorar LLMagnet. Desactivado de forma predeterminada hasta que usted opte por participar."
+      ],
+      "Sending analytics reports is a premium feature. Upgrade to send reports to your inbox.": [
+        "El envío de informes analíticos es una característica premium. Actualice para enviar informes a su bandeja de entrada."
+      ],
+      "Set a first-party cookie when visitors arrive from AI platforms (ChatGPT, Perplexity, etc.) so you can see which AI sources drive traffic.": [
+        "Configure una cookie de origen cuando los visitantes lleguen desde plataformas de IA (ChatGPT, Perplexity, etc.) para que pueda ver qué fuentes de IA generan tráfico."
+      ],
+      "Usage analytics (Mixpanel)": [
+        "Análisis de uso (Mixpanel)"
+      ],
+      "Usage analytics is off, so Mixpanel events (including this rating) are not sent. Your star rating is still saved.": [
+        "El análisis de uso está desactivado, por lo que no se envían Mixpanel eventos (incluida esta calificación). Tu calificación de estrellas aún está guardada."
+      ],
+      "Use coupon code": [
+        "Usar código de cupón"
+      ],
+      "Your access mode is Private, so ChatGPT cannot connect without authentication. Enable OAuth for a private connection (recommended), or switch to Public content access so anyone can read published content via MCP.": [
+        "Su modo de acceso es Privado, por lo que ChatGPT no puede conectarse sin autenticación. Habilite OAuth para una conexión privada (recomendado) o cambie al acceso a contenido público para que cualquiera pueda leer el contenido publicado a través de MCP."
+      ],
+      "to enable them.": [
+        "para habilitarlos."
+      ],
+      "%d days free": [
+        "%d días gratis"
+      ],
+      "50% off the first year. Annual plans only — don't miss out.": [
+        "50% de descuento el primer año. Solo planes anuales: no te lo pierdas."
+      ],
+      "Every premium feature, unlocked. No credit card required.": [
+        "Todas las funciones premium, desbloqueadas. No se requiere tarjeta de crédito."
+      ],
+      "See exactly how ChatGPT, Claude and Gemini find your site.": [
+        "Vea exactamente cómo ChatGPT, Claude y Gemini encuentran su sitio."
+      ],
+      "See your full AI traffic picture": [
+        "Vea su imagen completa del tráfico de IA"
+      ],
+      "Start Free Trial": [
+        "Iniciar prueba gratuita"
+      ],
+      "Start free trial": [
+        "Iniciar prueba gratuita"
+      ],
+      "Start your %d-day free trial — no credit card needed": [
+        "Comience su prueba gratuita de %d días: no se necesita tarjeta de crédito"
+      ],
+      "Serve agent-card.json, agent-skills, mcp.json, security.txt, the api-catalog, and the change-password redirect.": [
+        "Sirve agent-card.json, agent-skills, mcp.json, security.txt, api-catalog y la redirección de cambio de contraseña."
+      ],
+      "Free trial - %d day left": [
+        "Prueba gratuita: queda %d día"
+      ],
+      "Free trial - %d days left": [
+        "Prueba gratuita: quedan %d días"
       ]
     }
   }

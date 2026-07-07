@@ -1,0 +1,60 @@
+{
+  "translation-revision-date": "2026-07-07 03:09+0300",
+  "generator": "LLMagnet bin/build-locale-files.py",
+  "source": "assets/react-build/js/editor.js",
+  "domain": "llmagnet-llm-txt-generator",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "llmagnet-llm-txt-generator",
+        "lang": "zh_CN",
+        "plural-forms": "nplurals=1; plural=0;"
+      },
+      "Content length": [
+        "内容长度"
+      ],
+      "Heading structure": [
+        "标题结构"
+      ],
+      "Image ALT coverage": [
+        "图像 ALT 覆盖率"
+      ],
+      "Excerpt": [
+        "摘抄"
+      ],
+      "Tags & categories": [
+        "标签和类别"
+      ],
+      "Readability": [
+        "可读性"
+      ],
+      "Description length": [
+        "描述长度"
+      ],
+      "Tags": [
+        "标签"
+      ],
+      "Category assigned": [
+        "分配的类别"
+      ],
+      "Passed": [
+        "通过"
+      ],
+      "Needs improvement": [
+        "需要改进"
+      ],
+      "Missing": [
+        "丢失的"
+      ],
+      "AI bot visibility (70% of score)": [
+        "AI 机器人可见性（得分的 70%）"
+      ],
+      "%1$s is worth up to %2$s points of the total score": [
+        "%1$s 最多可占总分 %2$s 分"
+      ],
+      "Recommendations": [
+        "建议"
+      ]
+    }
+  }
+}

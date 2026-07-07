@@ -6556,3 +6556,368 @@ msgstr ""
 #: src/components/product-drawer.tsx
 msgid "✓ Optimal tag count"
 msgstr ""
+
+#: src/components/first-week-empty-state.tsx
+msgid "%1$d of %2$d completed"
+msgstr ""
+
+#: src/components/score-gauge.tsx
+msgid "%1$s score %2$d out of 100"
+msgstr ""
+
+#: src/components/mcp/status-card.tsx
+msgid "%d active OAuth connection(s)."
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid "%d stars"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "50% Off Your"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "50% off the first year. Annual plans only - don't miss out."
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid ""
+"A short review on WordPress.org keeps the team motivated to ship the next "
+"update."
+msgstr ""
+
+#: src/components/first-week-empty-state.tsx
+msgid ""
+"All steps are complete — AI crawlers have discovered your content. You can "
+"close this checklist."
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid ""
+"Analytics tools (scores, bot traffic) are not exposed in Public content "
+"mode. Enable OAuth above for a private connection with analytics, or switch "
+"to Public read (anyone can read analytics)."
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "Claim 50% Off Now"
+msgstr ""
+
+#: src/components/promo-modal.tsx
+msgid "Close"
+msgstr ""
+
+#: src/components/drawer-header-bar.tsx
+msgid "Close drawer"
+msgstr ""
+
+#: src/components/first-week-empty-state.tsx
+msgid "Collapse"
+msgstr ""
+
+#: src/components/page-drawer.tsx src/components/product-drawer.tsx
+msgid ""
+"Combined score based on Bot Visibility (70%) and Content Quality (30%)."
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid "Connect with us"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid ""
+"Control what LLMagnet stores and sends. Usage analytics only runs in the "
+"WordPress admin and never collects data from your site visitors."
+msgstr ""
+
+#: src/components/page-drawer.tsx
+msgid ""
+"Controls how this page appears in search results and AI summaries. Keep it "
+"between 120–160 characters."
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "Could not save setting."
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "Could not update privacy settings: %s"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid ""
+"Disabled — ratings and actions are saved locally, but Mixpanel events are "
+"not sent."
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "Enable OAuth"
+msgstr ""
+
+#: src/components/mcp/status-card.tsx
+msgid "Enable OAuth sign-in"
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid "Enable in System Information"
+msgstr ""
+
+#: src/components/mcp/status-card.tsx
+msgid "Enable the MCP server first."
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "Enabled — Mixpanel events are being sent from this browser."
+msgstr ""
+
+#: src/components/first-week-empty-state.tsx
+msgid "Expand"
+msgstr ""
+
+#: src/components/first-week-empty-state.tsx
+msgid "First AI bot visit detected"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "First Year of Pro"
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid ""
+"For analytics in ChatGPT without opening analytics to the world, enable "
+"OAuth above and connect with Authentication set to \"OAuth\"."
+msgstr ""
+
+#: includes/class-promo-modal.php
+msgid "Invalid JSON in promo modal feed."
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid "Join community"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "LLM attribution tracking"
+msgstr ""
+
+#: src/components/mcp/status-card.tsx
+msgid ""
+"Lets ChatGPT and other strict clients connect privately — no public access "
+"mode needed. Users approve each connection on a consent screen."
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "Limited-time offer"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "Loading privacy settings…"
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid "Loving LLMagnet so far?"
+msgstr ""
+
+#: src/components/product-drawer.tsx
+msgid "Managed in the WooCommerce product editor."
+msgstr ""
+
+#: src/components/page-drawer.tsx
+msgid "Managed in the WordPress post editor."
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid "Need help? Raise a ticket"
+msgstr ""
+
+#: src/components/mcp/status-card.tsx
+msgid "OAuth sign-in (ChatGPT)"
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid "Optimization Checklist"
+msgstr ""
+
+#: src/components/drawer-header-bar.tsx
+msgid "Post ID: %d"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Premium"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "Privacy & Data"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "Privacy Policy"
+msgstr ""
+
+#: includes/class-promo-modal.php
+msgid "Promo modal sample file is missing or invalid."
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid "Rate LLMagnet"
+msgstr ""
+
+#: includes/class-admin-assets.php
+msgid "Rating must be between 1 and 5."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid ""
+"Saving email report settings is a premium feature. Upgrade to schedule "
+"automated reports."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid ""
+"Scheduled email reports are a premium feature. Preview the settings below "
+"and"
+msgstr ""
+
+#: src/components/score-gauge.tsx
+msgid "Score %d out of 100"
+msgstr ""
+
+#: src/components/score-gauge.tsx
+msgid "Score scale"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid ""
+"See exactly how ChatGPT, Claude and Gemini find your site — full bot "
+"analytics, impressions, clicks and CTR."
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid ""
+"Send anonymous admin usage events (page views, settings changes, star "
+"ratings) to help improve LLMagnet. Off by default until you opt in."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid ""
+"Sending analytics reports is a premium feature. Upgrade to send reports to "
+"your inbox."
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid ""
+"Set a first-party cookie when visitors arrive from AI platforms (ChatGPT, "
+"Perplexity, etc.) so you can see which AI sources drive traffic."
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "Usage analytics (Mixpanel)"
+msgstr ""
+
+#: src/components/overview-engagement-cards.tsx
+msgid ""
+"Usage analytics is off, so Mixpanel events (including this rating) are not "
+"sent. Your star rating is still saved."
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "Use coupon code"
+msgstr ""
+
+#: includes/class-admin-assets.php
+msgid "You must be logged in to save a rating."
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid ""
+"Your access mode is Private, so ChatGPT cannot connect without "
+"authentication. Enable OAuth for a private connection (recommended), or "
+"switch to Public content access so anyone can read published content via "
+"MCP."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "to enable them."
+msgstr ""
+
+#: src/components/trial-cta.tsx
+msgid "%d days free"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "50% off the first year. Annual plans only — don't miss out."
+msgstr ""
+
+#: includes/class-agent-audit.php
+msgid "Enable the MCP server"
+msgstr ""
+
+#: src/components/trial-cta.tsx
+msgid "Every premium feature, unlocked. No credit card required."
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "See exactly how ChatGPT, Claude and Gemini find your site."
+msgstr ""
+
+#: src/components/trial-cta.tsx
+msgid "See your full AI traffic picture"
+msgstr ""
+
+#: src/components/trial-cta.tsx includes/class-admin.php
+msgid "Start Free Trial"
+msgstr ""
+
+#: src/components/trial-cta.tsx
+msgid "Start free trial"
+msgstr ""
+
+#: src/components/trial-cta.tsx
+msgid "Start your %d-day free trial — no credit card needed"
+msgstr ""
+
+#: includes/class-agent-audit.php
+msgid ""
+"The MCP server is disabled, so /.well-known/mcp.json is not published. "
+"Enable the MCP server first (MCP & AI page)."
+msgstr ""
+
+#: includes/class-agent-audit.php
+msgid ""
+"An API catalog (RFC 9264 linkset) listing the site's programmatic interfaces"
+" — the REST API and the MCP server."
+msgstr ""
+
+#: src/components/agent-ready/feature-toggles.tsx
+msgid ""
+"Serve agent-card.json, agent-skills, mcp.json, security.txt, the api-"
+"catalog, and the change-password redirect."
+msgstr ""
+
+#: includes/class-agent-audit.php
+msgid "Open the Schema JSON-LD wizard"
+msgstr ""
+
+#: includes/class-agent-audit.php
+msgid "Check permalinks / MCP settings"
+msgstr ""
+
+#: includes/class-agent-audit.php
+msgid "Enable OAuth sign-in connections"
+msgstr ""
+
+#: includes/class-agent-audit.php
+msgid ""
+"OAuth sign-in connections are disabled, so the discovery document is not "
+"published. Enable the MCP server and OAuth on the MCP & AI page (optional "
+"check)."
+msgstr ""
+
+#: src/components/plan-chip.tsx
+msgid "Free trial - %d day left"
+msgstr ""
+
+#: src/components/plan-chip.tsx
+msgid "Free trial - %d days left"
+msgstr ""

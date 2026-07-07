@@ -1,0 +1,60 @@
+{
+  "translation-revision-date": "2026-07-07 02:52+0300",
+  "generator": "LLMagnet bin/build-locale-files.py",
+  "source": "assets/react-build/js/editor.js",
+  "domain": "llmagnet-llm-txt-generator",
+  "locale_data": {
+    "messages": {
+      "": {
+        "domain": "llmagnet-llm-txt-generator",
+        "lang": "it_IT",
+        "plural-forms": "nplurals=2; plural=(n != 1);"
+      },
+      "Content length": [
+        "Lunghezza del contenuto"
+      ],
+      "Heading structure": [
+        "Struttura dell'intestazione"
+      ],
+      "Image ALT coverage": [
+        "Copertura ALT dell'immagine"
+      ],
+      "Excerpt": [
+        "Estratto"
+      ],
+      "Tags & categories": [
+        "Tag e categorie"
+      ],
+      "Readability": [
+        "Leggibilità"
+      ],
+      "Description length": [
+        "Lunghezza della descrizione"
+      ],
+      "Tags": [
+        "Tag"
+      ],
+      "Category assigned": [
+        "Categoria assegnata"
+      ],
+      "Passed": [
+        "Superato"
+      ],
+      "Needs improvement": [
+        "Ha bisogno di miglioramenti"
+      ],
+      "Missing": [
+        "Mancante"
+      ],
+      "AI bot visibility (70% of score)": [
+        "Visibilità del bot AI (70% del punteggio)"
+      ],
+      "%1$s is worth up to %2$s points of the total score": [
+        "%1$s vale fino a %2$s punti del punteggio totale"
+      ],
+      "Recommendations": [
+        "Raccomandazioni"
+      ]
+    }
+  }
+}

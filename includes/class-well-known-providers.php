@@ -12,6 +12,7 @@
  * | /.well-known/mcp.json             | D3-7 | MCP server card, sourced LIVE from MCP_Tools (D1+D2)|
  * | /.well-known/security.txt         | D3-8 | RFC 9116 (Contact, auto-refreshed Expires, Canonical)|
  * | /.well-known/change-password      | D3-9 | 302 → wp_lostpassword_url()                         |
+ * | /.well-known/api-catalog          |  —   | RFC 9727 linkset of the site's APIs (REST, MCP)     |
  *
  * Every provider declines (returns null → 404) unless the `well_known`
  * feature toggle is enabled in Agent_Readiness_Options — all agent-readiness
@@ -125,6 +126,12 @@ class Well_Known_Providers {
             [ $this, 'redirect_change_password' ],
             'text/plain; charset=utf-8',
             [ 'cache_max_age' => 0 ]
+        );
+
+        Well_Known::register(
+            '.well-known/api-catalog',
+            [ $this, 'render_api_catalog' ],
+            'application/linkset+json; charset=utf-8'
         );
     }
 
@@ -370,6 +377,90 @@ class Well_Known_Providers {
 
         wp_safe_redirect( wp_lostpassword_url(), 302 );
         exit;
+    }
+
+    // ── 3.6 api-catalog ────────────────────────────────────────────────────────
+
+    /**
+     * Render /.well-known/api-catalog (RFC 9727)
+     *
+     * A Linkset document (RFC 9264, application/linkset+json) cataloguing the
+     * site's programmatic interfaces: the WordPress REST API (always) and the
+     * LLMagnet MCP server (when it is enabled). Each API entry carries a
+     * `service-desc` link to its machine-readable description — the REST index
+     * is self-describing, the MCP server is described by /.well-known/mcp.json.
+     *
+     * @return string|null JSON body, or null to decline (feature off).
+     */
+    public function render_api_catalog() {
+        if ( ! $this->feature_enabled() ) {
+            return null;
+        }
+
+        $catalog_url = home_url( '/.well-known/api-catalog' );
+        $rest_index  = rest_url();
+
+        $items = [
+            [ 'href' => $rest_index ],
+        ];
+
+        $linkset = [
+            [
+                'anchor'       => $rest_index,
+                'service-desc' => [
+                    [
+                        'href' => $rest_index,
+                        'type' => 'application/json',
+                    ],
+                ],
+                'service-doc'  => [
+                    [
+                        'href' => 'https://developer.wordpress.org/rest-api/',
+                        'type' => 'text/html',
+                    ],
+                ],
+            ],
+        ];
+
+        if ( class_exists( __NAMESPACE__ . '\\MCP' ) ) {
+            $mcp_settings = MCP::get_settings();
+            if ( ! empty( $mcp_settings['enabled'] ) ) {
+                $mcp_endpoint = rest_url( 'llmagnet/mcp/v1' );
+                $items[]      = [ 'href' => $mcp_endpoint ];
+                $linkset[]    = [
+                    'anchor'       => $mcp_endpoint,
+                    'service-desc' => [
+                        [
+                            'href' => home_url( '/.well-known/mcp.json' ),
+                            'type' => 'application/json',
+                        ],
+                    ],
+                ];
+            }
+        }
+
+        // The catalog's own context lists every API as an "item" link
+        // (RFC 9727 §4), followed by one context per API with its
+        // description/documentation links.
+        array_unshift(
+            $linkset,
+            [
+                'anchor' => $catalog_url,
+                'item'   => $items,
+            ]
+        );
+
+        /**
+         * Filter the api-catalog linkset contexts before encoding.
+         *
+         * @param array $linkset RFC 9264 linkset contexts.
+         */
+        $linkset = apply_filters( 'llmagnet_api_catalog_linkset', $linkset );
+        if ( ! is_array( $linkset ) || [] === $linkset ) {
+            return null;
+        }
+
+        return $this->encode( [ 'linkset' => $linkset ] );
     }
 
     // ── Internals ──────────────────────────────────────────────────────────────
