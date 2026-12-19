@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { ImageSelector } from './image-selector';
+import { __ } from '../lib/i18n';
 
 interface PostType {
   name: string;
@@ -28,12 +29,11 @@ interface SettingsFormProps {
     llm_response_image_position?: 'before' | 'after';
   };
   postTypes: PostType[];
-  isPremium: boolean;
   imageData?: ImageData | null;
   onSubmit: (settings: any) => void;
 }
 
-export function SettingsForm({ settings, postTypes, isPremium, imageData, onSubmit }: SettingsFormProps) {
+export function SettingsForm({ settings, postTypes, imageData, onSubmit }: SettingsFormProps) {
   const [formState, setFormState] = React.useState({
     post_types: settings.post_types,
     full_content: settings.full_content,
@@ -92,12 +92,12 @@ export function SettingsForm({ settings, postTypes, isPremium, imageData, onSubm
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="bg-white border border-gray-200 shadow-sm p-4 rounded-md">
-        <h3 className="text-lg font-medium mb-4">General Settings</h3>
-        <p className="mb-4 text-gray-600">Configure which content should be included in the llms.txt file and associated Markdown exports.</p>
+        <h3 className="text-lg font-medium mb-4">{__('General Settings', 'llmagnet-llm-txt-generator')}</h3>
+        <p className="mb-4 text-gray-600">{__('Configure which content should be included in the llms.txt file and associated Markdown exports.', 'llmagnet-llm-txt-generator')}</p>
         
         <div className="space-y-4">
           <div>
-            <h4 className="font-medium mb-2">Content Types to Include</h4>
+            <h4 className="font-medium mb-2">{__('Content Types to Include', 'llmagnet-llm-txt-generator')}</h4>
             <div className="space-y-2">
               {postTypes.map((postType) => (
                 <div key={postType.name} className="flex items-center space-x-2">
@@ -113,39 +113,40 @@ export function SettingsForm({ settings, postTypes, isPremium, imageData, onSubm
           </div>
           
           <div>
-            <h4 className="font-medium mb-2">Content Export</h4>
+            <h4 className="font-medium mb-2">{__('Content Export', 'llmagnet-llm-txt-generator')}</h4>
             <div className="flex items-center space-x-2">
               <Checkbox 
                 id="full-content"
                 checked={formState.full_content}
                 onCheckedChange={(checked) => handleCheckboxChange('full_content', !!checked)}
               />
-              <Label htmlFor="full-content">Include full content (unchecked = excerpt only)</Label>
+              <Label htmlFor="full-content">{__('Include full content (unchecked = excerpt only)', 'llmagnet-llm-txt-generator')}</Label>
             </div>
           </div>
           
           <div>
-            <h4 className="font-medium mb-2">Time Period</h4>
+            <h4 className="font-medium mb-2">{__('Time Period', 'llmagnet-llm-txt-generator')}</h4>
             <div className="flex flex-col space-y-2">
               <Input 
                 type="number" 
                 min="0"
+                aria-label={__('Number of days of content to include', 'llmagnet-llm-txt-generator')}
                 value={formState.days_to_include}
                 onChange={(e) => handleDaysChange(e.target.value)}
               />
-              <p className="text-sm text-gray-500">Number of days of content to include (0 = all content)</p>
+              <p className="text-sm text-gray-500">{__('Number of days of content to include (0 = all content)', 'llmagnet-llm-txt-generator')}</p>
             </div>
           </div>
           
           <div>
-            <h4 className="font-medium mb-2">Cleanup on Uninstall</h4>
+            <h4 className="font-medium mb-2">{__('Cleanup on Uninstall', 'llmagnet-llm-txt-generator')}</h4>
             <div className="flex items-center space-x-2">
               <Checkbox 
                 id="delete-on-uninstall"
                 checked={formState.delete_on_uninstall}
                 onCheckedChange={(checked) => handleCheckboxChange('delete_on_uninstall', !!checked)}
               />
-              <Label htmlFor="delete-on-uninstall">Delete llms.txt and llms-docs/ directory when plugin is uninstalled</Label>
+              <Label htmlFor="delete-on-uninstall">{__('Delete plugin data (tables and options) on uninstall', 'llmagnet-llm-txt-generator')}</Label>
             </div>
           </div>
         </div>
@@ -157,10 +158,9 @@ export function SettingsForm({ settings, postTypes, isPremium, imageData, onSubm
         position={formState.llm_response_image_position as 'before' | 'after'}
         onImageSelect={handleImageSelect}
         onPositionChange={handleImagePositionChange}
-        isPremium={isPremium}
       />
       
-      <Button type="submit" variant="gradient">Save Changes</Button>
+      <Button type="submit" variant="default">{__('Save Changes', 'llmagnet-llm-txt-generator')}</Button>
     </form>
   );
 } 

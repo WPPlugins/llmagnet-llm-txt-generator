@@ -27,7 +27,7 @@
  * ## Surfaces
  *
  * - REST (manage_options): POST `/agent-audit/run`, GET `/agent-audit/result`,
- *   POST `/agent-audit/fix`, GET|POST `/agent-audit/settings`.
+ *   GET|POST `/agent-audit/settings`, POST `/agent-audit/fix`.
  * - Weekly cron `llmagnet_agent_audit_weekly` (re-runs only after a first
  *   manual run has been stored — everything in this spec defaults OFF).
  * - WP-CLI `wp llmagnet agent-audit [--json]`.
@@ -299,10 +299,8 @@ class Agent_Audit {
         'robots_ai_rules',
         'agent_card',
         'agent_skills',
-        'jsonld_present',
         'llms_txt',
         'markdown_endpoints',
-        'webmcp',
         'stable_urls',
         'https',
     ];
@@ -525,8 +523,7 @@ class Agent_Audit {
                 'description' => __( 'A sitemap with <lastmod> lets agents prioritize fresh content.', 'llmagnet-llm-txt-generator' ),
                 'fix' => $this->fix_manual( __( 'Use an SEO plugin sitemap (Yoast, Rank Math, …) that emits lastmod', 'llmagnet-llm-txt-generator' ) ),
                 'test' => function ( Agent_Audit_Context $ctx ) {
-                    $robots  = $ctx->robots_status();
-                    $sitemap = isset( $robots['agent_rules']['sitemap_url'] ) ? $robots['agent_rules']['sitemap_url'] : home_url( '/wp-sitemap.xml' );
+                    $sitemap = $this->sitemap_audit_url( $ctx );
                     $res     = $ctx->fetch( $sitemap );
                     $owner   = Seo_Plugin_Detector::get_owner_label( 'sitemap' );
                     if ( 200 !== $res['status'] ) {
@@ -558,9 +555,11 @@ class Agent_Audit {
                 'description' => __( 'llms-full.txt carries full content for agents that want everything in one fetch.', 'llmagnet-llm-txt-generator' ),
                 'fix' => $this->fix_auto( 'generate_llms_full', __( 'Generate llms-full.txt', 'llmagnet-llm-txt-generator' ) ),
                 'test' => function () {
-                    return file_exists( trailingslashit( ABSPATH ) . 'llms-full.txt' )
-                        ? [ 'status' => 'pass', 'details' => 'llms-full.txt exists.' ]
-                        : [ 'status' => 'fail', 'details' => 'llms-full.txt has not been generated.' ];
+                    $available = class_exists( __NAMESPACE__ . '\\Llms_Txt_Endpoints' )
+                        && Llms_Txt_Endpoints::llms_full_txt_available();
+                    return $available
+                        ? [ 'status' => 'pass', 'details' => 'llms-full.txt is available.' ]
+                        : [ 'status' => 'fail', 'details' => 'llms-full.txt is not available.' ];
                 },
             ],
             'agent_card' => [
@@ -646,52 +645,6 @@ class Agent_Audit {
     private function checks_content(): array {
         $d = 'content';
         return [
-            'jsonld_present' => [
-                'id' => 'jsonld_present', 'domain' => $d, 'severity' => 'blocking',
-                'label' => __( 'JSON-LD on sampled pages', 'llmagnet-llm-txt-generator' ),
-                'description' => __( 'Structured data is how agents understand entities on your pages.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_link( admin_url( 'admin.php?page=llmagnet-ai-seo-schema-jsonld' ), __( 'Open the Schema JSON-LD wizard', 'llmagnet-llm-txt-generator' ) ),
-                'test' => function ( Agent_Audit_Context $ctx ) {
-                    $with = 0;
-                    $total = 0;
-                    foreach ( $ctx->get_samples() as $sample ) {
-                        if ( 200 !== $sample['status'] ) {
-                            continue;
-                        }
-                        $total++;
-                        if ( false !== stripos( $sample['body'], 'application/ld+json' ) ) {
-                            $with++;
-                        }
-                    }
-                    if ( 0 === $total ) {
-                        return [ 'status' => 'not_applicable', 'details' => 'No pages could be sampled.' ];
-                    }
-                    if ( $with === $total ) {
-                        return [ 'status' => 'pass', 'details' => sprintf( 'JSON-LD found on all %d sampled pages.', $total ) ];
-                    }
-                    return $with > 0
-                        ? [ 'status' => 'warn', 'details' => sprintf( 'JSON-LD on %d of %d sampled pages.', $with, $total ) ]
-                        : [ 'status' => 'fail', 'details' => 'No JSON-LD found on any sampled page.' ];
-                },
-            ],
-            'schema_valid' => [
-                'id' => 'schema_valid', 'domain' => $d, 'severity' => 'blocking',
-                'label' => __( 'Schema validates', 'llmagnet-llm-txt-generator' ),
-                'description' => __( 'Invalid structured data is worse than none — agents discard it.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_link( admin_url( 'admin.php?page=llmagnet-ai-seo-schema-jsonld' ), __( 'Run a scan on the Schema JSON-LD page', 'llmagnet-llm-txt-generator' ) ),
-                'test' => function () {
-                    $history = get_option( 'llmagnet_schema_scan_history', [] );
-                    $last    = is_array( $history ) && ! empty( $history ) ? end( $history ) : null;
-                    if ( ! is_array( $last ) || ! isset( $last['overall_score'] ) ) {
-                        return [ 'status' => 'warn', 'details' => 'No schema scan has been run yet — run one from the Schema JSON-LD page.' ];
-                    }
-                    $score = (int) $last['overall_score'];
-                    if ( $score >= 70 ) {
-                        return [ 'status' => 'pass', 'details' => sprintf( 'Last schema scan scored %d/100.', $score ) ];
-                    }
-                    return [ 'status' => 'fail', 'details' => sprintf( 'Last schema scan scored %d/100 — fix the reported issues.', $score ) ];
-                },
-            ],
             'og_tags' => [
                 'id' => 'og_tags', 'domain' => $d, 'severity' => 'blocking',
                 'label' => __( 'Open Graph tags', 'llmagnet-llm-txt-generator' ),
@@ -826,23 +779,6 @@ class Agent_Audit {
                     return empty( $problems )
                         ? [ 'status' => 'pass', 'details' => sprintf( '%d sampled internal links resolve cleanly.', count( $links ) ) ]
                         : [ 'status' => 'fail', 'details' => implode( '; ', $problems ) ];
-                },
-            ],
-            'breadcrumb_jsonld' => [
-                'id' => 'breadcrumb_jsonld', 'domain' => $d, 'severity' => 'important',
-                'label' => __( 'BreadcrumbList markup', 'llmagnet-llm-txt-generator' ),
-                'description' => __( 'Breadcrumb structured data tells agents where a page sits in your site hierarchy.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_link( admin_url( 'admin.php?page=llmagnet-ai-seo-schema-jsonld' ), __( 'Open the Schema JSON-LD wizard', 'llmagnet-llm-txt-generator' ) ),
-                'test' => function ( Agent_Audit_Context $ctx ) {
-                    foreach ( $ctx->get_singular_samples() as $sample ) {
-                        if ( false !== stripos( $sample['body'], 'BreadcrumbList' ) ) {
-                            $owner = Seo_Plugin_Detector::get_owner_label( 'breadcrumb_schema' );
-                            return $owner
-                                ? [ 'status' => 'handled_externally', 'details' => sprintf( 'BreadcrumbList emitted by %s.', $owner ) ]
-                                : [ 'status' => 'pass', 'details' => 'BreadcrumbList markup found on sampled pages.' ];
-                        }
-                    }
-                    return [ 'status' => 'fail', 'details' => 'No BreadcrumbList markup on sampled pages.' ];
                 },
             ],
             'canonical' => [
@@ -1403,21 +1339,6 @@ class Agent_Audit {
                         : [ 'status' => 'fail', 'details' => 'change-password redirect is off (well-known endpoints disabled).' ];
                 },
             ],
-            'webmcp' => [
-                'id' => 'webmcp', 'domain' => $d, 'severity' => 'important',
-                'label' => __( 'WebMCP tools', 'llmagnet-llm-txt-generator' ),
-                'description' => __( 'navigator.modelContext tools make the site directly operable by browser agents.', 'llmagnet-llm-txt-generator' ),
-                'fix' => $this->fix_toggle( 'enable_webmcp', __( 'Enable WebMCP', 'llmagnet-llm-txt-generator' ) ),
-                'test' => function ( Agent_Audit_Context $ctx ) {
-                    if ( ! $ctx->feature_enabled( 'webmcp' ) ) {
-                        return [ 'status' => 'fail', 'details' => 'WebMCP is disabled.' ];
-                    }
-                    $home = $ctx->get_home();
-                    return ( false !== stripos( $home['body'], 'webmcp' ) )
-                        ? [ 'status' => 'pass', 'details' => 'WebMCP loader enqueued on the homepage.' ]
-                        : [ 'status' => 'warn', 'details' => 'WebMCP is enabled but the loader script was not found on the sampled homepage (plan gating or a caching layer may be hiding it).' ];
-                },
-            ],
             'oauth_discovery' => [
                 'id' => 'oauth_discovery', 'domain' => $d, 'severity' => 'nice',
                 'label' => __( 'OAuth discovery metadata', 'llmagnet-llm-txt-generator' ),
@@ -1448,9 +1369,12 @@ class Agent_Audit {
                 'description' => __( 'Machine-payable endpoints for agent-initiated purchases (emerging).', 'llmagnet-llm-txt-generator' ),
                 'fix' => $this->fix_manual( __( 'Emerging standard — no WordPress implementation yet', 'llmagnet-llm-txt-generator' ) ),
                 'test' => function ( Agent_Audit_Context $ctx ) {
-                    if ( ! $ctx->woo_active() || ! self::has_commerce_plan() ) {
-                        return [ 'status' => 'not_applicable', 'details' => 'Requires WooCommerce and a Plus/Enterprise plan.' ];
-                    }
+                if ( ! apply_filters( 'llmagnet_commerce_runtime_available', false ) ) {
+                    return [ 'status' => 'not_applicable', 'details' => 'Not applicable.' ];
+                }
+                if ( ! $ctx->woo_active() ) {
+                    return [ 'status' => 'not_applicable', 'details' => 'Requires WooCommerce.' ];
+                }
                     return [ 'status' => 'fail', 'details' => 'No x402/MPP support detected (emerging standard, flag only).' ];
                 },
             ],
@@ -1752,21 +1676,47 @@ class Agent_Audit {
     // ── Fixes (E3-3) ──────────────────────────────────────────────────────────
 
     /**
-     * Whether the current install may apply fixes (Pro+ gate, server-side).
+     * Sitemap URL for the lastmod check.
      *
-     * @return bool
+     * SEO-plugin sitemap ownership matches Robots_Txt::get_sitemap_url().
+     * Core falls back to get_sitemap_url( 'index' ) when that function exists.
+     *
+     * @param Agent_Audit_Context $ctx Context.
+     * @return string
      */
-    public static function can_fix(): bool {
-        return Admin_WP_Helper::can_use_premium_code() || Admin_WP_Helper::is_trial();
+    private function sitemap_audit_url( Agent_Audit_Context $ctx ): string {
+        unset( $ctx );
+
+        if ( class_exists( __NAMESPACE__ . '\\Seo_Plugin_Detector' ) ) {
+            switch ( Seo_Plugin_Detector::owns( 'sitemap' ) ) {
+                case 'yoast':
+                case 'rankmath':
+                    return home_url( '/sitemap_index.xml' );
+                case 'aioseo':
+                case 'tsf':
+                    return home_url( '/sitemap.xml' );
+                case 'seopress':
+                    return home_url( '/sitemaps.xml' );
+            }
+        }
+
+        if ( function_exists( 'get_sitemap_url' ) ) {
+            $core = get_sitemap_url( 'index' );
+            if ( is_string( $core ) && '' !== $core ) {
+                return $core;
+            }
+        }
+
+        return home_url( '/wp-sitemap.xml' );
     }
 
     /**
-     * Whether the install is on a commerce-capable plan (Plus/Enterprise).
+     * Whether commerce runtime hooks are available.
      *
      * @return bool
      */
     public static function has_commerce_plan(): bool {
-        return Admin_WP_Helper::has_commerce_access();
+        return (bool) apply_filters( 'llmagnet_commerce_runtime_available', false );
     }
 
     /**
@@ -1785,100 +1735,31 @@ class Agent_Audit {
         if ( empty( $fix['available'] ) || empty( $fix['action'] ) ) {
             return new \WP_Error( 'fix_unavailable', 'This check has no automated fix.', [ 'status' => 400 ] );
         }
-        if ( ! self::can_fix() ) {
-            return new \WP_Error( 'upgrade_required', 'One-click fixes require a Pro plan.', [ 'status' => 403 ] );
+
+        $action  = (string) $fix['action'];
+        $handled = Agent_Audit_Fixes::apply( $this, $action );
+
+        /**
+         * Run one companion automated fix action (llms-full / schema).
+         *
+         * @param null|true|\WP_Error $handled  Fix result (null = unhandled).
+         * @param string              $action   Fix action id.
+         * @param string              $check_id Check id.
+         * @param Agent_Audit         $audit    Audit instance.
+         */
+        if ( null === $handled ) {
+            $handled = apply_filters( 'llmagnet_agent_audit_apply_fix', null, $action, $check_id, $this );
         }
 
-        switch ( $fix['action'] ) {
-            case 'enable_robots_ai_rules':
-                $this->set_readiness_toggle( 'robots_ai_rules', true );
-                break;
-
-            case 'enable_content_signal':
-                // Robots AI rules carry the Content-Signal block.
-                $this->set_readiness_toggle( 'robots_ai_rules', true );
-                $signal            = $this->robots_txt()->get_content_signal_settings();
-                $signal['enabled'] = true;
-                update_option( Robots_Txt::OPTION_CONTENT_SIGNAL, $signal, false );
-                break;
-
-            case 'enable_well_known':
-                $this->set_readiness_toggle( 'well_known', true );
-                break;
-
-            case 'enable_webmcp':
-                $this->set_readiness_toggle( 'webmcp', true );
-                break;
-
-            case 'regenerate_llms_txt':
-                $generator = $this->generator();
-                if ( method_exists( $generator, 'start_batched_generation' ) ) {
-                    $generator->start_batched_generation();
-                } else {
-                    $generator->generate_all();
-                }
-                break;
-
-            case 'generate_llms_full':
-                $this->generator()->generate_llms_full();
-                break;
-
-            // ── Phase F fix actions (FA-5) ────────────────────────────────────
-
-            case 'enable_markdown_endpoints':
-                $this->set_readiness_toggle( 'markdown_endpoints', true );
-                break;
-
-            case 'enable_link_headers':
-                $this->set_readiness_toggle( 'link_headers', true );
-                break;
-
-            case 'enable_og_fill':
-                $this->set_readiness_toggle( 'og_fill', true );
-                break;
-
-            case 'enable_canonical_fill':
-                // Canonical rides the F7 class but has its own opt-in option.
-                update_option( Open_Graph::OPTION_CANONICAL_FILL, true, false );
-                break;
-
-            case 'restore_feed_links':
-                update_option( Link_Headers::OPTION_RESTORE_FEED_LINKS, true, false );
-                // Apply immediately so the re-run check sees the feed links.
-                add_theme_support( 'automatic-feed-links' );
-                break;
-
-            case 'enable_security_headers':
-                $this->set_readiness_toggle( 'security_headers', true );
-                break;
-
-            case 'enable_hsts':
-                $this->set_readiness_toggle( 'security_headers', true );
-                $sh_settings         = Security_Headers::get_settings();
-                $sh_settings['hsts'] = true; // includeSubDomains stays an explicit UI opt-in.
-                update_option( Security_Headers::OPTION, $sh_settings, false );
-                break;
-
-            case 'enable_csp_report':
-                $this->set_readiness_toggle( 'security_headers', true );
-                $sh_settings               = Security_Headers::get_settings();
-                $sh_settings['csp_report'] = true;
-                update_option( Security_Headers::OPTION, $sh_settings, false );
-                // Build the starter policy from homepage asset origins now
-                // (stores into csp_policy; falls back to same-origin if empty).
-                Security_Headers::generate_starter_csp();
-                break;
-
-            case 'enable_indexnow':
-                if ( IndexNow::handled_externally() ) {
-                    return new \WP_Error( 'handled_externally', 'IndexNow is already provided by another SEO plugin.', [ 'status' => 400 ] );
-                }
-                $this->set_readiness_toggle( 'indexnow', true );
-                Agent_Readiness_Options::get_or_create_indexnow_key();
-                break;
-
-            default:
-                return new \WP_Error( 'unknown_fix_action', 'Unknown fix action.', [ 'status' => 400 ] );
+        if ( is_wp_error( $handled ) ) {
+            return $handled;
+        }
+        if ( true !== $handled ) {
+            return new \WP_Error(
+                'fix_unavailable',
+                'This check has no automated fix.',
+                [ 'status' => 400 ]
+            );
         }
 
         // Re-run only this check and refresh the stored result with it.
@@ -1910,11 +1791,14 @@ class Agent_Audit {
     /**
      * Flip one toggle inside llmagnet_agent_readiness.
      *
+     * Public so companion fix handlers can drive the same writes the
+     * Agent Ready settings screen performs.
+     *
      * @param string $feature Toggle key.
      * @param bool   $value   New value.
      * @return void
      */
-    private function set_readiness_toggle( string $feature, bool $value ): void {
+    public function set_readiness_toggle( string $feature, bool $value ): void {
         $readiness = Agent_Readiness_Options::get( Agent_Readiness_Options::OPTION_READINESS );
         if ( ! is_array( $readiness ) ) {
             $readiness = [];
@@ -2028,24 +1912,15 @@ class Agent_Audit {
     }
 
     /**
-     * Shape the result per Freemius plan (free = teaser: score + counts only).
+     * Annotate the audit result for the Agent Ready screen.
      *
      * @param array $result Full result.
      * @return array
      */
     private function result_for_plan( array $result ): array {
         $result['has_result'] = true;
-        $result['can_fix']    = self::can_fix();
+        $result['locked']     = false;
         $result['history']    = array_values( (array) get_option( Agent_Readiness_Options::OPTION_AUDIT_HISTORY, [] ) );
-
-        if ( ! self::can_fix() ) {
-            // Free teaser per the gating table: score + domain breakdown +
-            // counts visible, findings locked.
-            $result['findings'] = [];
-            $result['locked']   = true;
-        } else {
-            $result['locked'] = false;
-        }
 
         return $result;
     }
@@ -2058,16 +1933,6 @@ class Agent_Audit {
     public function rest_get_settings(): \WP_REST_Response {
         $readiness = Agent_Readiness_Options::get( Agent_Readiness_Options::OPTION_READINESS );
 
-        $webmcp_tools = [];
-        foreach ( $this->skills_registry()->get_skills_for_surface( 'webmcp' ) as $skill ) {
-            $webmcp_tools[] = [
-                'id'          => $skill['id'],
-                'title'       => $skill['title'],
-                'description' => $skill['description'],
-                'endpoint'    => $skill['endpoint'],
-            ];
-        }
-
         $security = Security_Headers::get_settings();
         unset( $security['csp_policy'] ); // Long string; UI edits flags only.
 
@@ -2075,14 +1940,8 @@ class Agent_Audit {
             [
                 'toggles'            => is_array( $readiness ) ? $readiness : [],
                 'content_signal'     => $this->robots_txt()->get_content_signal_settings(),
-                'webmcp_add_to_cart' => (bool) get_option( self::OPTION_ADD_TO_CART, false ),
-                'can_fix'            => self::can_fix(),
                 'has_commerce_plan'  => self::has_commerce_plan(),
                 'woo_active'         => class_exists( 'WooCommerce', false ) || function_exists( 'wc_get_product' ),
-                'webmcp'             => [
-                    'tools'       => $webmcp_tools,
-                    'public_base' => rest_url( Agent_Skills_Registry::PUBLIC_REST_BASE ),
-                ],
                 // Phase F sub-options (FA-2/5/6/7/8).
                 'markdown_conneg'        => Markdown_Endpoints::conneg_enabled(),
                 'cache_plugin'           => Markdown_Endpoints::detect_cache_plugin(),
@@ -2103,25 +1962,21 @@ class Agent_Audit {
     }
 
     /**
-     * POST /agent-audit/settings — write toggles (Pro+ server-side gate).
+     * POST /agent-audit/settings — write toggles.
      *
-     * Accepts: { toggles: {feature: bool}, content_signal: {…}, webmcp_add_to_cart: bool }.
+     * Accepts: { toggles: {feature: bool}, content_signal: {…} }.
      *
      * @param \WP_REST_Request $request Request.
      * @return \WP_REST_Response|\WP_Error
      */
     public function rest_update_settings( \WP_REST_Request $request ) {
-        if ( ! self::can_fix() ) {
-            return new \WP_Error( 'upgrade_required', 'Changing agent-readiness settings requires a Pro plan.', [ 'status' => 403 ] );
-        }
-
         $toggles = $request->get_param( 'toggles' );
         if ( is_array( $toggles ) ) {
             $readiness = Agent_Readiness_Options::get( Agent_Readiness_Options::OPTION_READINESS );
             $readiness = is_array( $readiness ) ? $readiness : [];
-            foreach ( Agent_Readiness_Options::FEATURE_TOGGLES as $feature ) {
+            foreach ( Agent_Readiness_Options::feature_toggles() as $feature ) {
                 if ( array_key_exists( $feature, $toggles ) ) {
-                    $readiness[ $feature ] = (bool) $toggles[ $feature ];
+                    $readiness[ $feature ] = llmagnet_sanitize_bool( $toggles[ $feature ] );
                 }
             }
             update_option( Agent_Readiness_Options::OPTION_READINESS, Agent_Readiness_Options::sanitize_readiness( $readiness ), false );
@@ -2132,15 +1987,10 @@ class Agent_Audit {
             $signal = $this->robots_txt()->get_content_signal_settings();
             foreach ( [ 'enabled', 'search', 'ai_input', 'ai_train' ] as $key ) {
                 if ( array_key_exists( $key, $signal_in ) ) {
-                    $signal[ $key ] = (bool) $signal_in[ $key ];
+                    $signal[ $key ] = llmagnet_sanitize_bool( $signal_in[ $key ] );
                 }
             }
             update_option( Robots_Txt::OPTION_CONTENT_SIGNAL, $signal, false );
-        }
-
-        $add_to_cart = $request->get_param( 'webmcp_add_to_cart' );
-        if ( null !== $add_to_cart ) {
-            update_option( self::OPTION_ADD_TO_CART, (bool) $add_to_cart, false );
         }
 
         // Phase F boolean sub-options (FA-2/5/6).
@@ -2153,7 +2003,7 @@ class Agent_Audit {
         foreach ( $bool_options as $param => $option ) {
             $value = $request->get_param( $param );
             if ( null !== $value ) {
-                update_option( $option, (bool) $value, false );
+                update_option( $option, llmagnet_sanitize_bool( $value ), false );
             }
         }
 
@@ -2164,7 +2014,7 @@ class Agent_Audit {
             $had_csp  = ! empty( $security['csp_report'] );
             foreach ( [ 'nosniff', 'referrer', 'permissions', 'hsts', 'hsts_subdomains', 'csp_report' ] as $key ) {
                 if ( array_key_exists( $key, $security_in ) ) {
-                    $security[ $key ] = (bool) $security_in[ $key ];
+                    $security[ $key ] = llmagnet_sanitize_bool( $security_in[ $key ] );
                 }
             }
             update_option( Security_Headers::OPTION, $security, false );
@@ -2300,8 +2150,8 @@ class Agent_Audit {
             ],
             'scope'           => 'read',
             'public_eligible' => 'read',
-            'plan'            => 'pro',
-            'available'       => [ __CLASS__, 'can_fix' ],
+            'plan'            => 'free',
+            'available'       => null,
             'permission'      => null,
             'execute'         => [ $this, 'tool_get_agent_readiness' ],
         ];
@@ -2327,7 +2177,7 @@ class Agent_Audit {
     /**
      * @return Generator
      */
-    private function generator(): Generator {
+    public function generator(): Generator {
         if ( ! $this->generator instanceof Generator ) {
             $this->generator = new Generator();
         }
@@ -2337,7 +2187,7 @@ class Agent_Audit {
     /**
      * @return Robots_Txt
      */
-    private function robots_txt(): Robots_Txt {
+    public function robots_txt(): Robots_Txt {
         if ( ! $this->robots_txt instanceof Robots_Txt ) {
             $this->robots_txt = new Robots_Txt();
         }

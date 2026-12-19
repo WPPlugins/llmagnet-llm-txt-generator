@@ -1,5 +1,5 @@
 {
-  "translation-revision-date": "2026-07-07 03:09+0300",
+  "translation-revision-date": "2026-12-19 22:51+0200",
   "generator": "LLMagnet bin/build-locale-files.py",
   "source": "assets/react-build/js/admin-shell.js",
   "domain": "llmagnet-llm-txt-generator",
@@ -181,9 +181,6 @@
       "Bot Traffic": [
         "机器人流量"
       ],
-      "Available in Plus & Enterprise plans": [
-        "适用于 Plus 和 Enterprise 计划"
-      ],
       "Upgrade": [
         "升级"
       ],
@@ -349,9 +346,6 @@
       "Remove tag": [
         "删除标签"
       ],
-      "Product details": [
-        "产品详情"
-      ],
       "Score not calculated yet": [
         "分数尚未计算"
       ],
@@ -451,23 +445,8 @@
       "Pages data not found.": [
         "未找到页面数据。"
       ],
-      "Products data not found.": [
-        "未找到产品数据。"
-      ],
-      "WooCommerce Required": [
-        "WooCommerce 必需"
-      ],
-      "Products analytics requires WooCommerce to be installed and activated.": [
-        "产品分析需要安装并激活 WooCommerce。"
-      ],
-      "Once WooCommerce is active, you'll be able to track product views, add-to-cart events, and revenue from LLM traffic.": [
-        "一旦 WooCommerce 处于活动状态，您将能够跟踪产品浏览量、添加到购物车事件以及 LLM 流量的收入。"
-      ],
       "Reports data not found.": [
         "报告未找到数据。"
-      ],
-      "Schema data not loaded.": [
-        "架构数据未加载。"
       ],
       "System information data not found.": [
         "未找到系统信息数据。"
@@ -480,9 +459,6 @@
       ],
       "Failed to save settings. Please try again.": [
         "无法保存设置。请再试一次。"
-      ],
-      "Analytics Reports is a premium feature. Please": [
-        "分析报告是一项高级功能。请"
       ],
       "upgrade": [
         "升级"
@@ -520,12 +496,6 @@
       "Company Logo": [
         "公司标志"
       ],
-      "Enterprise": [
-        "企业"
-      ],
-      "Add your company logo to email reports. Available for Enterprise users only.": [
-        "将您的公司徽标添加到电子邮件报告中。仅适用于企业用户。"
-      ],
       "Change Logo": [
         "更改标志"
       ],
@@ -534,9 +504,6 @@
       ],
       "Select Logo": [
         "选择标志"
-      ],
-      "Upgrade to Enterprise to add your company logo": [
-        "升级到企业版以添加您的公司徽标"
       ],
       "Event alerts (opt-in)": [
         "事件警报（选择加入）"
@@ -598,14 +565,8 @@
       "%d image is missing alt text. Adding descriptive alt text improves accessibility and can help LLMs better understand your images.": [
         "%d 图像缺少替代文本。添加描述性替代文本可以提高可访问性，并可以帮助法学硕士更好地理解您的图像。"
       ],
-      "%d loaded": [
-        "%d 已加载"
-      ],
       "%d missing": [
         "%d 缺失"
-      ],
-      "%d order": [
-        "%d 订单"
       ],
       "%d post included": [
         "包含 %d 帖子"
@@ -618,9 +579,6 @@
       ],
       "%s in llms.txt": [
         "llms.txt 中的 %s"
-      ],
-      "%s%% rate": [
-        "%s%% 速率"
       ],
       "A complete checklist to optimize your site for ChatGPT, Perplexity, Gemini, and the next generation of search.": [
         "用于针对 ChatGPT、Perplexity、Gemini 和下一代搜索优化网站的完整清单。"
@@ -637,17 +595,11 @@
       "AI readiness fixes": [
         "人工智能准备修复"
       ],
-      "ATC Rate": [
-        "空管率"
-      ],
       "Access to page analytics data is available in the premium version.": [
         "高级版本中可以访问页面分析数据。"
       ],
       "Add llms.txt to robots.txt": [
         "将 llms.txt 添加到 robots.txt"
-      ],
-      "Add to Cart": [
-        "添加到购物车"
       ],
       "Add to robots.txt": [
         "添加到 robots.txt"
@@ -673,9 +625,6 @@
       "Based on %1$d visits across %2$d pages in the last %3$d days": [
         "基于过去 %3$d 天内 %2$d 页面的 %1$d 访问量"
       ],
-      "Bot Impressions": [
-        "机器人印象"
-      ],
       "Bot Quality": [
         "机器人质量"
       ],
@@ -696,9 +645,6 @@
       ],
       "Bot visits will be automatically logged when LLM crawlers access your pages.": [
         "当 LLM 爬虫访问您的页面时，将自动记录机器人访问。"
-      ],
-      "Bot visits will be automatically logged when LLM crawlers access your product pages.": [
-        "当 LLM 爬虫访问您的产品页面时，将自动记录机器人访问。"
       ],
       "Bot visits will be automatically logged when LLM crawlers access your site.": [
         "当 LLM 爬虫访问您的网站时，将自动记录机器人访问。"
@@ -723,9 +669,6 @@
       ],
       "Cleanup on uninstall": [
         "卸载时清理"
-      ],
-      "Click on any product to view detailed analytics and optimize content to improve its visibility score.": [
-        "单击任何产品即可查看详细分析并优化内容以提高其可见度分数。"
       ],
       "Clicks (30 Days)": [
         "点击次数（30 天）"
@@ -802,9 +745,6 @@
       "Error Loading Page": [
         "加载页面时出错"
       ],
-      "Error Loading Product": [
-        "加载产品时出错"
-      ],
       "Excellent": [
         "出色的"
       ],
@@ -820,17 +760,11 @@
       "Failed to load page statistics: %s": [
         "无法加载页面统计信息：%s"
       ],
-      "Failed to load product statistics: %s": [
-        "无法加载产品统计信息：%s"
-      ],
       "Failed to save email": [
         "保存电子邮件失败"
       ],
       "Failed to save email. Please try again.": [
         "无法保存电子邮件。请再试一次。"
-      ],
-      "Featured Image": [
-        "特色图片"
       ],
       "File is %sMB. Consider reducing max posts.": [
         "文件为 %sMB。考虑减少最大帖子数。"
@@ -861,9 +795,6 @@
       ],
       "GROUP BY CONTENT TYPE": [
         "按内容类型分组"
-      ],
-      "Gallery Images": [
-        "画廊图片"
       ],
       "Generate your llms.txt file": [
         "生成 llms.txt 文件"
@@ -909,9 +840,6 @@
       ],
       "How often AI bots visit this page. Based on crawl frequency, bot quality, and visit count.": [
         "人工智能机器人访问此页面的频率。基于抓取频率、机器人质量和访问次数。"
-      ],
-      "How often AI bots visit this product. Based on crawl frequency, bot quality, and visit count.": [
-        "How often AI bots visit this product.基于抓取频率、机器人质量和访问次数。"
       ],
       "How often AI bots visit your site. More frequent visits mean better visibility.": [
         "人工智能机器人访问您网站的频率。更频繁的访问意味着更好的可见性。"
@@ -973,9 +901,6 @@
       "Loading...": [
         "加载中..."
       ],
-      "Long Description": [
-        "详细描述"
-      ],
       "MAX POSTS": [
         "最大帖子数量"
       ],
@@ -1033,23 +958,14 @@
       "No Page Traffic Yet": [
         "还没有页面流量"
       ],
-      "No Product Traffic Yet": [
-        "尚无产品流量"
-      ],
       "No bot data available yet": [
         "尚无可用的机器人数据"
-      ],
-      "No images found for this product. Add images in the WooCommerce product editor.": [
-        "没有找到该产品的图片。在 WooCommerce 产品编辑器中添加图像。"
       ],
       "No images found in this post.": [
         "这篇文章中没有找到图片。"
       ],
       "No pages have received bot traffic yet.": [
         "尚未有页面收到机器人流量。"
-      ],
-      "No products have received bot traffic in the selected period.": [
-        "在选定的时间段内没有产品收到机器人流量。"
       ],
       "Not generated yet": [
         "尚未生成"
@@ -1087,9 +1003,6 @@
       "Page Visibility Score": [
         "页面可见度分数"
       ],
-      "Page editing and visibility scores are available in Plus and Enterprise plans.": [
-        "Plus 和 Enterprise 计划中提供页面编辑和可见性分数。"
-      ],
       "Paragraphs": [
         "段落"
       ],
@@ -1099,29 +1012,8 @@
       "Plus Feature": [
         "附加功能"
       ],
-      "Premium feature - Upgrade to enable": [
-        "高级功能 - 升级即可启用"
-      ],
       "Privacy": [
         "隐私"
-      ],
-      "Product Descriptions": [
-        "产品说明"
-      ],
-      "Product Visibility Score": [
-        "产品可见度得分"
-      ],
-      "Product content optimization. Based on descriptions, tags, categories, and image ALT texts.": [
-        "产品内容优化。基于描述、标签、类别和图像 ALT 文本。"
-      ],
-      "Product editing and visibility scores are available in Plus and Enterprise plans.": [
-        "Plus 和 Enterprise 计划中提供产品编辑和可见性分数。"
-      ],
-      "Products sorted by bot impressions. %d products tracked.": [
-        "按机器人印象排序的产品。跟踪 %d 产品。"
-      ],
-      "Purchase Rate": [
-        "购买率"
       ],
       "Ratio of content pages vs technical/commercial pages being crawled.": [
         "被爬网的内容页面与技术/商业页面的比率。"
@@ -1192,9 +1084,6 @@
       "Setup %1$d/4 complete": [
         "设置 %1$d/4 完成"
       ],
-      "Short Description": [
-        "简短描述"
-      ],
       "Show about section": [
         "显示关于部分"
       ],
@@ -1249,9 +1138,6 @@
       "This step is complete. Let's continue.": [
         "这一步就完成了。我们继续吧。"
       ],
-      "Total Revenue": [
-        "总收入"
-      ],
       "Total Score": [
         "总分"
       ],
@@ -1263,9 +1149,6 @@
       ],
       "Total:": [
         "全部的："
-      ],
-      "Track LLM bot traffic to your WooCommerce products and measure conversions.": [
-        "跟踪您的 WooCommerce 产品的 LLM 机器人流量并衡量转化。"
       ],
       "Track LLM bot visits and engagement with your content.": [
         "跟踪 LLM 机器人访问以及与您的内容的互动。"
@@ -1293,18 +1176,6 @@
       ],
       "Type: %s image": [
         "类型：%s 图像"
-      ],
-      "UTM Clicks": [
-        "UTM 点击次数"
-      ],
-      "Unlock Full AI": [
-        "解锁完整的人工智能"
-      ],
-      "Upgrade to Pro": [
-        "升级到专业版"
-      ],
-      "Upgrade to see this bot": [
-        "升级才能看到这个机器人"
       ],
       "View LLMS.txt": [
         "查看 LLMS.txt"
@@ -1360,9 +1231,6 @@
       "Whether crawled pages are still accessible and published.": [
         "爬网页面是否仍然可以访问和发布。"
       ],
-      "WooCommerce product analytics is available in the Plus and Enterprise plans.": [
-        "WooCommerce 产品分析在 Plus 和 Enterprise 计划中提供。"
-      ],
       "WordPress filter (virtual)": [
         "WordPress 过滤器（虚拟）"
       ],
@@ -1408,9 +1276,6 @@
       "there": [
         "那里"
       ],
-      " (or use Elementor page settings for page-specific markup)": [
-        "（或使用 Elementor 页面设置进行特定于页面的标记）"
-      ],
       " Link also in your email.": [
         "链接也在您的电子邮件中。"
       ],
@@ -1426,20 +1291,11 @@
       "%1$d characters (recommended: 120-160)": [
         "%1$d 个字符（建议：120-160）"
       ],
-      "%1$d characters (recommended: 150-300)": [
-        "%1$d 个字符（建议：150-300）"
-      ],
       "%1$d characters (recommended: 50-125)": [
         "%1$d 个字符（建议：50-125）"
       ],
-      "%1$d characters (recommended: 500-2000)": [
-        "%1$d 个字符（建议：500-2000）"
-      ],
       "%1$d characters — Optimal": [
         "%1$d 字符 — 最佳"
-      ],
-      "%1$d characters ✓": [
-        "%1$d 字符 ✓"
       ],
       "%1$d image found without media library attachment. Edit ALT text in the WordPress editor.": [
         "找到 %1$d 图像，但没有媒体库附件。在 WordPress 编辑器中编辑 ALT 文本。"
@@ -1468,9 +1324,6 @@
       "%1$s — Click to show": [
         "%1$s — 点击显示"
       ],
-      "%d URL scanned — all published pages, recent posts, and products.": [
-        "%d URL 已扫描 — 所有已发布的页面、最近的帖子和产品。"
-      ],
       "%d character": [
         "%d 字符"
       ],
@@ -1479,9 +1332,6 @@
       ],
       "%d post": [
         "%d 帖子"
-      ],
-      "%d product": [
-        "%d 产品"
       ],
       "%d to improve": [
         "%d 改进"
@@ -1494,18 +1344,6 @@
       ],
       "%s Visits": [
         "%s 访问"
-      ],
-      "%s handles JSON-LD": [
-        "%s 句柄 JSON-LD"
-      ],
-      "%s%% have image ALT": [
-        "%s%% 有图像 ALT"
-      ],
-      "%s%% have short descriptions": [
-        "%s%% 有简短描述"
-      ],
-      "%s%% missing tags": [
-        "%s%% 缺少标签"
       ],
       "(+1 legacy token)": [
         "（+1 旧代币）"
@@ -1537,9 +1375,6 @@
       "AI training": [
         "人工智能培训"
       ],
-      "AI → Revenue Funnel": [
-        "人工智能 → 收入漏斗"
-      ],
       "Abilities API": [
         "__LLM学期0__"
       ],
@@ -1548,9 +1383,6 @@
       ],
       "Access tokens": [
         "访问令牌"
-      ],
-      "Action": [
-        "行动"
       ],
       "Actions": [
         "行动"
@@ -1576,9 +1408,6 @@
       "Add New Images": [
         "添加新图像"
       ],
-      "Add a product to the WooCommerce cart (write action, opted in)": [
-        "将产品添加到 WooCommerce 购物车（写入操作，选择加入）"
-      ],
       "Add a short excerpt that describes this page...": [
         "添加描述此页面的简短摘录..."
       ],
@@ -1588,29 +1417,17 @@
       "Add more tags (3-8 recommended)": [
         "添加更多标签（建议 3-8 个）"
       ],
-      "Add products to see readiness insights.": [
-        "添加产品以查看准备情况见解。"
-      ],
-      "Add social profile": [
-        "添加社交资料"
-      ],
       "Add tag...": [
         "添加标签..."
       ],
       "Add the snippet to": [
         "将片段添加到"
       ],
-      "Add your address to output LocalBusiness schema with a PostalAddress block. Available for all site types.": [
-        "使用 PostalAddress 块将您的地址添加到输出 LocalBusiness 架构。适用于所有站点类型。"
-      ],
       "After text": [
         "正文后"
       ],
       "After text response": [
         "短信回复后"
-      ],
-      "Agent response": [
-        "代理回应"
       ],
       "Agent-Ready Score": [
         "代理就绪分数"
@@ -1620,9 +1437,6 @@
       ],
       "Agent-readiness features": [
         "代理就绪功能"
-      ],
-      "All (%d)": [
-        "全部 (%d)"
       ],
       "All MCP requests are rejected while the server is disabled.": [
         "当服务器被禁用时，所有 MCP 请求都会被拒绝。"
@@ -1651,9 +1465,6 @@
       "Analytics unavailable": [
         "分析不可用"
       ],
-      "Analyzing pages…": [
-        "正在分析页面..."
-      ],
       "Anyone can read your published content via MCP (search, markdown, site info). Enables no-auth clients like ChatGPT connectors.": [
         "任何人都可以通过 MCP 阅读您发布的内容（搜索、降价、网站信息）。启用无身份验证客户端，例如 ChatGPT 连接器。"
       ],
@@ -1671,9 +1482,6 @@
       ],
       "Attach multiple images that will be displayed with responses from all Large Language Models (ChatGPT, Claude, Gemini, GPT-4, etc.) and included in the llms.txt file.": [
         "附加多个图像，这些图像将与所有大型语言模型（ChatGPT、Claude、Gemini、GPT-4 等）的响应一起显示，并包含在 llms.txt 文件中。"
-      ],
-      "Attention": [
-        "注意力"
       ],
       "Audit your site against current agent-readiness standards and fix the gaps — discovery files, machine-readable content, WebMCP, and security headers.": [
         "根据当前的代理就绪标准审核您的站点并修复差距 - 发现文件、机器可读内容、WebMCP 和安全标头。"
@@ -1699,14 +1507,8 @@
       "Available (WordPress %1$s) — %2$d LLMagnet abilities registered under the": [
         "可用 (WordPress %1$s) — %2$d LLMagnet 下注册的能力"
       ],
-      "Available on Plus and Enterprise (or trial).": [
-        "在 Plus 和 Enterprise（或试用版）上可用。"
-      ],
       "Available — %d abilities registered": [
         "可用 — 已注册 %d 能力"
-      ],
-      "Avg Product Visibility": [
-        "平均产品可见度"
       ],
       "Before text": [
         "正文之前"
@@ -1714,14 +1516,8 @@
       "Before text response": [
         "文字回复前"
       ],
-      "Blog / publisher": [
-        "博客/出版商"
-      ],
       "Bot Name": [
         "机器人名称"
-      ],
-      "Bot Product Views": [
-        "机器人产品视图"
       ],
       "Bot Views": [
         "机器人视图"
@@ -1729,26 +1525,11 @@
       "Bot Visits for the Week of %s": [
         "%s 周的机器人访问量"
       ],
-      "Bot visits to products will appear here.": [
-        "机器人对产品的访问将显示在此处。"
-      ],
       "Bot visits will appear here once crawlers access your pages.": [
         "一旦爬虫访问您的页面，机器人访问就会出现在此处。"
       ],
-      "Brand or organization name": [
-        "品牌或组织名称"
-      ],
-      "Brief product summary shown in listings...": [
-        "清单中显示的简要产品摘要..."
-      ],
-      "Business / organization": [
-        "企业/组织"
-      ],
       "Canonical fill (only without an SEO plugin)": [
         "规范填充（仅在没有 SEO 插件的情况下）"
-      ],
-      "Categories are managed in the WooCommerce product editor": [
-        "类别在 WooCommerce 产品编辑器中管理"
       ],
       "Categories are managed in the WordPress post editor": [
         "类别在 WordPress 帖子编辑器中管理"
@@ -1770,15 +1551,6 @@
       ],
       "Choose bot models to show data": [
         "选择机器人模型来显示数据"
-      ],
-      "City": [
-        "城市"
-      ],
-      "Click": [
-        "点击"
-      ],
-      "Click the": [
-        "单击"
       ],
       "Clients using": [
         "客户使用"
@@ -1816,23 +1588,14 @@
       "Copy config": [
         "复制配置"
       ],
-      "Copy for Elementor": [
-        "复制 Elementor"
-      ],
       "Copy prompt with token": [
         "复制带有令牌的提示"
       ],
       "Copy setup prompt": [
         "复制设置提示"
       ],
-      "Copy the schema below (use": [
-        "复制下面的架构（使用"
-      ],
       "Copy this prompt and paste it into %1$s. The agent will create the config, connect to this site, and verify the tools — no manual editing needed.": [
         "复制此提示并将其粘贴到 %1$s 中。代理将创建配置、连接到该站点并验证工具 - 无需手动编辑。"
-      ],
-      "Copy with script": [
-        "用脚本复制"
       ],
       "Copy with token": [
         "使用令牌复制"
@@ -1843,20 +1606,11 @@
       "Copy-paste configs pre-filled with this site's MCP endpoint.": [
         "复制粘贴预先填充此站点的 MCP 端点的配置。"
       ],
-      "Could not generate": [
-        "无法生成"
-      ],
       "Could not generate PDF.": [
         "无法生成 PDF。"
       ],
       "Could not load MCP status: %s": [
         "无法加载 MCP 状态：%s"
-      ],
-      "Could not publish": [
-        "无法发布"
-      ],
-      "Country code": [
-        "国家代码"
       ],
       "Create a read token below.": [
         "在下面创建一个读取令牌。"
@@ -1897,9 +1651,6 @@
       "Detailed findings and one-click fixes are a Pro feature": [
         "详细的调查结果和一键修复是 Pro 功能"
       ],
-      "Detailed product description with features, benefits, specifications...": [
-        "详细的产品描述，包括功能、优点、规格..."
-      ],
       "Detected": [
         "检测到"
       ],
@@ -1923,9 +1674,6 @@
       ],
       "Edit post in WordPress": [
         "编辑 WordPress 中的帖子"
-      ],
-      "Edit product in WooCommerce →": [
-        "在 WooCommerce 中编辑产品 →"
       ],
       "Email Preview": [
         "电子邮件预览"
@@ -1966,17 +1714,8 @@
       "Endpoint:": [
         "端点："
       ],
-      "Enter to send · public WebMCP route": [
-        "输入发送·公共WebMCP路线"
-      ],
       "Error fetching data": [
         "获取数据时出错"
-      ],
-      "Error: %s": [
-        "错误：%s"
-      ],
-      "Error: network request failed.": [
-        "错误：网络请求失败。"
       ],
       "Everything ships off by default — enable what you want agents to use.": [
         "默认情况下，一切都已完成 - 启用您希望代理使用的内容。"
@@ -1993,17 +1732,8 @@
       "Failed to load MCP status.": [
         "无法加载 MCP 状态。"
       ],
-      "Failed to load data": [
-        "加载数据失败"
-      ],
       "Failed to load page details": [
         "无法加载页面详细信息"
-      ],
-      "Failed to load product details": [
-        "无法加载产品详细信息"
-      ],
-      "Failed to load recommendations": [
-        "无法加载推荐"
       ],
       "Failed to load timeline data.": [
         "无法加载时间线数据。"
@@ -2017,14 +1747,8 @@
       "Failed to save page": [
         "保存页面失败"
       ],
-      "Failed to save product": [
-        "保存产品失败"
-      ],
       "Failed to update page": [
         "页面更新失败"
-      ],
-      "Failed to update product": [
-        "更新产品失败"
       ],
       "Failed to upload image.": [
         "上传图片失败。"
@@ -2038,15 +1762,6 @@
       "Fill OG/canonical tags only when no SEO plugin owns them.": [
         "仅当没有 SEO 插件拥有它们时才填充 OG/规范标签。"
       ],
-      "Fix issues in Products →": [
-        "修复产品中的问题 →"
-      ],
-      "Fix schema": [
-        "修复架构"
-      ],
-      "Free": [
-        "自由的"
-      ],
       "Freq": [
         "频率"
       ],
@@ -2056,20 +1771,8 @@
       "Generate your llms.txt →": [
         "生成您的 llms.txt →"
       ],
-      "Generated JSON-LD (preview)": [
-        "生成 JSON-LD （预览）"
-      ],
       "Generated Markdown Files": [
         "生成的 Markdown 文件"
-      ],
-      "Good (%d)": [
-        "好（%d）"
-      ],
-      "HTTP %1$d — enable WebMCP first; the public routes are off while the toggle is off": [
-        "HTTP %1$d — 首先启用 WebMCP；当开关关闭时公共路线关闭"
-      ],
-      "HTTP %d": [
-        "HTTP %d"
       ],
       "HTTP Link headers advertising llms.txt, the agent card, and schemamap.xml.": [
         "HTTP 链接标头广告 llms.txt、代理卡和 schemamap.xml。"
@@ -2082,12 +1785,6 @@
       ],
       "Health": [
         "健康"
-      ],
-      "Help search engines and AI understand your site with structured data. Scan what you already have, follow plain-language recommendations, then generate and publish JSON-LD without writing code.": [
-        "使用结构化数据帮助搜索引擎和人工智能了解您的网站。扫描您已有的内容，遵循简单语言的建议，然后生成并发布 JSON-LD ，而无需编写代码。"
-      ],
-      "Home": [
-        "家"
       ],
       "I've saved my token": [
         "我已保存我的令牌"
@@ -2119,26 +1816,17 @@
       "In ChatGPT, open Settings → Connectors (enable Developer mode) → Add custom connector.": [
         "在 ChatGPT 中，打开设置 → 连接器（启用开发人员模式）→ 添加自定义连接器。"
       ],
-      "Include a Product example": [
-        "包括产品示例"
-      ],
       "IndexNow is already provided by %1$s — LLMagnet defers to avoid double pings.": [
         "IndexNow 已由 %1$s 提供 — LLMagnet 推迟以避免双重 ping。"
       ],
       "Indexed Images": [
         "索引图像"
       ],
-      "Invalid JSON": [
-        "JSON 无效"
-      ],
       "Invalid JSON response from server": [
         "来自服务器的无效 JSON 响应"
       ],
       "Invalid post ID": [
         "帖子 ID 无效"
-      ],
-      "Invalid product ID": [
-        "产品 ID 无效"
       ],
       "It has full access and is stored in plaintext. Replace it with a managed token: create a named token above, update your clients, then delete the legacy one.": [
         "它具有完全访问权限并以明文形式存储。将其替换为托管令牌：在上面创建一个命名令牌，更新您的客户端，然后删除旧的令牌。"
@@ -2167,9 +1855,6 @@
       "LLMS.txt Size": [
         "LLMS.txt 大小"
       ],
-      "LLMagnet detected that %1$s already outputs structured data. We will not print a second schema block on the live site. Copy the templates below and add or extend schema inside %1$s%2$s — avoid duplicating Organization, WebSite, or Product entities.": [
-        "LLMagnet 检测到 %1$s 已输出结构化数据。我们不会在实时站点上打印第二个架构块。复制下面的模板并在 %1$s%2$s 内添加或扩展架构 - 避免重复组织、网站或产品实体。"
-      ],
       "LLMagnet onboarding": [
         "LLMagnet 入职"
       ],
@@ -2188,9 +1873,6 @@
       "Learn more": [
         "了解更多"
       ],
-      "Learn more:": [
-        "了解更多："
-      ],
       "Legacy token (set via WP-CLI) is active": [
         "旧令牌（通过 WP-CLI 设置）处于活动状态"
       ],
@@ -2203,9 +1885,6 @@
       "Link discovery headers": [
         "链接发现标头"
       ],
-      "Live status of the W3C Web Model Context API in your own browser, and the tools this site registers for agents.": [
-        "您自己的浏览器中 W3C Web 模型上下文 API 的实时状态，以及该站点为代理注册的工具。"
-      ],
       "Loading MCP status…": [
         "正在加载 MCP 状态..."
       ],
@@ -2215,20 +1894,8 @@
       "Loading table": [
         "装载台"
       ],
-      "Local business (address & phone)": [
-        "当地企业（地址和电话）"
-      ],
-      "Location (optional)": [
-        "地点（可选）"
-      ],
       "Logo": [
         "标识"
-      ],
-      "Logo image URL (optional)": [
-        "徽标图像 URL （可选）"
-      ],
-      "Logo preview": [
-        "标志预览"
       ],
       "MCP & AI sections": [
         "MCP 和 AI 部分"
@@ -2269,9 +1936,6 @@
       "Markdown content negotiation": [
         "Markdown 内容协商"
       ],
-      "Media library": [
-        "媒体库"
-      ],
       "Mentions in the last 30 days": [
         "过去 30 天内的提及次数"
       ],
@@ -2281,29 +1945,14 @@
       "Missing ALT text": [
         "缺少 ALT 文本"
       ],
-      "Missing schema (%d)": [
-        "缺少架构 (%d)"
-      ],
       "My Website": [
         "我的网站"
-      ],
-      "Needs attention (%d)": [
-        "需要注意（%d）"
       ],
       "New token secret": [
         "新的代币秘密"
       ],
-      "No AI Commerce Activity": [
-        "没有人工智能商业活动"
-      ],
-      "No AI-attributed commerce activity in the last 30 days.": [
-        "过去 30 天内没有人工智能相关的商业活动。"
-      ],
       "No MCP calls yet — connect a client above.": [
         "还没有 MCP 调用 — 连接上面的客户端。"
-      ],
-      "No Products Found": [
-        "没有找到产品"
       ],
       "No Products Viewed": [
         "没有查看任何产品"
@@ -2317,23 +1966,14 @@
       "No image selected": [
         "未选择图像"
       ],
-      "No missing entities detected for this page. Run a fresh scan if you recently updated schema.": [
-        "此页面未检测到缺失实体。如果您最近更新了架构，请运行全新扫描。"
-      ],
       "No page traffic yet.": [
         "还没有页面流量。"
       ],
       "No parameters.": [
         "无参数。"
       ],
-      "No product traffic yet.": [
-        "还没有产品流量。"
-      ],
       "No products were viewed by bots in the last week.": [
         "上周机器人未查看任何产品。"
-      ],
-      "No recommendations yet. Run a scan to see tailored suggestions.": [
-        "还没有建议。运行扫描以查看定制建议。"
       ],
       "No tags (add 3-8 recommended)": [
         "无标签（建议添加3-8个）"
@@ -2383,15 +2023,6 @@
       "Open LLMagnet →": [
         "打开 LLMagnet →"
       ],
-      "Open in Elementor": [
-        "在 Elementor 中打开"
-      ],
-      "Open the page in Elementor.": [
-        "打开 Elementor 中的页面。"
-      ],
-      "Open this page in": [
-        "打开此页面"
-      ],
       "Optimal tag count": [
         "最佳标签计数"
       ],
@@ -2407,29 +2038,17 @@
       "Page analytics is available in the premium version.": [
         "高级版本提供页面分析。"
       ],
-      "Page schema from Elementor is merged into the single LLMagnet JSON-LD block (site graph + page entities) — not a separate script tag.": [
-        "Elementor 中的页面架构被合并到单个 LLMagnet JSON-LD 块（站点图 + 页面实体）中，而不是单独的脚本标记。"
-      ],
       "Parameter": [
         "范围"
       ],
       "Pass": [
         "经过"
       ],
-      "Paste in Elementor": [
-        "粘贴到 Elementor"
-      ],
-      "Paste into": [
-        "粘贴到"
-      ],
       "Paste the endpoint URL:": [
         "粘贴端点 URL："
       ],
       "Paste the snippet (it uses the mcp-remote shim for Bearer auth).": [
         "粘贴代码片段（它使用 mcp-remote shim 进行承载身份验证）。"
-      ],
-      "Phone": [
-        "电话"
       ],
       "Ping IndexNow-backed engines when content is published or updated.": [
         "发布或更新内容时 Ping IndexNow 支持的引擎。"
@@ -2452,15 +2071,6 @@
       "Plus": [
         "加"
       ],
-      "Poor": [
-        "贫穷的"
-      ],
-      "Post": [
-        "邮政"
-      ],
-      "Postal code": [
-        "邮政编码"
-      ],
       "Posts Available to Export": [
         "可导出的帖子"
       ],
@@ -2473,15 +2083,6 @@
       "Premium Product Example": [
         "优质产品示例"
       ],
-      "Preview": [
-        "预览"
-      ],
-      "Preview unavailable for this URL.": [
-        "此 URL 无法预览。"
-      ],
-      "Previous": [
-        "以前的"
-      ],
       "Private (recommended)": [
         "私人（推荐）"
       ],
@@ -2493,15 +2094,6 @@
       ],
       "Pro feature": [
         "专业版功能"
-      ],
-      "Product Readiness for AI": [
-        "人工智能产品准备情况"
-      ],
-      "Product analytics is available in the Plus and Enterprise plans.": [
-        "Plus 和 Enterprise 计划中提供产品分析功能。"
-      ],
-      "Product image": [
-        "产品图片"
       ],
       "Product of the Week": [
         "本周产品"
@@ -2518,14 +2110,8 @@
       "Public read": [
         "公开阅读"
       ],
-      "Publish to website": [
-        "发布到网站"
-      ],
       "Published content also becomes readable anonymously. Write tools still require an authenticated read/write token.": [
         "发布的内容也可以匿名阅读。写入工具仍然需要经过身份验证的读/写令牌。"
-      ],
-      "Purchases": [
-        "购买"
       ],
       "Re-add the feed <link rel=\"alternate\"> tags if your theme removed them.": [
         "如果您的主题删除了 feed <link rel=\"alternate\"> 标签，请重新添加它们。"
@@ -2548,35 +2134,20 @@
       "Recent activity": [
         "最近的活动"
       ],
-      "Recommended: at least 3 social profiles (e.g. LinkedIn, X, Facebook).": [
-        "建议：至少 3 个社交档案（例如 LinkedIn、X、Facebook）。"
-      ],
       "Refresh": [
         "刷新"
       ],
       "Refresh activity": [
         "刷新活动"
       ],
-      "Refresh recommendations": [
-        "刷新推荐"
-      ],
       "Refresh score data": [
         "刷新分数数据"
-      ],
-      "Region / state": [
-        "地区/州"
       ],
       "Register search/content tools on navigator.modelContext for browser agents on every front-end page.": [
         "在 navigator.modelContext 上为每个前端页面上的浏览器代理注册搜索/内容工具。"
       ],
-      "Registered tools (%d)": [
-        "注册工具 (%d)"
-      ],
       "Reload Cursor; the server appears under MCP settings.": [
         "重新加载 Cursor;服务器出现在 MCP 设置下。"
-      ],
-      "Remove social profile": [
-        "删除社交资料"
       ],
       "Replace %1$s with a token from the Access tokens card below.": [
         "将 %1$s 替换为下面访问令牌卡中的令牌。"
@@ -2602,12 +2173,6 @@
       "Retry": [
         "重试"
       ],
-      "Revenue from AI": [
-        "人工智能收入"
-      ],
-      "Review the notes above. Run a fresh scan if you recently updated schema on this page.": [
-        "查看上面的注释。 Run a fresh scan if you recently updated schema on this page."
-      ],
       "Revoke": [
         "撤销"
       ],
@@ -2620,20 +2185,8 @@
       "Root Path": [
         "根路径"
       ],
-      "Run a scan to compute score.": [
-        "运行扫描来计算分数。"
-      ],
-      "Run a scan to see structured data coverage.": [
-        "运行扫描以查看结构化数据覆盖范围。"
-      ],
       "Run audit": [
         "运行审核"
-      ],
-      "Run fresh scan": [
-        "运行新扫描"
-      ],
-      "Run search": [
-        "运行搜索"
       ],
       "Run this in your terminal:": [
         "在你的终端中运行："
@@ -2647,59 +2200,14 @@
       "Sampled audit of your site against current agent-readiness standards — discovery files, machine-readable content, security headers, and WebMCP.": [
         "根据当前代理就绪标准对您的站点进行抽样审核 - 发现文件、机器可读内容、安全标头和 WebMCP。"
       ],
-      "Save & Generate preview": [
-        "保存并生成预览"
-      ],
-      "Saved.": [
-        "已保存。"
-      ],
       "Saving…": [
         "保存…"
-      ],
-      "Scale: Poor · Fair · Good · Excellent — from the scan (JSON-LD coverage, checks, and issues).": [
-        "等级：差·一般·好·优秀——来自扫描（JSON-LD覆盖范围、检查和问题）。"
-      ],
-      "Scan": [
-        "扫描"
-      ],
-      "Scan failed": [
-        "扫描失败"
-      ],
-      "Scan running in the background — results update as pages are analyzed.": [
-        "扫描在后台运行 - 结果随着页面分析而更新。"
-      ],
-      "Scanning %1$d/%2$d pages (%3$d%%)": [
-        "扫描 %1$d/%2$d 页 (%3$d%%)"
-      ],
-      "Scans and recommendations are available for everyone. Generating and publishing JSON-LD requires Pro, Plus, or Enterprise (trials included).": [
-        "Scans and recommendations are available for everyone.生成和发布 JSON-LD 需要 Pro、Plus 或 Enterprise（包括试用版）。"
-      ],
-      "Schema JSON-LD sections": [
-        "Schema JSON-LD 部分"
-      ],
-      "Schema builder": [
-        "模式构建器"
-      ],
-      "Schema found": [
-        "找到架构"
-      ],
-      "Schema health score %1$d out of 100": [
-        "架构运行状况评分 %1$d（满分 100）"
-      ],
-      "Schema health score loading": [
-        "架构健康评分加载"
-      ],
-      "Schema validator": [
-        "模式验证器"
       ],
       "Scope": [
         "范围"
       ],
       "Search": [
         "搜索"
-      ],
-      "Search your site like an agent would…": [
-        "像代理一样搜索您的网站..."
       ],
       "Security headers": [
         "安全标头"
@@ -2721,9 +2229,6 @@
       ],
       "Select from Media Library": [
         "从媒体库中选择"
-      ],
-      "Select logo": [
-        "选择标志"
       ],
       "Selected image": [
         "选定的图像"
@@ -2752,41 +2257,17 @@
       "Short": [
         "短的"
       ],
-      "Short description": [
-        "简短描述"
-      ],
       "Should you require any additional information or have questions regarding this report, please do not hesitate to contact us.": [
         "如果您需要任何其他信息或对此报告有疑问，请随时与我们联系。"
-      ],
-      "Showing %1$d–%2$d of %3$d": [
-        "显示 %3$d 的 %1$d–%2$d"
-      ],
-      "Site type": [
-        "站点类型"
       ],
       "Smoke test with curl:": [
         "带卷曲的烟雾测试："
       ],
-      "Smoke-test": [
-        "冒烟测试"
-      ],
-      "Social profiles": [
-        "社交档案"
-      ],
       "State your AI content-usage preferences in robots.txt (requires AI crawler rules).": [
         "在 robots.txt 中说明您的 AI 内容使用偏好（需要 AI 爬虫规则）。"
       ],
-      "Status": [
-        "地位"
-      ],
       "Streamable HTTP (stateless)": [
         "可流式 HTTP（无状态）"
-      ],
-      "Street": [
-        "街道"
-      ],
-      "Structure health": [
-        "结构健康"
       ],
       "Test connection": [
         "测试连接"
@@ -2799,12 +2280,6 @@
       ],
       "The last 50 MCP calls handled by this server.": [
         "此服务器处理的最后 50 个 MCP 调用。"
-      ],
-      "This feature is available for premium users only. Upgrade to attach images to your LLM responses.": [
-        "此功能仅适用于高级用户。升级以将图像附加到您的 LLM 回复中。"
-      ],
-      "This feature is available for premium users only. Upgrade to attach multiple images to your LLM responses.": [
-        "此功能仅适用于高级用户。升级以将多个图像附加到您的 LLM 回复中。"
       ],
       "This is an automated report generated by LLMagnet AI SEO Optimizer.": [
         "这是由 LLMagnet AI SEO Optimizer 生成的自动报告。"
@@ -2842,9 +2317,6 @@
       "Transport:": [
         "运输："
       ],
-      "Try WebMCP": [
-        "尝试 WebMCP"
-      ],
       "Type": [
         "类型"
       ],
@@ -2856,12 +2328,6 @@
       ],
       "URL Structure": [
         "URL 结构"
-      ],
-      "Unknown": [
-        "未知"
-      ],
-      "Untitled": [
-        "无题"
       ],
       "Upload Error": [
         "上传错误"
@@ -2887,26 +2353,8 @@
       "Use this logo": [
         "使用这个标志"
       ],
-      "Uses your WordPress site logo when set. You can also paste a URL or pick from the media library.": [
-        "设置后使用您的 WordPress 网站徽标。您还可以粘贴 URL 或从媒体库中选择。"
-      ],
-      "Valid JSON": [
-        "有效 JSON"
-      ],
       "View": [
         "看法"
-      ],
-      "View plans": [
-        "查看计划"
-      ],
-      "View pricing plans": [
-        "查看定价计划"
-      ],
-      "View products →": [
-        "查看产品 →"
-      ],
-      "View-only on your plan.": [
-        "仅供查看您的计划。"
       ],
       "Visibility Score Over Time": [
         "一段时间内的可见度得分"
@@ -2932,9 +2380,6 @@
       "Warning": [
         "警告"
       ],
-      "We analyzed this page and found structured data gaps. Copy the JSON-LD below into your theme, page builder, or SEO plugin.": [
-        "我们分析了此页面并发现了结构化数据差距。将下面的 JSON-LD 复制到您的主题、页面构建器或 SEO 插件中。"
-      ],
       "We couldn't load your analytics (missing API configuration). Please reload the page.": [
         "我们无法加载您的分析（缺少 API 配置）。请重新加载页面。"
       ],
@@ -2949,9 +2394,6 @@
       ],
       "WebMCP “Add to cart” tool": [
         "WebMCP“添加到购物车”工具"
-      ],
-      "Website URL": [
-        "网站 URL"
       ],
       "Week of": [
         "周"
@@ -2974,14 +2416,8 @@
       "Well-known endpoints": [
         "众所周知的端点"
       ],
-      "What we found": [
-        "我们发现了什么"
-      ],
       "When off, this content is left out of llms.txt, llms-full.txt and the markdown docs. Changes apply to the export files right away.": [
         "关闭后，此内容将被排除在 llms.txt、llms-full.txt 和 markdown 文档之外。更改会立即应用到导出文件。"
-      ],
-      "Widget": [
-        "小工具"
       ],
       "WordPress Abilities API": [
         "WordPress Abilities API"
@@ -3016,17 +2452,8 @@
       "Your access mode is Private, so ChatGPT cannot connect right now. The recommended path is enabling Public content access: anyone can then read your published content via MCP (the same data search engines see) — analytics stay private.": [
         "您的访问模式是专用的，因此 ChatGPT 现在无法连接。推荐的路径是启用公共内容访问：任何人都可以通过 MCP 阅读您发布的内容（与数据搜索引擎看到的相同） - 分析保持私密。"
       ],
-      "Your browser doesn\\u2019t support WebMCP yet — tools are registered for browsers/agents that do.": [
-        "您的浏览器尚不支持 WebMCP — 已为支持的浏览器/代理注册了工具。"
-      ],
       "Your score and domain breakdown are shown above.": [
         "您的分数和域细分如上所示。"
-      ],
-      "already outputs JSON-LD on your site. LLMagnet will not add a second block — use": [
-        "已在您的网站上输出 JSON-LD 。 LLMagnet 不会添加第二个块 — 使用"
-      ],
-      "and click": [
-        "然后单击"
       ],
       "another SEO plugin": [
         "另一个 SEO 插件"
@@ -3040,29 +2467,14 @@
       "e.g. Claude Desktop": [
         "例如Claude 桌面"
       ],
-      "e.g. IL, US": [
-        "例如美国伊利诺伊州"
-      ],
-      "for templates and extend schema inside": [
-        "用于模板和内部扩展模式"
-      ],
-      "gear (bottom-left) →": [
-        "齿轮（左下）→"
-      ],
       "idempotent": [
         "幂等的"
-      ],
-      "in the graph (uses a sample product when available).": [
-        "图中（使用可用的示例产品）。"
       ],
       "in your workspace (Copilot agent mode).": [
         "在您的工作空间中（副驾驶代理模式）。"
       ],
       "includeSubDomains applies HSTS to every subdomain for a year — make sure all of them serve HTTPS before enabling.": [
         "includeSubDomains 将 HSTS 应用于每个子域一年 - 确保所有子域在启用之前都提供 HTTPS 服务。"
-      ],
-      "is available in this browser.": [
-        "在此浏览器中可用。"
       ],
       "llms.txt updated %s": [
         "llms.txt 更新了 %s"
@@ -3072,9 +2484,6 @@
       ],
       "nosniff, Referrer-Policy, Permissions-Policy, HSTS, CSP report-only.": [
         "nosniff、Referrer-Policy、Permissions-Policy、HSTS、仅 CSP 报告。"
-      ],
-      "or Elementor page settings.": [
-        "或 Elementor 页面设置。"
       ],
       "projected": [
         "预计的"
@@ -3091,12 +2500,6 @@
       "scope · stored hashed on the server.": [
         "范围 · 以散列方式存储在服务器上。"
       ],
-      "tab →": [
-        "选项卡 →"
-      ],
-      "to save your details and refresh the JSON-LD below, then publish when ready. This saves your graph and prints one JSON-LD script in the site HTML (wp_head). Other SEO plugins may also output schema—we don't remove theirs.": [
-        "保存您的详细信息并刷新下面的 JSON-LD，然后在准备好后发布。这将保存您的图表并在站点 HTML (wp_head) 中打印一个 JSON-LD 脚本。其他 SEO 插件也可能输出模式 - 我们不会删除它们的模式。"
-      ],
       "to see every finding with evidence and apply automated fixes.": [
         "查看每项发现的证据并应用自动修复。"
       ],
@@ -3112,17 +2515,11 @@
       "your AI client": [
         "你的人工智能客户端"
       ],
-      "— WebMCP is currently off": [
-        "— WebMCP 目前已关闭"
-      ],
       "— all tools, including future write actions.": [
         "— 所有工具，包括未来的写入操作。"
       ],
       "— read-only tools (recommended).": [
         "— 只读工具（推荐）。"
-      ],
-      "✓ Optimal tag count": [
-        "✓ 最佳标签计数"
       ],
       "%1$d of %2$d completed": [
         "%2$d 的 %1$d 已完成"
@@ -3229,9 +2626,6 @@
       "Loving LLMagnet so far?": [
         "到目前为止喜欢 LLMagnet 吗？"
       ],
-      "Managed in the WooCommerce product editor.": [
-        "在 WooCommerce 产品编辑器中管理。"
-      ],
       "Managed in the WordPress post editor.": [
         "在 WordPress 帖子编辑器中管理。"
       ],
@@ -3259,26 +2653,14 @@
       "Rate LLMagnet": [
         "评价 LLMagnet"
       ],
-      "Saving email report settings is a premium feature. Upgrade to schedule automated reports.": [
-        "保存电子邮件报告设置是一项高级功能。升级以安排自动报告。"
-      ],
-      "Scheduled email reports are a premium feature. Preview the settings below and": [
-        "定期电子邮件报告是一项高级功能。预览下面的设置并"
-      ],
       "Score %d out of 100": [
         "%d 得分（满分 100 分）"
       ],
       "Score scale": [
         "评分标准"
       ],
-      "See exactly how ChatGPT, Claude and Gemini find your site — full bot analytics, impressions, clicks and CTR.": [
-        "准确了解 ChatGPT、Claude 和 Gemini 如何找到您的网站 — 完整的机器人分析、展示次数、点击次数和 CTR。"
-      ],
       "Send anonymous admin usage events (page views, settings changes, star ratings) to help improve LLMagnet. Off by default until you opt in.": [
         "发送匿名管理员使用事件（页面浏览量、设置更改、星级评定）以帮助改进 LLMagnet。默认关闭，直到您选择加入。"
-      ],
-      "Sending analytics reports is a premium feature. Upgrade to send reports to your inbox.": [
-        "发送分析报告是一项高级功能。升级以将报告发送到您的收件箱。"
       ],
       "Set a first-party cookie when visitors arrive from AI platforms (ChatGPT, Perplexity, etc.) so you can see which AI sources drive traffic.": [
         "当访问者从 AI 平台（ChatGPT、Perplexity 等）到达时设置第一方 Cookie，以便您可以查看哪些 AI 来源带来了流量。"
@@ -3298,38 +2680,548 @@
       "to enable them.": [
         "来启用它们。"
       ],
-      "%d days free": [
-        "%d 天免费"
-      ],
       "50% off the first year. Annual plans only — don't miss out.": [
         "第一年 50% 折扣。仅限年度计划 - 不要错过。"
-      ],
-      "Every premium feature, unlocked. No credit card required.": [
-        "所有高级功能均已解锁。无需信用卡。"
-      ],
-      "See exactly how ChatGPT, Claude and Gemini find your site.": [
-        "准确了解 ChatGPT、Claude 和 Gemini 如何找到您的网站。"
-      ],
-      "See your full AI traffic picture": [
-        "查看完整的 AI 交通图"
       ],
       "Start Free Trial": [
         "开始免费试用"
       ],
-      "Start free trial": [
-        "开始免费试用"
-      ],
-      "Start your %d-day free trial — no credit card needed": [
-        "开始 %d 天免费试用 — 无需信用卡"
-      ],
       "Serve agent-card.json, agent-skills, mcp.json, security.txt, the api-catalog, and the change-password redirect.": [
         "提供 agent-card.json、agent-skills、mcp.json、security.txt、api-catalog 和更改密码重定向。"
       ],
-      "Free trial - %d day left": [
-        "免费试用 - 还剩 %d 天"
+      "%d page never visited": [
+        "%d page never visited"
       ],
-      "Free trial - %d days left": [
-        "免费试用 - 还剩 %d 天"
+      "%d/100": [
+        "%d/100"
+      ],
+      "All traffic": [
+        "All traffic"
+      ],
+      "Available in Plus & Ultra plans": [
+        "Available in Plus & Ultra plans"
+      ],
+      "Count may be incomplete on very large sites.": [
+        "Count may be incomplete on very large sites."
+      ],
+      "Every tracked page received at least one LLM bot visit in the last %d days.": [
+        "Every tracked page received at least one LLM bot visit in the last %d days."
+      ],
+      "Merge the snippet into": [
+        "Merge the snippet into"
+      ],
+      "Never visited": [
+        "Never visited"
+      ],
+      "No bot visits": [
+        "No bot visits"
+      ],
+      "No visits · %dd": [
+        "No visits · %dd"
+      ],
+      "Page editing and visibility scores are available in Plus and Ultra plans.": [
+        "Page editing and visibility scores are available in Plus and Ultra plans."
+      ],
+      "Pro feature: the free plan includes llms.txt and per-page markdown exports only — not llms-full.txt.": [
+        "Pro feature: the free plan includes llms.txt and per-page markdown exports only — not llms-full.txt."
+      ],
+      "Pro: export full post bodies in a single llms-full.txt file for AI crawlers.": [
+        "Pro: export full post bodies in a single llms-full.txt file for AI crawlers."
+      ],
+      "Published pages with no LLM bot visits in the last %d days.": [
+        "Published pages with no LLM bot visits in the last %d days."
+      ],
+      "Quality": [
+        "Quality"
+      ],
+      "Restart the group:": [
+        "Restart the group:"
+      ],
+      "Run": [
+        "Run"
+      ],
+      "Run the command below, replacing": [
+        "Run the command below, replacing"
+      ],
+      "Start Hermes with": [
+        "Start Hermes with"
+      ],
+      "UCP": [
+        "UCP"
+      ],
+      "Ultra": [
+        "Ultra"
+      ],
+      "Verify with": [
+        "Verify with"
+      ],
+      "View breakdown chart": [
+        "View breakdown chart"
+      ],
+      "View score": [
+        "View score"
+      ],
+      "Visibility score breakdown chart": [
+        "Visibility score breakdown chart"
+      ],
+      "and copy the agent group ID.": [
+        "and copy the agent group ID."
+      ],
+      "if it is already running.": [
+        "if it is already running."
+      ],
+      "or type": [
+        "or type"
+      ],
+      "under mcp.servers (OpenClaw supports remote HTTP MCP natively — no mcp-remote).": [
+        "under mcp.servers (OpenClaw supports remote HTTP MCP natively — no mcp-remote)."
+      ],
+      "under mcp_servers (Hermes supports remote HTTP MCP natively).": [
+        "under mcp_servers (Hermes supports remote HTTP MCP natively)."
+      ],
+      "%s AI referrals": [
+        "%s AI referrals"
+      ],
+      "%s other referrals": [
+        "%s other referrals"
+      ],
+      "A separate add-on with llms-full.txt export, scheduled email reports, schema JSON-LD tools, AI alt text and more.": [
+        "A separate add-on with llms-full.txt export, scheduled email reports, schema JSON-LD tools, AI alt text and more."
+      ],
+      "AI / referral traffic": [
+        "AI / referral traffic"
+      ],
+      "AI / referral traffic (GA4)": [
+        "AI / referral traffic (GA4)"
+      ],
+      "AI REFERRALS (GA4)": [
+        "AI REFERRALS (GA4)"
+      ],
+      "AI chat & referral sessions": [
+        "AI chat & referral sessions"
+      ],
+      "AI referrals": [
+        "AI referrals"
+      ],
+      "AVG POSITION": [
+        "AVG POSITION"
+      ],
+      "Available with LLMagnet Plus, a separate add-on.": [
+        "Available with LLMagnet Plus, a separate add-on."
+      ],
+      "Available with LLMagnet Plus.": [
+        "Available with LLMagnet Plus."
+      ],
+      "Available with LLMagnet Pro, a separate add-on.": [
+        "Available with LLMagnet Pro, a separate add-on."
+      ],
+      "Available with LLMagnet Pro.": [
+        "Available with LLMagnet Pro."
+      ],
+      "Change property": [
+        "Change property"
+      ],
+      "Change site": [
+        "Change site"
+      ],
+      "Choose GA4 property": [
+        "Choose GA4 property"
+      ],
+      "Choose Search Console site": [
+        "Choose Search Console site"
+      ],
+      "Choose property": [
+        "Choose property"
+      ],
+      "Clicks & impressions · generative signals when available": [
+        "Clicks & impressions · generative signals when available"
+      ],
+      "Connect GA4": [
+        "Connect GA4"
+      ],
+      "Connect Google Analytics 4 and Search Console to see AI referral traffic and generative search insights.": [
+        "Connect Google Analytics 4 and Search Console to see AI referral traffic and generative search insights."
+      ],
+      "Connect Search Console": [
+        "Connect Search Console"
+      ],
+      "Connect your Google sources": [
+        "Connect your Google sources"
+      ],
+      "Connected": [
+        "Connected"
+      ],
+      "Connection actions": [
+        "Connection actions"
+      ],
+      "Connections bootstrap data missing.": [
+        "Connections bootstrap data missing."
+      ],
+      "Connections could not be loaded. Check that WordPress REST is available.": [
+        "Connections could not be loaded. Check that WordPress REST is available."
+      ],
+      "Connections is taking too long to load. Try refreshing the page.": [
+        "Connections is taking too long to load. Try refreshing the page."
+      ],
+      "Could not load connections": [
+        "Could not load connections"
+      ],
+      "Could not load properties": [
+        "Could not load properties"
+      ],
+      "Could not load the dashboard preview": [
+        "Could not load the dashboard preview"
+      ],
+      "Could not save property": [
+        "Could not save property"
+      ],
+      "Dashboard preview": [
+        "Dashboard preview"
+      ],
+      "Design preview · sample metrics": [
+        "Design preview · sample metrics"
+      ],
+      "Disconnect": [
+        "Disconnect"
+      ],
+      "Disconnect GA4": [
+        "Disconnect GA4"
+      ],
+      "Disconnect Search Console": [
+        "Disconnect Search Console"
+      ],
+      "Disconnect failed": [
+        "Disconnect failed"
+      ],
+      "Event alerts are loading from LLMagnet Pro. Refresh if toggles stay disabled.": [
+        "Event alerts are loading from LLMagnet Pro. Refresh if toggles stay disabled."
+      ],
+      "Event alerts for notable AI traffic changes": [
+        "Event alerts for notable AI traffic changes"
+      ],
+      "Event-driven alerts are included in LLMagnet Pro — install and activate the Pro plugin to enable these toggles.": [
+        "Event-driven alerts are included in LLMagnet Pro — install and activate the Pro plugin to enable these toggles."
+      ],
+      "From AI / referral sessions": [
+        "From AI / referral sessions"
+      ],
+      "GA4 & Search Console": [
+        "GA4 & Search Console"
+      ],
+      "GA4 is connected. Add Search Console to unlock query & generative search insights — dashboard shows GA4 only for now.": [
+        "GA4 is connected. Add Search Console to unlock query & generative search insights — dashboard shows GA4 only for now."
+      ],
+      "GA4 property": [
+        "GA4 property"
+      ],
+      "GSC CLICKS": [
+        "GSC CLICKS"
+      ],
+      "Get LLMagnet Pro →": [
+        "Get LLMagnet Pro →"
+      ],
+      "Google Analytics 4": [
+        "Google Analytics 4"
+      ],
+      "Google Search Console": [
+        "Google Search Console"
+      ],
+      "Impr.": [
+        "Impr."
+      ],
+      "Include an optional “Powered by LLMagnet” credit in report email footers (off by default).": [
+        "Include an optional “Powered by LLMagnet” credit in report email footers (off by default)."
+      ],
+      "KPIs and charts appear here after at least one source is connected.": [
+        "KPIs and charts appear here after at least one source is connected."
+      ],
+      "LLM Response Images": [
+        "LLM Response Images"
+      ],
+      "LLMagnet Pro": [
+        "LLMagnet Pro"
+      ],
+      "LLMagnet reads AI / referral traffic from GA4 and query / page insights from Search Console. Connect uses LLMagnet secure Google Connect — you sign in with Google; no Google Cloud project or OAuth secrets in wp-config.": [
+        "LLMagnet reads AI / referral traffic from GA4 and query / page insights from Search Console. Connect uses LLMagnet secure Google Connect — you sign in with Google; no Google Cloud project or OAuth secrets in wp-config."
+      ],
+      "LLMagnet reads AI / referral traffic from GA4 and query / page insights from Search Console. Local dev mode: direct Google OAuth via wp-config credentials.": [
+        "LLMagnet reads AI / referral traffic from GA4 and query / page insights from Search Console. Local dev mode: direct Google OAuth via wp-config credentials."
+      ],
+      "Last 28 days": [
+        "Last 28 days"
+      ],
+      "Learn about Pro": [
+        "Learn about Pro"
+      ],
+      "No matching properties": [
+        "No matching properties"
+      ],
+      "Not connected": [
+        "Not connected"
+      ],
+      "Note": [
+        "Note"
+      ],
+      "OAuth could not start": [
+        "OAuth could not start"
+      ],
+      "Other referrals": [
+        "Other referrals"
+      ],
+      "Pick the property or site LLMagnet should read. You can change this later.": [
+        "Pick the property or site LLMagnet should read. You can change this later."
+      ],
+      "Pos": [
+        "Pos"
+      ],
+      "Pro add-on": [
+        "Pro add-on"
+      ],
+      "Queries, pages, generative search": [
+        "Queries, pages, generative search"
+      ],
+      "Query": [
+        "Query"
+      ],
+      "Redirecting…": [
+        "Redirecting…"
+      ],
+      "Refresh failed": [
+        "Refresh failed"
+      ],
+      "Refreshing…": [
+        "Refreshing…"
+      ],
+      "Sample metrics": [
+        "Sample metrics"
+      ],
+      "Scheduled email reports are part of LLMagnet Pro, a separate add-on.": [
+        "Scheduled email reports are part of LLMagnet Pro, a separate add-on."
+      ],
+      "Scheduled reports — daily, weekly, monthly or quarterly": [
+        "Scheduled reports — daily, weekly, monthly or quarterly"
+      ],
+      "Search Console": [
+        "Search Console"
+      ],
+      "Search Console panels stay hidden until connected": [
+        "Search Console panels stay hidden until connected"
+      ],
+      "Search Console site": [
+        "Search Console site"
+      ],
+      "Search Console · top queries": [
+        "Search Console · top queries"
+      ],
+      "Search properties": [
+        "Search properties"
+      ],
+      "See which product AI bots viewed most this week, with per-bot visit counts.": [
+        "See which product AI bots viewed most this week, with per-bot visit counts."
+      ],
+      "Send a full analytics report to any recipients on demand": [
+        "Send a full analytics report to any recipients on demand"
+      ],
+      "Sessions": [
+        "Sessions"
+      ],
+      "Sessions from AI chat & assistant referrers": [
+        "Sessions from AI chat & assistant referrers"
+      ],
+      "Sort by clicks": [
+        "Sort by clicks"
+      ],
+      "Sort by impressions": [
+        "Sort by impressions"
+      ],
+      "Sort by position": [
+        "Sort by position"
+      ],
+      "TOP AI SOURCE": [
+        "TOP AI SOURCE"
+      ],
+      "TOP QUERY": [
+        "TOP QUERY"
+      ],
+      "The request timed out. Try again or check that WordPress REST is responding.": [
+        "The request timed out. Try again or check that WordPress REST is responding."
+      ],
+      "Top landing pages": [
+        "Top landing pages"
+      ],
+      "Try again": [
+        "Try again"
+      ],
+      "Type to filter…": [
+        "Type to filter…"
+      ],
+      "choose property": [
+        "choose property"
+      ],
+      "h ago": [
+        "h ago"
+      ],
+      "not connected": [
+        "not connected"
+      ],
+      "synced": [
+        "synced"
+      ],
+      "synced 1h ago": [
+        "synced 1h ago"
+      ],
+      "Add llms-full.txt export, schema JSON-LD tools, and scheduled email reports.": [
+        "Add llms-full.txt export, schema JSON-LD tools, and scheduled email reports."
+      ],
+      "Continue without sharing": [
+        "Continue without sharing"
+      ],
+      "Share usage data": [
+        "Share usage data"
+      ],
+      "Add your company logo to email reports.": [
+        "Add your company logo to email reports."
+      ],
+      "Custom company logo on report emails": [
+        "Custom company logo on report emails"
+      ],
+      "Event alerts are loading from LLMagnet Pro. Refresh if they do not appear.": [
+        "Event alerts are loading from LLMagnet Pro. Refresh if they do not appear."
+      ],
+      "Event-driven alerts are included in LLMagnet Pro — install and activate the Pro plugin to enable them.": [
+        "Event-driven alerts are included in LLMagnet Pro — install and activate the Pro plugin to enable them."
+      ],
+      "Setup %1$d/3 complete": [
+        "Setup %1$d/3 complete"
+      ],
+      "Company logo on report emails on Ultra": [
+        "Company logo on report emails on Ultra"
+      ],
+      "Daily, weekly, monthly, or quarterly email reports": [
+        "Daily, weekly, monthly, or quarterly email reports"
+      ],
+      "LLMagnet Pro sends weekly or monthly AI-traffic reports to your inbox and can alert you when something notable happens.": [
+        "LLMagnet Pro sends weekly or monthly AI-traffic reports to your inbox and can alert you when something notable happens."
+      ],
+      "Scheduled email reports": [
+        "Scheduled email reports"
+      ],
+      "Send a full analytics report on demand": [
+        "Send a full analytics report on demand"
+      ],
+      "A physical robots.txt is on this site. Copy the llms.txt block into that file.": [
+        "A physical robots.txt is on this site. Copy the llms.txt block into that file."
+      ],
+      "Allow and load": [
+        "Allow and load"
+      ],
+      "Approve to load these updates. We will remember this choice and will not ask again.": [
+        "Approve to load these updates. We will remember this choice and will not ask again."
+      ],
+      "Could not save your choice. Please try again.": [
+        "Could not save your choice. Please try again."
+      ],
+      "Delete plugin data (tables and options) on uninstall": [
+        "Delete plugin data (tables and options) on uninstall"
+      ],
+      "Emails to %s": [
+        "Emails to %s"
+      ],
+      "Export full post bodies in a single llms-full.txt file for AI crawlers.": [
+        "Export full post bodies in a single llms-full.txt file for AI crawlers."
+      ],
+      "Load news from an external source?": [
+        "Load news from an external source?"
+      ],
+      "Load product news and notifications from the LLMagnet feed. Off by default until you approve the request from the notification bell.": [
+        "Load product news and notifications from the LLMagnet feed. Off by default until you approve the request from the notification bell."
+      ],
+      "News and notifications": [
+        "News and notifications"
+      ],
+      "Not now": [
+        "Not now"
+      ],
+      "Product emails": [
+        "Product emails"
+      ],
+      "Send plugin dashboard events (page views, settings changes, star ratings) to Mixpanel to help improve LLMagnet. We do not send your email or site URL. Off by default until you opt in.": [
+        "Send plugin dashboard events (page views, settings changes, star ratings) to Mixpanel to help improve LLMagnet. We do not send your email or site URL. Off by default until you opt in."
+      ],
+      "Send plugin dashboard events to Mixpanel so we can improve LLMagnet. We do not send your email or site URL.": [
+        "Send plugin dashboard events to Mixpanel so we can improve LLMagnet. We do not send your email or site URL."
+      ],
+      "Send setup and first-bot-visit emails to the WordPress admin address via LLMagnet’s email service. Turning this off unsubscribes that address. Off by default until you opt in.": [
+        "Send setup and first-bot-visit emails to the WordPress admin address via LLMagnet’s email service. Turning this off unsubscribes that address. Off by default until you opt in."
+      ],
+      "Setup and first-bot-visit emails. You can turn this off later under System Information.": [
+        "Setup and first-bot-visit emails. You can turn this off later under System Information."
+      ],
+      "Two optional choices. Usage data is dashboard events only. Emails go to the site admin address. Nothing is collected from your visitors.": [
+        "Two optional choices. Usage data is dashboard events only. Emails go to the site admin address. Nothing is collected from your visitors."
+      ],
+      "Usage data": [
+        "Usage data"
+      ],
+      "We load product news and notifications from an external LLMagnet feed. This is a server-side request from your WordPress site. No site URL or admin email is sent.": [
+        "We load product news and notifications from an external LLMagnet feed. This is a server-side request from your WordPress site. No site URL or admin email is sent."
+      ],
+      "We're thrilled to have you here. LLMagnet helps AI assistants discover your WordPress site through llms.txt, bot analytics, and an agent-ready setup. Let's get you started.": [
+        "We're thrilled to have you here. LLMagnet helps AI assistants discover your WordPress site through llms.txt, bot analytics, and an agent-ready setup. Let's get you started."
+      ],
+      "llms-full.txt has not been generated yet.": [
+        "llms-full.txt has not been generated yet."
+      ],
+      "robots.txt now includes the llms.txt reference.": [
+        "robots.txt now includes the llms.txt reference."
+      ],
+      "The site could not be connected.": [
+        "无法连接此站点。"
+      ],
+      "The site could not be disconnected.": [
+        "无法断开此站点的连接。"
+      ],
+      "LLMagnet account": [
+        "LLMagnet 账户"
+      ],
+      "Connect this site to your LLMagnet account to see these AI bot visits there too, next to what AI answers say about your brand. Once connected, the site reports each AI bot visit to LLMagnet: the bot’s user agent, the page address without its query string, the response status, and the bot’s IP address, which LLMagnet uses to check the bot is real and then discards. Nothing about your visitors is sent.": [
+        "将此站点连接到您的 LLMagnet 账户，即可在账户中同时查看这些 AI 机器人访问，以及 AI 回答对您品牌的描述。连接后，站点会向 LLMagnet 报告每一次 AI 机器人访问：机器人的 user agent、不含查询字符串的页面地址、响应状态，以及机器人的 IP 地址（LLMagnet 用它核实机器人是否真实，随后即丢弃）。不会发送任何有关您访客的信息。"
+      ],
+      "Connected to %s": [
+        "已连接到 %s"
+      ],
+      "last report %s": [
+        "上次报告 %s"
+      ],
+      "no report sent yet": [
+        "尚未发送报告"
+      ],
+      "LLMagnet did not accept the last report. If the connection was removed or replaced in your LLMagnet account, disconnect here and connect again with a new code.": [
+        "LLMagnet 未接受上一次报告。如果该连接已在您的 LLMagnet 账户中被移除或替换，请在此断开连接，然后使用新代码重新连接。"
+      ],
+      "The last report did not reach LLMagnet. The visits are kept and sent again shortly.": [
+        "上一次报告未送达 LLMagnet。访问记录已保留，稍后会重新发送。"
+      ],
+      "This site serves cached pages. A bot that gets a cached page never reaches WordPress, so that visit is not counted here or in LLMagnet.": [
+        "此站点提供缓存页面。获得缓存页面的机器人不会到达 WordPress，因此该次访问不会计入此处，也不会计入 LLMagnet。"
+      ],
+      "Disconnecting…": [
+        "正在断开连接…"
+      ],
+      "LLMagnet stopped accepting this site’s reports, so the site stopped sending them. Connect again with a new code.": [
+        "LLMagnet 已停止接受此站点的报告，因此站点已停止发送。请使用新代码重新连接。"
+      ],
+      "Connection code": [
+        "连接代码"
+      ],
+      "Connecting…": [
+        "正在连接…"
+      ],
+      "Connect": [
+        "连接"
+      ],
+      "In your LLMagnet account open Site readiness → AI bots, choose WordPress plugin, and copy the connection code.": [
+        "在您的 LLMagnet 账户中打开 Site readiness → AI bots，选择 WordPress plugin，然后复制连接代码。"
       ]
     }
   }

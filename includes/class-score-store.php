@@ -179,7 +179,7 @@ class Score_Store {
 	 */
 	public static function get_post_types(): array {
 		$types = [ 'post', 'page' ];
-		if ( class_exists( __NAMESPACE__ . '\\WooCommerce' ) && WooCommerce::is_active() ) {
+		if ( apply_filters( 'llmagnet_commerce_runtime_available', false ) ) {
 			$types[] = 'product';
 		}
 		return (array) apply_filters( 'llmagnet_score_post_types', $types );

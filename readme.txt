@@ -1,174 +1,74 @@
-=== LLMagnet - AI Visibility & AI SEO for Claude, ChatGPT & More ===
+=== LLMagnet – AI Visibility & AI SEO for Claude, ChatGPT & More ===
 Contributors: llmagnet
-Tags: llms.txt, AI, SEO, connector, Claude
+Tags: llms.txt, Agent, SEO, connector, Claude
 Requires at least: 6.0
-Tested up to: 7.0
-Stable tag: 3.4.2
+Tested up to: 7.2
+Stable tag: 3.7.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Make your WordPress site visible to AI. Auto-generate llms.txt, track AI bot traffic, and optimize your content for answer engines.
+Make your WordPress site visible to AI. Auto-generate llms.txt, track AI bot traffic, and optimize content for answer engines.
 
 == Description ==
 
-Open playground [Free Demo](https://tastewp.com/create/NMS/8.0/6.8.2/llmagnet-llm-txt-generator/twentytwentythree?ni=true&origin=wp)
+Demo: [TasteWP](https://tastewp.com/create/NMS/8.0/6.8.2/llmagnet-llm-txt-generator/twentytwentythree?ni=true&origin=wp)
 
-**LLMagnet** is the complete AI visibility solution for WordPress. As AI assistants like ChatGPT, Claude, and Perplexity become the new discovery layer, your site needs to be optimized for them-not just Google.
+https://www.youtube.com/watch?v=QNeq_WPRy9w
 
-With full support for both llms.txt and llms-full.txt formats, seamless integration with RankMath and Yoast SEO, and an intelligent recommendations system, LLMagnet ensures your content is discovered and properly represented by AI crawlers.
+[LLMagnet](https://llmagnet.com/) is AI analytics for WordPress. It tracks how often ChatGPT, Claude, Perplexity, and other AI engines crawl your site and send people back — then helps you raise that visibility for LLMs and agents.
 
-**Schema.org JSON-LD** is built in as well: scan your site for existing structured data, review validation and recommendations, generate compliant markup, and publish it from the dashboard. Output is injected as a single JSON-LD block in the page head so it complements-rather than replaces-schema from your SEO plugin, giving search engines and AI assistants clearer signals about your organization, FAQs, and (on supported plans) WooCommerce products.
+It puts the technical layer in place: `/llms.txt`, markdown, and the discovery files those systems expect. You see which pages they visited, get an AI Visibility Score, and get concrete suggestions to improve it.
 
-**Connect your site to any AI client and work directly from there.** Link LLMagnet to Claude, ChatGPT, Cursor, or any MCP-compatible AI assistant and manage your AI visibility through natural conversation. Ask your AI to pull live reports, surface your weakest pages and products, build a concrete action plan to improve your visibility score, and help you execute it-without leaving your chat. It turns your favorite AI assistant into a hands-on AI-SEO co-pilot for your business. Powered by the WordPress Abilities API (6.9+) and the official MCP Adapter, with MCP/OAuth kept opt-in and disabled by default for security.
+Connect MCP and work with that data from Claude Code, Codex, Cursor, ChatGPT, and more.
 
-
-https://www.youtube.com/watch?v=hhN-J5OFTQM
-
-== Why You Need LLMagnet ==
-
-AI bots are already visiting your site. The question is: are they understanding your content? LLMagnet ensures your WordPress site speaks the language of AI crawlers through:
-
-- **llms.txt & llms-full.txt Protocol** – Full support for AI-readable site maps with extended metadata
-- **Real-time Bot Analytics** – See which AI models visit your content
-- **Smart Recommendations** – Get actionable suggestions to improve AI visibility
-- **SEO Plugin Compatibility** – Works seamlessly with RankMath and Yoast SEO
-- **WooCommerce Integration** – Track AI-driven product discovery and revenue
-- **Schema.org JSON-LD** – Scan, validate, generate, and publish structured data so machines can read your site reliably
-- **WordPress Abilities API support** – Your AI assistant (Claude, ChatGPT, Cursor) can read your AI visibility score, bot analytics, and llms.txt status natively via the WordPress 6.9+ Abilities API and the official MCP Adapter
-- **Agent-Ready Site (Agentic Web)** – WebMCP browser tools, markdown endpoints, well-known agent discovery files, and AI crawler controls that make your site easy for autonomous agents to read and act on
-- **Elementor Integration** – Check AI visibility scores and add per-page schema right inside the Elementor editor
-
-== Key Features ==
-
-= Work Directly From Claude, ChatGPT & Cursor =
-* Connect your site to Claude, ChatGPT, Cursor, or any MCP-compatible AI client and manage AI visibility from your chat
-* Ask your AI assistant to generate live reports on bot traffic, visibility scores, and llms.txt status
-* Have your AI surface your weakest pages and products, then build a concrete action plan to improve them
-* Create and execute a visibility improvement plan together-without leaving your AI assistant
-* Built on the WordPress Abilities API (6.9+) and the official MCP Adapter; MCP/OAuth are opt-in and disabled by default for security
-
-= Agent-Ready Site (Agentic Web) =
-Make your site readable and actionable for autonomous AI agents and AI crawlers. Every feature ships **off by default** — enable only what you want agents to use.
-* **WebMCP browser tools** – Register search and content tools on `navigator.modelContext` so in-browser agents can interact with your site on every front-end page (built on the emerging W3C Web Model Context API)
-* **Markdown endpoints** – Serve any page as clean markdown at `{permalink}.md`, plus content negotiation that returns markdown on the normal URL when an agent sends `Accept: text/markdown`
-* **Well-known agent discovery** – Serve `agent-card.json`, `agent-skills`, `mcp.json`, `security.txt`, the RFC 9727 `api-catalog`, and the change-password redirect so agents can discover what your site offers
-* **AI crawler controls in robots.txt** – Managed `User-agent` groups for AI crawlers plus a Content-Signal block to declare how your content may be used
-* **Link discovery headers** – HTTP `Link` headers advertising `llms.txt`, the agent card, and `schemamap.xml` for automatic discovery
-* **IndexNow** – Ping IndexNow-backed engines automatically when content is published or updated for faster (re)indexing
-* **Site hygiene for agents** – Optional security headers (nosniff, Referrer-Policy, Permissions-Policy, HSTS, CSP report-only), Open Graph verify-or-fill (only when no SEO plugin owns the tags), and restored RSS feed `<link rel="alternate">` tags
-* **Live WebMCP status** – See the real-time status of the W3C Web Model Context API in your own browser and the tools this site registers for agents
-
-= AI-Ready Content =
-* Auto-generates `/llms.txt` and `/llms-full.txt` at your site root for AI crawler discovery
-* Full support for llms-full.txt format with extended metadata
-* Creates clean Markdown exports of your content in `/llms-docs/`
-* Supports posts, pages, products, and custom post types
-* Smart auto-updates on content changes + daily sync
-* Automatic robots.txt integration for proper AI crawler guidance
-
-= Schema.org JSON-LD =
-* Scan pages for existing JSON-LD and catch invalid or missing structured data
-* Actionable recommendations (for example Organization, LocalBusiness, FAQPage, and related types)
-* Guided wizard to generate markup and publish a single JSON-LD block to the front end without overwriting schema from other plugins
-* WooCommerce-aware recommendations and commerce schema options on supported plans
-
-= Powerful Analytics Dashboard =
-* Track visits from ChatGPT, Claude, Perplexity, Gemini, Grok, and more
-* Interactive charts showing bot activity over time
-* Click tracking via UTM parameters to measure real engagement
-* Site-wide Visibility Score with actionable insights
-* Smart recommendations system for improving AI visibility
-* Real-time suggestions for meeting AI crawler standards
-
-= Pages & Posts Content Analysis =
-* **AI-Readiness Score** – Every page and blog post gets a score based on how well AI models can understand and cite it
-* **Content Quality Audit** – Checks headings structure, meta descriptions, word count, and image ALT coverage
-* **Actionable Insights** – Pinpoint exactly what's holding each piece of content back from AI visibility
-* **Content Optimization Drawer** – Fix issues and improve scores without leaving the dashboard
-* **Bulk Content Overview** – Identify your weakest content at a glance and prioritize improvements
-
-= Elementor Integration =
-* **AI Visibility score in the editor** – An "AI Visibility" button in the Elementor editor top bar (with a floating fallback) shows the current score for the page or product you're editing
-* **Optimization drawer over the editor** – Open the same Page/Product optimization drawer right inside Elementor and fix issues without switching screens
-* **Per-page JSON-LD schema field** – Add custom structured data from Elementor's document settings; it's merged into LLMagnet's single JSON-LD block so it never conflicts with other schema
-* **Zero overhead when unused** – Loads only inside the Elementor editor and stays completely inactive on sites without Elementor
-
-= WooCommerce Commerce Analytics (PRO) =
-* **Product Visibility Scores** – AI-readiness rating for each product
-* **AI Revenue Funnel** – Track bot visits → add-to-cart → purchases
-* **Product of the Week** – Highlight top AI-discovered products
-* **Content Quality Analysis** – Descriptions, tags, categories, image ALT coverage
-* **Product Optimization Drawer** – Edit and improve products without leaving the dashboard
-
-= AI-Powered Commerce =
-For WooCommerce stores, LLMagnet brings the future of AI commerce today. Aligned with Google's emerging **UCP (Universal Commerce Protocol)** vision, we help your products get discovered, recommended, and purchased through AI assistants. Track how AI bots browse your catalog, measure the AI-to-revenue funnel, and optimize product content for maximum visibility in conversational commerce.
+Works with Rank Math, Yoast, and the rest of your SEO stack. Scores and recommendations sit inside Gutenberg and Elementor.
 
 
-= Email Reports =
-* Automated weekly/monthly reports delivered to your inbox
-* Track AI engagement trends over time
-* Share insights with your team
+
+== What's in LLMagnet Pro ==
+
+LLMagnet Pro is a separate plugin at [llmagnet.com](https://llmagnet.com/). Install it next to this one. This plugin stays fully functional without it. Pro adds:
+* **Schema** – Scan, generate, and publish JSON-LD so search engines and AI can read the page
+* **WebMCP** – The live in-page runtime so agents can use the site's tools, not only discover them
+* **Reports** – Scheduled email reports and alerts when AI traffic changes
+* **WooCommerce** – Catalog discovery for agents (no cart or checkout) and product-level AI analytics
+* **Images** – Image export in llms.txt, plus ALT text help
+* **One-click fixes** – Apply Agent Ready repairs from the audit instead of doing them by hand
 
 
 == How It Works ==
 
 1. **Install & Activate** – LLMagnet starts working immediately with guided onboarding
 2. **Configure Content** – Choose which post types to include
-3. **Auto-Generation** – llms.txt, llms-full.txt and Markdown files are created and maintained
+3. **Auto-Generation** – llms.txt and llms-full.txt are served dynamically at /llms.txt and /llms-full.txt; markdown at {permalink}.md
 4. **Track AI Visits** – See which bots discover your content
-5. **Follow Recommendations** – Get actionable suggestions to improve AI visibility
-6. **Optimize Products** – Improve visibility scores for better AI recommendations
-7. **Measure Revenue** – Connect AI traffic to actual conversions (WooCommerce)
+5. **Connect Google (optional)** – Link GA4 and Search Console to see AI referral traffic and search queries
+6. **Follow Recommendations** – Get actionable suggestions to improve AI visibility
 
 == SEO Plugin Compatibility ==
 
 LLMagnet works seamlessly alongside your existing SEO setup:
-* **Full RankMath Integration** – Respects noindex settings and SEO configurations
-* **Complete Yoast SEO Support** – Works with all Yoast meta settings
-* **Smart robots.txt Management** – Automatically registers llms.txt and llms-full.txt
-* **Elementor Editor Integration** – AI visibility scores and per-page schema available directly inside the Elementor editor
+* **Rank Math & Yoast SEO** – Excludes noindex posts from llms.txt, llms-full.txt, and markdown exports when those plugins mark content noindex
+* **Smart robots.txt Management** – Registers llms.txt (and llms-full.txt when generation is enabled)
+* **Elementor Editor Integration** – AI visibility scores in the Elementor editor. Per-page JSON-LD schema fields ship with LLMagnet Pro
 * No conflicts with your current SEO workflow
+
+== Agent Ready ==
+
+LLMagnet sets up the layer agents need to find, read, and use your site:
+* **Well-known discovery** – agent-card.json, agent-skills, mcp.json, security.txt, and the API catalog
+* **WebMCP** – `/.well-known/mcp.json` and agent skills so in-page agents can discover what the site can do
+* **Markdown endpoints** – Clean `{permalink}.md` for every public page
+* **robots.txt & IndexNow** – AI crawler rules, Content-Signal, and publish pings so engines recrawl faster
+* **Headers** – Link headers for llms.txt and the agent card; optional security headers and Open Graph fill
+* **Agent Ready audit** – A score with pass/warn/fail checks and suggested fixes
 
 == AIO / GEO / AEO Benefits ==
 
 * **AIO (AI Optimization)** – Structured content that AI models can parse accurately
 * **GEO (Generative Engine Optimization)** – Better representation in AI-generated answers
 * **AEO (Answer Engine Optimization)** – Increased chances of being cited as a source
-
-== Data & Privacy ==
-
-LLMagnet is designed to be privacy-first. **No data is sent to any external service unless you explicitly opt in.** This section describes exactly what data can leave your site, when, and how to control it.
-
-= Optional telemetry (opt-in, off by default) =
-
-During onboarding you are asked whether to share product data with us. If you choose "Continue without sharing" (or never answer), nothing is sent to the services below. Your choice is stored in the `llmagnet_telemetry_consent` option and can be changed at any time (re-run the onboarding wizard, update the option, or POST to the `llm-analytics/v1/privacy/settings` REST endpoint as an administrator).
-
-**Brevo (https://www.brevo.com - email/CRM service).** Only after opt-in, the plugin syncs the site owner as a contact in our Brevo account and sends a small number of lifecycle emails (a getting-started reminder, a notification when the first AI bot visit is detected, and a trial reminder). Data sent: WordPress admin email address, site name, site URL/domain, plugin version, onboarding completion status, the site's AI visibility score, and free-trial status. Sync happens shortly after opt-in and again when the site identity or plugin version changes. See Brevo's privacy policy: https://www.brevo.com/legal/privacypolicy/
-
-**Mixpanel (https://mixpanel.com - product analytics).** Only after opt-in, the plugin tracks how the **wp-admin dashboard of this plugin** is used (page views, button clicks such as "Generate Now", settings saves, onboarding progress, errors). Events run only on LLMagnet admin pages - never in your site visitors' browsers - and are identified by your site domain. Properties include: admin email, site URL, plugin and WordPress versions, site language, WooCommerce active yes/no, and plan/trial status. Data is sent to Mixpanel's EU endpoint (api-eu.mixpanel.com). See Mixpanel's privacy policy: https://mixpanel.com/legal/privacy-policy/
-
-= Visitor analytics stay on your server =
-
-AI bot visit logs (bot name, user-agent string, page path, timestamp) are stored locally in the `wp_llm_bot_visits` and `wp_llm_bot_page_clicks` database tables and are **never sent to any external service**. These tables log AI crawlers - not human visitors.
-
-**Data retention:** logs older than the configured retention window are pruned automatically by a daily background task. The window is controlled by the `llmagnet_data_retention_days` option (allowed values: 30, 90, 180, 365, or 0 to keep forever; default 365).
-
-= Attribution cookie (for your cookie policy) =
-
-To attribute conversions to AI platforms, the plugin sets one first-party cookie on site visitors - but **only** when a visitor lands with a `utm_source` URL parameter matching a known AI platform (ChatGPT/OpenAI, Gemini, Copilot, Perplexity, Claude, DeepSeek, Grok, Bing, Llama/Meta AI, Mistral). Regular visitors never receive it.
-
-* **Name:** `llmagnet_llm_attribution`
-* **Purpose:** ties an AI-referred visit to a later purchase (WooCommerce AI revenue funnel)
-* **Contents:** a random session ID (UUID), the detected AI platform name, the landing page path, `utm_medium`, `utm_campaign`, and a first-touch timestamp - no IP address and no personal identifiers
-* **Lifetime:** 7 days (filterable via `llmagnet_attribution_ttl_days`)
-* **Flags:** HttpOnly, SameSite=Lax, Secure on HTTPS sites
-
-A matching session row is stored locally in the `wp_llm_attribution_sessions` table; unconverted sessions are deleted automatically after twice the cookie lifetime. Attribution tracking can be disabled entirely by setting the `llmagnet_attribution_tracking` option to `0` (also available via the `llm-analytics/v1/privacy/settings` REST endpoint) or via the `llmagnet_attribution_tracking_enabled` filter.
-
-= WordPress privacy tools =
-
-LLMagnet registers a personal data **exporter and eraser** (Tools → Export/Erase Personal Data) for attribution session data. Sessions are matched to a person through the billing email of their WooCommerce orders; erasure deletes the session rows and detaches the session from order analytics.
 
 == Installation ==
 
@@ -178,47 +78,183 @@ LLMagnet registers a personal data **exporter and eraser** (Tools → Export/Era
 4. Configure your content settings and click **Generate Now**
 5. Verify at `https://your-site.com/llms.txt`
 
+== External services ==
+
+The services below run only after an administrator connects, enables, or opts in. None of them run for anonymous site visitors. Bot logos are bundled. Usage analytics, product emails, and the news feed are separate opt-ins, all off by default.
+
+= Google (Analytics 4 & Search Console) =
+
+Used after you connect Google from **Connections**, so the dashboard can read AI referral and Search Console metrics you already have. The plugin sends OAuth requests to `accounts.google.com` and read-only API calls to `googleapis.com` / `analyticsdata.googleapis.com` / `searchconsole.googleapis.com` (sessions, landing pages, clicks, queries). Tokens stay encrypted on your site. Terms: https://policies.google.com/terms · Privacy: https://policies.google.com/privacy
+
+= IndexNow (api.indexnow.org) =
+
+Used after you enable IndexNow on Agent Ready, and only if Rank Math, AIOSEO, or Yoast Premium is not already pinging. On publish, update, or unpublish of included content, the plugin sends your host name, verification key, and changed public URLs (up to 500) to https://api.indexnow.org/indexnow so Bing and other IndexNow engines can recrawl faster. No visitor, post, or personal data. Terms: https://www.indexnow.org/terms · Privacy: https://privacy.microsoft.com/en-us/privacystatement · Engines: https://www.indexnow.org/
+
+= Agent Skills (schemas.agentskills.io) =
+
+Used after you enable Agent Skills discovery. The plugin serves `/.well-known/agent-skills/index.json` from your site and writes the public schema URL schemas.agentskills.io/discovery/0.2.0/schema.json into that file. Nothing is fetched from or sent to schemas.agentskills.io.
+
+= LLMagnet API (api.llmagnet.com) =
+
+Used for hosted Google OAuth (site URL, redirect URL, one-time tickets, and refresh tokens) and, after email opt-in, lifecycle contact/events. Production host is api.llmagnet.com; Google routes may fall back to llmagnet-api-server.vercel.app. Both are operated by LLMagnet. Terms: https://llmagnet.com/terms/ · Privacy: https://llmagnet.com/privacy-policy/ · Cookies: https://llmagnet.com/cookie-policy/
+
+= LLMagnet account (app.llmagnet.com) =
+
+Used only after an administrator connects the site to an LLMagnet account: by pasting a connection code under Bot Analytics → LLMagnet account, or by approving the setup from that LLMagnet account with their WordPress login. From then on, when a known AI bot or search crawler requests a page (matched by user agent: GPTBot, ClaudeBot, PerplexityBot, Googlebot, bingbot and similar), the plugin queues that request and sends it in batches, about a minute later, to https://app.llmagnet.com/api/ingest/bot-logs/ so the account can show which AI bots read the site. Sent per bot request: the time, the bot's user agent, the page path without its query string, the response status, and the bot's IP address, which LLMagnet uses to check the bot is real and then discards. Sent with each batch: the site's own host name (its domain), so the account knows which site the paths belong to. Each batch is signed with the connection's key, stored encrypted in the site's database. Requests from ordinary visitors are never queued or sent. Disconnect deletes the key and anything still waiting to be sent. Terms: https://llmagnet.com/terms/ · Privacy: https://llmagnet.com/privacy-policy/
+
+= Brevo (via api.llmagnet.com) =
+
+Used after email opt-in (`llmagnet_email_consent`) for product lifecycle emails. The plugin posts admin email, site name, site URL, plugin version, onboarding status, and visibility score to api.llmagnet.com/lifecycle/* — never to api.brevo.com, and no Brevo key is shipped. Turning consent off sends an unsubscribe. Terms: https://www.brevo.com/legal/termsofuse/ · Privacy: https://www.brevo.com/legal/privacypolicy/
+
+= Mixpanel =
+
+Used after telemetry opt-in for in-plugin admin usage (page views, clicks, onboarding) plus plugin/WordPress versions, site language, and WooCommerce yes/no, identified by domain. Admin email and site URL are not sent. Session replay and autocapture are off. EU endpoint: api-eu.mixpanel.com. Terms: https://mixpanel.com/legal/terms-of-use/ · Privacy: https://mixpanel.com/legal/privacy-policy/
+
+= LLMagnet news feed (llmagnet-wp-news.vercel.app) =
+
+Used after news-feed opt-in (`llmagnet_news_feed_consent`) to load product news/promo JSON for administrators only. A generic GET with `User-Agent: LLMagnet/{version}` — no site URL, email, or identifiers. Images may load from `*.public.blob.vercel-storage.com` on LLMagnet admin screens. Turn off under System Information → Privacy & Data. Terms: https://llmagnet.com/terms/ · Privacy: https://llmagnet.com/privacy-policy/
+
+= Feedback =
+
+Used only when an administrator submits the in-plugin form. `wp_mail` sends the message to support@llmagnet.com; if diagnostics are enabled, also site URL, WordPress/PHP versions, user login/roles, active plugins, and table prefix.
+
+= Data on your server =
+
+AI bot logs (bot name, user-agent, path, timestamp) stay in `wp_llm_bot_visits` and `wp_llm_bot_page_clicks` and are never sent externally. Retention is `llmagnet_data_retention_days` (30, 90, 180, 365, or 0 = keep; default 365). This plugin does not set visitor cookies.
+
 == Frequently Asked Questions ==
 
 = What is llms.txt? =
 `llms.txt` is an emerging standard (like robots.txt for search engines) that helps AI models understand your site structure and content.
 
 = Will this slow down my site? =
-No. All file generation happens in the background with zero front-end impact.
+No. Documents are built when requested and cached. There is no extra work on the public page for visitors.
 
 = Which AI bots can LLMagnet detect? =
-ChatGPT, Claude, Perplexity, Gemini, Grok, Bing AI, Mistral, DeepSeek, Llama, and more.
+ChatGPT, Claude, Perplexity, Gemini, Grok, Bing AI, Mistral, DeepSeek, Llama, and more — 25 bots in total. All of them are detected, logged, and reported by name.
+
+= How many pages does the free version list? =
+All of them. The Pages screen lists every page that received AI bot traffic in the selected window.
 
 = Does LLMagnet work with the WordPress Abilities API / MCP? =
 Yes. On WordPress 6.9+ LLMagnet registers its analytics and llms.txt tools as WordPress abilities (under the `llmagnet` category). Install the official MCP Adapter plugin to let AI assistants like Claude securely query your AI SEO data using an Application Password. On older WordPress versions the plugin works normally; abilities are simply unavailable.
 
 = Do I need WooCommerce? =
-No. Core features work on any WordPress site. WooCommerce analytics are available for Plus and Enterprise plans.
+No. Core features work on any WordPress site. WooCommerce commerce analytics and UCP catalog discovery are part of the separate LLMagnet Pro add-on and also need WooCommerce to be active.
 
-= How is the Product Visibility Score calculated? =
-It combines Bot Visibility (70%) – how often AI bots visit your product – with Content Quality (30%) – descriptions, tags, categories, and image ALT texts.
+= How is the site Visibility Score calculated? =
+It scores published content for AI crawler readiness (headings, meta description, length, image ALT coverage, and related checks). WooCommerce product visibility scores are part of the separate LLMagnet Pro add-on.
 
 = Which languages does the admin interface support? =
 LLMagnet ships bundled translations for the plugin admin dashboard (menus, settings screens, React admin UI, and related notices). Supported locales: **Hebrew** (`he_IL`), **Arabic** (`ar`), and **Spanish (Spain)** (`es_ES`). Set your site language under **Settings → General → Site Language**; WordPress loads the matching translation files automatically. Brand names (LLMagnet) and technical terms (llms.txt, MCP, JSON-LD, product names, and similar) are kept in English. Additional languages can be contributed via the WordPress.org translation project or by adding custom `.mo` and `.json` files to the plugin's `languages/` folder.
 
 = Does the plugin support WordPress multisite? =
 
-No. LLMagnet AI SEO Optimizer is a single-site plugin. It writes llms.txt,
-llms-full.txt, and the llms-docs/ Markdown files to the site root directory,
-which on a multisite network would be shared by every subsite - each subsite
-would overwrite the others' files. To prevent this, the plugin refuses to
-activate on multisite installations and shows an explanatory message instead.
-Please use it on a standalone (single-site) WordPress installation.
+Yes. llms.txt, llms-full.txt, and markdown are served by WordPress for each site. The plugin does not write those files into a shared site root.
+
+= Why is there no physical llms.txt file in my site root? =
+
+LLMagnet serves `/llms.txt` and `/llms-full.txt` through WordPress. Markdown is served at `{permalink}.md`. A physical `llms.txt` already in the site root, including one written by another plugin, is left in place and is what the web server serves. Older versions of this plugin remove files they created, once, during upgrade.
 
 == Screenshots ==
 
-1. Analytics Dashboard with AI bot traffic visualization
-2. WooCommerce Products Analytics with visibility scores
-3. Product Optimization Drawer
-4. AI Revenue Funnel tracking
-5. Email Reports configuration
+1. Analytics dashboard with AI bot traffic visualization
+2. Pages list with AI-readiness scores
+3. Agent-Ready toggles (off by default)
+4. Google Analytics 4 and Search Console connections
+5. Onboarding and llms.txt generation
 
 == Changelog ==
+
+= 3.7.1 =
+* A site connected to an LLMagnet account now sends its own host name (its domain) with each report, so the account can tell which site the reported paths are on. Nothing else about what is reported changes. See External services.
+
+= 3.7.0 =
+* New, optional: connect the site to an LLMagnet account under Bot Analytics → LLMagnet account, to see the site's AI bot visits in that account as well. Nothing is sent until an administrator connects the site.
+* Once connected, the plugin reports each request from a known AI bot or search crawler to app.llmagnet.com: time, user agent, page path without its query string, response status, and the bot's IP address. Requests from ordinary visitors are not reported. See External services.
+* The connection key is stored encrypted. Disconnect deletes the key and any reports still waiting to be sent. Uninstalling removes the queue table and the connection settings.
+* The card says when the site serves cached pages, because a request answered from a page cache does not reach WordPress and cannot be counted.
+
+= 3.6.0 =
+* llms.txt and llms-full.txt are served by WordPress at /llms.txt and /llms-full.txt. Markdown is served at each public permalink with a .md suffix. The plugin no longer writes those files into the site root.
+* llms-full.txt is part of this plugin. Turn it on from LLMs.txt.
+* Removed the in-admin account, pricing, and add-on screens from this build.
+* Multisite can be activated. Each site is served its own documents.
+* Admin bundles include a source comment. Human-readable React source remains under src/.
+* Hardening: request values from the web server are sanitized before use.
+* Reports: the Reports screen is not part of this plugin. Scheduled email reports are registered by LLMagnet Pro. PDF download of bot and page analytics stays on those screens.
+
+= 3.5.3 =
+* Security: lifecycle contact and event posts go to api.llmagnet.com only after telemetry opt-in; this plugin no longer fetches or stores a vendor Brevo key
+* Privacy: malformed retention values can no longer become 0 (keep forever)
+* Commerce: WooCommerce conversion tracking and the attribution cookie live only in the LLMagnet Pro add-on
+* Agent Ready: toggle and auto fixes that this plugin owns run here; llms-full.txt and schema stay as manual guidance
+* Reports: scheduled email settings live in Pro; PDF download stays in this plugin
+* Admin: trial promotion is removed from the WordPress.org build; bot logos ship as plugin assets (generic agents use the bundled AI mark)
+* Privacy: news and promo feeds stay off until an administrator approves loading them from the external source
+* Docs: Pro extras are listed only under What's in LLMagnet Pro; feedback goes to support@llmagnet.com
+
+= 3.5.2 =
+* Analytics: the free plugin now reports every detected AI bot by name and lists every page with AI traffic — the previous free-plan reporting limits (3 named bots, top 5 pages) are removed entirely
+* Exports: any public post type can be included in llms.txt and markdown exports on the free plan
+* UI: locked-looking upgrade controls replaced with clearly-labelled promotional notices for the separate Pro add-on
+* Copy: trial and Pro notices mention only add-on features (llms-full.txt, schema JSON-LD, scheduled reports) — not analytics
+* License: the in-plugin license screen lives in the Pro add-on; the free plugin no longer registers it
+* Agent Ready: the one-click fix REST route is registered by Pro only; the get_agent_readiness MCP tool is available on every plan
+* MCP: send_report_email, product AI stats, and the AI revenue funnel are registered by the Pro add-on only
+* Privacy: news/promo feed requests use a generic plugin user-agent (no site URL); admin-screen feed loads are documented
+* Trial: the first licensing notice uses the default 24-hour delay
+* Privacy: onboarding telemetry is an explicit choice — Share usage data or Continue without sharing — and stays off unless you opt in
+* Docs: added IndexNow and LLMagnet Terms of Use to External services; removed a stale repository link from the Source code section
+* Source: the human-readable TypeScript/React source (`src/`) and build tooling now ship inside the plugin
+
+= 3.5.0 =
+* Paid features now live in a licensed Pro runtime instead of being gated inside the free build. See **What's in LLMagnet Pro** for the full split
+* Free keeps: llms.txt, markdown exports, full bot analytics for all 25 crawlers, visibility score, agent-readiness audit, GA4 + Search Console, MCP read co-pilot, Elementor integration
+* Pro adds: llms-full.txt, images and ALT text in exports, Schema JSON-LD scan/generate/publish, WebMCP, one-click audit fixes, scheduled reports and event alerts
+* Plus adds: WooCommerce commerce analytics, UCP catalog discovery, and commerce schema
+* Detection and logging remain uncapped on every plan, so your existing bot history stays complete when you upgrade — nothing is held back on the free plan
+* Screens for Pro features show a promotional panel instead of blurred or placeholder data
+
+= 3.4.8 =
+* WordPress.org compliance: all local features (llms-full.txt, agent-readiness, one-click fixes, commerce analytics, UCP, email reports) are fully available without a paid license gate
+* Privacy: Brevo API key provisioning no longer runs on activation or init — only after explicit telemetry opt-in
+* Privacy: “Powered by LLMagnet” credit in report emails is opt-in and off by default
+* Assets: Chart.js and fonts are bundled locally; removed remote CDN and Fontshare loads
+* Admin: dashboard widget no longer loads the full React stylesheet on wp-admin/index.php (prevents admin layout bleed)
+* Docs: added Source code and External services sections to readme.txt
+* Maintenance: bundled libraries updated
+
+= 3.4.7 =
+* New: Connections — sign in with Google Analytics 4 and Search Console, pick a property, and see live traffic plus search queries
+* New: Never visited filter on Pages and Products — find published content AI bots have not visited in the last 7, 30, or 90 days
+* New: UCP catalog discovery (Plus/Ultra + WooCommerce) — agents can search and look up products; no cart, checkout, or payments
+* Fix: noindex posts stay out of llms.txt, llms-full.txt, llms-docs, and MCP markdown (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework)
+* Fix: Connections no longer hangs after Google sign-in; pick a property from a searchable list, and disconnect anytime
+* Tweak: Enterprise plan is now called Ultra
+* Tweak: lifecycle emails and product analytics stay off until you opt in to sharing
+
+= 3.4.6 =
+* Fix: transction email not set
+
+
+= 3.4.5 =
+* New: the Overview visibility score now explains how it is calculated. Open the breakdown to see crawl frequency, bot quality, traffic volume, page health, and content quality — each with its weight and a short explanation. The score card can also switch between the circular gauge and a radar chart of the same criteria
+* New: MCP connect guides for OpenClaw, NanoClaw, and Hermes, with copy-paste config and an agent prompt that can install the server for you
+* Fix: recommendations in the WordPress editor sidebar and pre-publish checklist now show the real message text instead of blank or broken items
+
+= 3.4.4 =
+* Security: password-protected posts could be exposed through the generated exports. The per-page `.md` endpoint and the MCP content tools already refused protected content, but llms.txt, llms-full.txt and the `/llms-docs/` markdown files did not — so a protected post's full body could be written to a publicly readable file. All export queries now exclude password-protected content, the writers refuse it individually, and protecting or unpublishing a post immediately deletes the markdown file it had already exported instead of leaving it until the next daily run
+* New: the markdown alternate is now advertised in structured data even when an SEO plugin owns JSON-LD. The `.md` URL is injected as an `encoding` / `MediaObject` field into Yoast SEO's own Article/WebPage schema piece, or into Rank Math's graph, rather than LLMagnet standing down and contributing nothing. Falls back to LLMagnet's own graph, or a minimal standalone block, when neither is present
+* New: Agent Skills discovery now follows the published spec (draft v0.2.0). The index is served at `/.well-known/agent-skills/index.json` with a `$schema` identifier and a SHA-256 digest per skill, alongside a real `SKILL.md` artifact that teaches agents how to read the site as markdown. The digest and the served file are computed from the same source, so they cannot drift apart. The previous `/.well-known/agent-skills` path keeps working and returns the same index
+* New: `/llms.txt` and `/llms-full.txt` are now served by WordPress when the physical files are missing, so they work on hosts where the web root is not writable. An existing file always takes precedence
+* Fix: the `Content-Signal` directive in robots.txt was emitted after a blank line, which ends a record — so it belonged to no user-agent group and parsers could ignore it. It is now emitted inside each AI crawler group
+* Fix: the `Link` response headers advertise `/.well-known/api-catalog` and the Agent Skills index, both of which were already being served but never announced
+* Improvement: markdown front matter now includes the content type and a self-referencing `markdown_url`
+
+= 3.4.3 =
+* Bug fix: fix the Schema JSON-LD for FAQs
+* New: bundled admin translations for French (fr_FR), German (de_DE), Italian (it_IT), Japanese (ja), and Chinese (Simplified, zh_CN)
 
 = 3.4.1 =
 * Bug fix: admin pages (Pages, LLMs.txt, and other lazy-loaded screens) could fail after upgrading with a React "useState" error when the browser served stale JavaScript from cache
@@ -266,7 +302,7 @@ Please use it on a standalone (single-site) WordPress installation.
 * Smart suggestions for meeting AI crawler standards
 
 = 3.1.4 =
-* WooCommerce Commerce Analytics (Plus & Enterprise)
+* WooCommerce Commerce Analytics (Plus & Ultra)
 * Product Visibility Score with optimization recommendations
 * AI Revenue Funnel tracking
 * Product Optimization Drawer with tag autocomplete
@@ -297,6 +333,24 @@ Please use it on a standalone (single-site) WordPress installation.
 * Initial release
 
 == Upgrade Notice ==
+
+= 3.7.1 =
+For sites connected to an LLMagnet account: reports now include the site's host name. No change for sites that are not connected.
+
+= 3.7.0 =
+Adds an optional connection to an LLMagnet account for AI bot visits. Nothing changes and nothing is sent unless an administrator connects the site.
+
+= 3.6.0 =
+llms.txt and llms-full.txt are now served by WordPress instead of being written into the site root. llms-full.txt is included in this plugin. Account and pricing screens are no longer part of this build.
+
+= 3.5.3 =
+WooCommerce conversion tracking and scheduled-report settings are no longer in this plugin; they ship with the separate LLMagnet Pro plugin. Toggle and auto Agent Ready fixes stay available here.
+
+= 3.5.2 =
+Free analytics now report every AI bot by name and list every page with AI traffic; any public post type can be exported. Recommended for all users.
+
+= 3.5.0 =
+Paid features move into a licensed Pro runtime. Free functionality is unchanged and your bot history is kept in full — all 25 crawlers are still detected and logged on every plan.
 
 = 3.4.1 =
 Bug fix release: resolves admin screens failing after upgrade due to cached JavaScript. Hard-refresh your browser (Ctrl+Shift+R) if any page still shows an error.

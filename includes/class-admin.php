@@ -14,9 +14,12 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 // Require WooCommerce class for is_active() check
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
-require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-local-plan.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-admin-wp-helper.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-settings-sanitizer.php';
 
@@ -70,52 +73,6 @@ class Admin {
 
         // Add admin notices
         add_action('admin_notices', [$this, 'admin_notices']);
-
-        // "Start Free Trial" entry in the WP admin menu (free plan only).
-        add_action('admin_menu', [$this, 'add_trial_menu_item'], 999);
-        add_action('admin_head', [$this, 'trial_menu_item_styles']);
-    }
-
-    /**
-     * Add a direct "Start Free Trial" link to the plugin's WP admin submenu.
-     *
-     * Only shown while the site is eligible for a trial (free plan, not in
-     * trial, not paying, trial never utilized).
-     *
-     * @return void
-     */
-    public function add_trial_menu_item() {
-        if (!Admin_WP_Helper::is_trial_promo_eligible()) {
-            return;
-        }
-
-        global $submenu;
-        if (!isset($submenu['llmagnet-ai-seo-optimizer'])) {
-            return;
-        }
-
-        // Plain link submenu entry (no page callback needed).
-        $submenu['llmagnet-ai-seo-optimizer'][] = [ // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-            '<span class="llmagnet-trial-menu-item">&#127881; ' . esc_html__('Start Free Trial', 'llmagnet-llm-txt-generator') . '</span>',
-            'manage_options',
-            esc_url(Admin_WP_Helper::trial_url()),
-        ];
-    }
-
-    /**
-     * Highlight the Start Free Trial submenu item.
-     *
-     * @return void
-     */
-    public function trial_menu_item_styles() {
-        if (!Admin_WP_Helper::is_trial_promo_eligible()) {
-            return;
-        }
-        echo '<style>
-            #adminmenu .llmagnet-trial-menu-item { color: #6BE59E; font-weight: 600; }
-            #adminmenu li:hover .llmagnet-trial-menu-item,
-            #adminmenu li.current .llmagnet-trial-menu-item { color: #8ff5b8; }
-        </style>';
     }
 
     /**
@@ -124,129 +81,50 @@ class Admin {
      * @return void
      */
     public function add_settings_page() {
-        // Get SVG icon
-        $icon_svg = $this->get_menu_icon();
-        
-        // Add main menu page
-        add_menu_page(
-            esc_html__('LLMagnet AI SEO', 'llmagnet-llm-txt-generator'), // Page title
-            esc_html__('LLMagnet', 'llmagnet-llm-txt-generator'),        // Menu title
-            'manage_options',                                             // Capability
-            'llmagnet-ai-seo-optimizer',                                 // Menu slug
-            [$this, 'render_main_page'],                                // Callback
-            $icon_svg,                                                   // Icon
-            26                                                           // Position (below Comments=25)
+        Admin_WP_Helper::register_admin_menus(
+            [ $this, 'render_admin_page' ],
+            $this->get_menu_icon(),
+            26
         );
-        
-        // Add submenu pages
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__('Dashboard', 'llmagnet-llm-txt-generator'),      // Page title
-            esc_html__('Dashboard', 'llmagnet-llm-txt-generator'),      // Menu title
-            'manage_options',                                            // Capability
-            'llmagnet-ai-seo-optimizer',                                // Menu slug (same as parent for main page)
-            [$this, 'render_main_page']                                 // Callback
-        );
-        
-        // Analytics page removed - functionality integrated into main dashboard
-        
-        // Pages analytics page
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__('Pages', 'llmagnet-llm-txt-generator'),          // Page title
-            esc_html__('Pages', 'llmagnet-llm-txt-generator'),          // Menu title
-            'manage_options',                                            // Capability
-            'llmagnet-ai-seo-pages',                                    // Menu slug
-            [$this, 'render_pages_page']                                // Callback
-        );
-        
-        // Bot Analytics page
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__('Bot Analytics', 'llmagnet-llm-txt-generator'), // Page title
-            esc_html__('Bot Analytics', 'llmagnet-llm-txt-generator'), // Menu title
-            'manage_options',                                            // Capability
-            'llmagnet-ai-seo-bot-analytics',                           // Menu slug
-            [$this, 'render_bot_analytics_page']                       // Callback
-        );
-        
-        // Products page (WooCommerce only)
-        // Use direct plugin check since admin_menu runs early
-        $active_plugins = get_option('active_plugins', []);
-        $is_woo_active = in_array('woocommerce/woocommerce.php', $active_plugins) || class_exists('WooCommerce');
-        if ($is_woo_active) {
-            add_submenu_page(
-                'llmagnet-ai-seo-optimizer',                                // Parent slug
-                esc_html__('Products', 'llmagnet-llm-txt-generator'),       // Page title
-                esc_html__('Products', 'llmagnet-llm-txt-generator'),       // Menu title
-                'manage_options',                                            // Capability
-                'llmagnet-ai-seo-products',                                 // Menu slug
-                [$this, 'render_products_page']                             // Callback
-            );
+    }
+
+    /**
+     * Dispatch a registry page to its render method.
+     *
+     * @param array<string, mixed> $page Page definition from Admin_WP_Helper.
+     * @return void
+     */
+    public function render_admin_page( array $page ) {
+        $slug = isset( $page['slug'] ) ? (string) $page['slug'] : '';
+
+        switch ( $slug ) {
+            case 'llmagnet-ai-seo-pages':
+                $this->render_pages_page();
+                return;
+            case 'llmagnet-ai-seo-bot-analytics':
+                $this->render_bot_analytics_page();
+                return;
+            case 'llmagnet-ai-seo-connections':
+                $this->render_connections_page();
+                return;
+            case 'llmagnet-ai-seo-reports':
+                $this->render_reports_page();
+                return;
+            case 'llmagnet-ai-seo-content-settings':
+                $this->render_content_settings_page();
+                return;
+            case 'llmagnet-ai-seo-agent-ready':
+                $this->render_agent_ready_page();
+                return;
+            case 'llmagnet-ai-seo-mcp':
+                $this->render_mcp_page();
+                return;
+            case 'llmagnet-ai-seo-system-information':
+                $this->render_system_information_page();
+                return;
+            default:
+                $this->render_main_page();
         }
-        
-        // Reports page
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__('Reports', 'llmagnet-llm-txt-generator'),        // Page title
-            esc_html__('Reports', 'llmagnet-llm-txt-generator'),        // Menu title
-            'manage_options',                                            // Capability
-            'llmagnet-ai-seo-reports',                                  // Menu slug
-            [$this, 'render_reports_page']                              // Callback
-        );
-        
-        // LLMs.txt page
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__('LLMs.txt', 'llmagnet-llm-txt-generator'),       // Page title
-            esc_html__('LLMs.txt', 'llmagnet-llm-txt-generator'),       // Menu title
-            'manage_options',                                            // Capability
-            'llmagnet-ai-seo-content-settings',                        // Menu slug
-            [$this, 'render_content_settings_page']                     // Callback
-        );
-
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',
-            esc_html__( 'Schema JSON-LD', 'llmagnet-llm-txt-generator' ),
-            esc_html__( 'Schema JSON-LD', 'llmagnet-llm-txt-generator' ),
-            'manage_options',
-            'llmagnet-ai-seo-schema-jsonld',
-            [ $this, 'render_schema_jsonld_page' ]
-        );
-
-        // Agent Ready page (agent-readiness Phase 0.3 stub)
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',                                    // Parent slug
-            esc_html__( 'Agent Ready', 'llmagnet-llm-txt-generator' ),      // Page title
-            esc_html__( 'Agent Ready', 'llmagnet-llm-txt-generator' ),      // Menu title
-            'manage_options',                                                // Capability
-            'llmagnet-ai-seo-agent-ready',                                  // Menu slug
-            [ $this, 'render_agent_ready_page' ]                            // Callback
-        );
-
-        // MCP & AI page (mcp-ai-spec §6.1, Phase E Lane E2)
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__( 'MCP & AI', 'llmagnet-llm-txt-generator' ),     // Page title
-            esc_html__( 'MCP & AI', 'llmagnet-llm-txt-generator' ),     // Menu title
-            'manage_options',                                            // Capability
-            'llmagnet-ai-seo-mcp',                                      // Menu slug
-            [ $this, 'render_mcp_page' ]                                // Callback
-        );
-
-        // Overview page removed - now integrated as main dashboard
-        
-        // Settings page
-        add_submenu_page(
-            'llmagnet-ai-seo-optimizer',                                // Parent slug
-            esc_html__('Settings', 'llmagnet-llm-txt-generator'), // Page title
-            esc_html__('Settings', 'llmagnet-llm-txt-generator'), // Menu title
-            'manage_options',                                            // Capability
-            'llmagnet-ai-seo-system-information',                      // Menu slug
-            [$this, 'render_system_information_page']                    // Callback
-        );
-        
-        // Settings page removed - all functionality moved to main dashboard
     }
 
     /**
@@ -281,8 +159,12 @@ class Admin {
      */
     public function handle_form_submissions() {
         // Handle generate now button from dashboard
-        if (isset($_POST['action']) && $_POST['action'] === 'generate_now' && 
-            isset($_POST['llmagnet_nonce']) && 
+        $posted_action = '';
+        if ( isset( $_POST['action'] ) && is_scalar( $_POST['action'] ) ) {
+            $posted_action = sanitize_key( wp_unslash( $_POST['action'] ) );
+        }
+        if ('generate_now' === $posted_action &&
+            isset($_POST['llmagnet_nonce']) &&
             wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['llmagnet_nonce'])), 'llmagnet_generate_now')) {
             
             if (current_user_can('manage_options')) {
@@ -297,7 +179,7 @@ class Admin {
                 } else {
                     add_action('admin_notices', function() {
                         echo '<div class="notice notice-error is-dismissible"><p>';
-                        echo esc_html__('Error generating LLMS.txt. Please check server permissions.', 'llmagnet-llm-txt-generator');
+                        echo esc_html__('Error generating LLMS.txt. Please try again.', 'llmagnet-llm-txt-generator');
                         echo '</p></div>';
                     });
                 }
@@ -453,6 +335,44 @@ class Admin {
             </div>
             <span class="screen-reader-text"><?php esc_html_e('Loading…', 'llmagnet-llm-txt-generator'); ?></span>
         </div>
+        <script>
+        (function () {
+            var rootId = <?php echo wp_json_encode( $container_id ); ?>;
+            var deadline = Date.now() + 8000;
+            function stillPlaceholder() {
+                var root = document.getElementById(rootId);
+                return !!(root && root.querySelector('.lrs-body'));
+            }
+            function showShellFailure(reason) {
+                var root = document.getElementById(rootId);
+                if (!root || !stillPlaceholder()) {
+                    return;
+                }
+                console.error('[LLMagnet] Admin shell failed to mount:', reason);
+                root.innerHTML =
+                    '<div class="wrap" style="padding:24px;max-width:640px">' +
+                    '<p style="margin:0 0 12px;color:#b91c1c;font-weight:600;">' +
+                    <?php echo wp_json_encode( __( 'LLMagnet admin UI failed to load.', 'llmagnet-llm-txt-generator' ) ); ?> +
+                    '</p>' +
+                    '<p style="margin:0 0 16px;color:#374151;font-size:14px;">' +
+                    reason +
+                    '</p>' +
+                    '<button type="button" onclick="location.reload()" style="cursor:pointer;padding:8px 14px;border-radius:6px;border:1px solid #d1d5db;background:#fff;">' +
+                    <?php echo wp_json_encode( __( 'Reload page', 'llmagnet-llm-txt-generator' ) ); ?> +
+                    '</button></div>';
+            }
+            window.addEventListener('llmagnet:admin-shell-mounted', function () {
+                deadline = 0;
+            });
+            setTimeout(function () {
+                if (deadline && stillPlaceholder()) {
+                    showShellFailure(
+                        <?php echo wp_json_encode( __( 'The React admin shell script did not start. Check the browser console and that plugin JS assets loaded.', 'llmagnet-llm-txt-generator' ) ); ?>
+                    );
+                }
+            }, 8000);
+        })();
+        </script>
         <?php
     }
 
@@ -512,7 +432,7 @@ class Admin {
         
         // Handle robots_txt_inject as a separate option
         if ( isset( $settings['robots_txt_inject'] ) ) {
-            update_option( 'llmagnet_robots_txt_inject', (bool) $settings['robots_txt_inject'] );
+            update_option( 'llmagnet_robots_txt_inject', llmagnet_sanitize_bool( $settings['robots_txt_inject'] ) );
         }
 
         // Sanitize and save settings
@@ -536,9 +456,13 @@ class Admin {
      * @return void
      */
     public function admin_notices() {
-        // Show llms-full.txt file size warning
+        $current_screen = get_current_screen();
+        $on_plugin_screen = $current_screen && ! empty( $current_screen->id )
+            && false !== strpos( (string) $current_screen->id, 'llmagnet-ai-seo' );
+
+        // Show llms-full.txt file size warning only on LLMagnet screens (guideline 11).
         $llms_full_size_warning = get_option('llmagnet_llms_full_size_warning', null);
-        if ($llms_full_size_warning) {
+        if ($llms_full_size_warning && $on_plugin_screen) {
             ?>
             <div class="notice notice-warning is-dismissible">
                 <p>
@@ -554,22 +478,24 @@ class Admin {
             <?php
         }
 
-        // Check if root directory is writable and we're on the settings page
-        $current_screen = get_current_screen();
-        if (!$this->generator->is_root_writable() && $current_screen && 'settings_page_llmagnet-ai-seo-optimizer' === $current_screen->id) {
+        // llms.txt coexistence (SEOPress PRO / Yoast / Rank Math / AIOSEO):
+        // when another SEO plugin's llms.txt feature is enabled, LLMagnet
+        // stands down (no physical file writes, no virtual endpoint) so the
+        // two plugins never fight over /llms.txt. Tell the admin who owns it,
+        // on our own screens only.
+        if ($current_screen && false !== strpos((string) $current_screen->id, 'llmagnet')
+            && class_exists(__NAMESPACE__ . '\\Seo_Plugin_Detector')
+            && Seo_Plugin_Detector::owns_llms_txt()) {
+            $owner = Seo_Plugin_Detector::get_llms_txt_owner_label();
             ?>
-            <div class="notice notice-error">
+            <div class="notice notice-info">
                 <p>
-                    <?php 
-                    echo wp_kses(
-                        sprintf(
-                            /* translators: %s: WordPress root directory path */
-                            __('LLMS.txt Generator cannot write to your WordPress root directory (%s). Please check file permissions.', 'llmagnet-llm-txt-generator'),
-                            '<code>' . esc_html($this->generator->get_root_path()) . '</code>'
-                        ),
-                        [
-                            'code' => [],
-                        ]
+                    <?php
+                    printf(
+                        /* translators: 1: name of the SEO plugin that owns llms.txt (e.g. SEOPress), 2: same plugin name */
+                        esc_html__('%1$s is managing your llms.txt file, so LLMagnet is not generating llms.txt or llms-full.txt to avoid serving conflicting content at the same URL. To let LLMagnet manage llms.txt instead, disable the llms.txt feature in %2$s.', 'llmagnet-llm-txt-generator'),
+                        esc_html($owner ?? __('Another SEO plugin', 'llmagnet-llm-txt-generator')),
+                        esc_html($owner ?? __('that plugin', 'llmagnet-llm-txt-generator'))
                     );
                     ?>
                 </p>
@@ -720,6 +646,22 @@ class Admin {
     }
 
     /**
+     * Render UCP / Agent commerce page
+     *
+     * @return void
+     */
+    public function render_ucp_page() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        ?>
+        <div class="llmagnet-ucp-container">
+            <?php $this->render_react_app_mount_placeholder( 'llms-admin-shell-root' ); ?>
+        </div>
+        <?php
+    }
+
+    /**
      * Render MCP & AI page
      *
      * @return void
@@ -730,6 +672,22 @@ class Admin {
         }
         ?>
         <div class="llmagnet-mcp-container">
+            <?php $this->render_react_app_mount_placeholder( 'llms-admin-shell-root' ); ?>
+        </div>
+        <?php
+    }
+
+    /**
+     * Render Connections page (GA4 + Search Console).
+     *
+     * @return void
+     */
+    public function render_connections_page() {
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+        ?>
+        <div class="llmagnet-connections-container">
             <?php $this->render_react_app_mount_placeholder( 'llms-admin-shell-root' ); ?>
         </div>
         <?php

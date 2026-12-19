@@ -14,6 +14,10 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 // Canonical bot/crawler definitions shared with Analytics
 if (!class_exists('LLMagnet_AI_SEO_Optimizer\\Bot_Registry')) {
     require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-bot-registry.php';
@@ -352,12 +356,13 @@ class Visibility_Score {
      */
     public function maybe_calculate_score_on_dashboard() {
         // Check if we're on the plugin dashboard
-        if (!isset($_GET['page']) || strpos($_GET['page'], 'llmagnet-ai-seo') === false) {
+        $page = llmagnet_query_arg( 'page' );
+        if ( '' === $page || strpos( $page, 'llmagnet-ai-seo' ) === false ) {
             return;
         }
-        
+
         // Only calculate on main dashboard page
-        if ($_GET['page'] !== 'llmagnet-ai-seo-optimizer') {
+        if ( 'llmagnet-ai-seo-optimizer' !== $page ) {
             return;
         }
         
@@ -765,6 +770,11 @@ class Visibility_Score {
     public function classify_url_type($url) {
         $path = strtolower(strtok($url, '?'));
         
+        $content_path = wp_parse_url( content_url(), PHP_URL_PATH );
+        if ( ! is_string( $content_path ) || '' === $content_path ) {
+            $content_path = '/wp-content';
+        }
+
         // Technical patterns
         $technical_patterns = [
             '/wp-admin',
@@ -775,7 +785,7 @@ class Visibility_Score {
             '/sitemap',
             '/robots.txt',
             '/xmlrpc.php',
-            '/wp-content',
+            $content_path,
             '/wp-includes',
             '/tag/',
             '/category/',

@@ -1,11 +1,11 @@
 <?php
 /**
- * Post-upgrade admin notice prompting a browser cache refresh.
+ * Admin notice prompting a browser cache refresh after a plugin update.
  *
  * After a plugin update, stale lazy-loaded JS chunks (pages.js,
  * content-settings.js, …) can leave the admin shell running two React
  * copies. The build now appends ?ver= to those imports; this notice
- * nudges admins to hard-refresh once after upgrading.
+ * nudges admins to hard-refresh once after an update.
  *
  * @package LLMagnet_AI_SEO_Optimizer
  */
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Detect plugin upgrades and show a dismissible cache-refresh notice.
+ * Detect a plugin update and show a dismissible cache-refresh notice.
  */
 class Upgrade_Notice {
 
@@ -47,42 +47,16 @@ class Upgrade_Notice {
 	 * @return void
 	 */
 	public function init() {
-		add_action( 'upgrader_process_complete', [ $this, 'on_upgrader_complete' ], 10, 2 );
 		add_action( 'admin_init', [ $this, 'sync_installed_version' ], 5 );
 		add_action( 'admin_init', [ $this, 'maybe_dismiss_notice' ] );
+		add_action( 'wp_ajax_llmagnet_dismiss_cache_notice', [ $this, 'ajax_dismiss_notice' ] );
 		if ( is_admin() ) {
 			add_action( 'admin_notices', [ $this, 'maybe_render_notice' ] );
 		}
 	}
 
 	/**
-	 * Flag the notice when this plugin is updated via the WP upgrader.
-	 *
-	 * @param \WP_Upgrader $upgrader Upgrader instance.
-	 * @param array        $options  Upgrade context.
-	 * @return void
-	 */
-	public function on_upgrader_complete( $upgrader, $options ) {
-		unset( $upgrader );
-
-		if ( ! is_array( $options ) ) {
-			return;
-		}
-		if ( ( $options['action'] ?? '' ) !== 'update' || ( $options['type'] ?? '' ) !== 'plugin' ) {
-			return;
-		}
-		if ( empty( $options['plugins'] ) || ! is_array( $options['plugins'] ) ) {
-			return;
-		}
-		if ( ! in_array( LLMAGNET_AISEO_PLUGIN_BASENAME, $options['plugins'], true ) ) {
-			return;
-		}
-
-		$this->flag_notice_for_current_version();
-	}
-
-	/**
-	 * Detect manual/FTP upgrades by comparing stored vs current version.
+	 * Detect manual or FTP updates by comparing stored vs current version.
 	 *
 	 * @return void
 	 */
@@ -112,7 +86,7 @@ class Upgrade_Notice {
 			return;
 		}
 
-		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+		$nonce = llmagnet_query_arg( '_wpnonce' );
 		if ( ! wp_verify_nonce( $nonce, 'llmagnet_dismiss_cache_notice' ) ) {
 			return;
 		}
@@ -121,6 +95,26 @@ class Upgrade_Notice {
 
 		wp_safe_redirect( remove_query_arg( [ self::DISMISS_QUERY_ARG, '_wpnonce' ] ) );
 		exit;
+	}
+
+	/**
+	 * Persist dismissal when the built-in notice "X" is clicked (AJAX).
+	 *
+	 * @return void
+	 */
+	public function ajax_dismiss_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( '', 403 );
+		}
+
+		$nonce = llmagnet_query_arg( '_wpnonce' );
+		if ( ! wp_verify_nonce( $nonce, 'llmagnet_dismiss_cache_notice' ) ) {
+			wp_send_json_error( '', 400 );
+		}
+
+		update_user_meta( get_current_user_id(), self::DISMISSED_USER_META, LLMAGNET_AISEO_VERSION );
+
+		wp_send_json_success();
 	}
 
 	/**
@@ -151,8 +145,19 @@ class Upgrade_Notice {
 			add_query_arg( self::DISMISS_QUERY_ARG, '1' ),
 			'llmagnet_dismiss_cache_notice'
 		);
+		// Bare AJAX dismiss endpoint so the built-in "X" persists the dismissal.
+		$ajax_dismiss_url = wp_nonce_url(
+			add_query_arg(
+				[
+					'action'                => 'llmagnet_dismiss_cache_notice',
+					self::DISMISS_QUERY_ARG => '1',
+				],
+				admin_url( 'admin-ajax.php' )
+			),
+			'llmagnet_dismiss_cache_notice'
+		);
 		?>
-		<div class="notice notice-info is-dismissible">
+		<div class="notice notice-info is-dismissible" data-llmagnet-cache-notice="1" data-llmagnet-dismiss-url="<?php echo esc_url( $ajax_dismiss_url ); ?>">
 			<p>
 				<strong><?php esc_html_e( 'LLMagnet updated', 'llmagnet-llm-txt-generator' ); ?></strong>
 				<?php
@@ -172,6 +177,42 @@ class Upgrade_Notice {
 				</a>
 			</p>
 		</div>
+		<script>
+		( function () {
+			var notice = document.querySelector( '.notice[data-llmagnet-cache-notice="1"]' );
+			if ( ! notice ) {
+				return;
+			}
+			var persist = function () {
+				var url = notice.getAttribute( 'data-llmagnet-dismiss-url' );
+				if ( ! url ) {
+					return;
+				}
+				if ( window.fetch ) {
+					window.fetch( url, { credentials: 'same-origin', keepalive: true } );
+				} else {
+					( new Image() ).src = url;
+				}
+			};
+			// WordPress injects the ".notice-dismiss" button asynchronously.
+			var attach = function () {
+				var btn = notice.querySelector( '.notice-dismiss' );
+				if ( btn ) {
+					btn.addEventListener( 'click', persist );
+					return true;
+				}
+				return false;
+			};
+			if ( ! attach() ) {
+				var tries = 0;
+				var timer = setInterval( function () {
+					if ( attach() || ++tries > 40 ) {
+						clearInterval( timer );
+					}
+				}, 100 );
+			}
+		} )();
+		</script>
 		<?php
 	}
 
@@ -191,7 +232,7 @@ class Upgrade_Notice {
 	 */
 	private function is_llmagnet_admin_screen() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection.
-		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+		$page = llmagnet_query_arg( 'page' );
 		if ( $page && 0 === strpos( $page, 'llmagnet-ai-seo' ) ) {
 			return true;
 		}

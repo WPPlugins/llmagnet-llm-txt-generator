@@ -153,7 +153,6 @@ class Elementor_Integration {
 				'restRoot'      => esc_url_raw( rest_url() ),
 				'restNamespace' => 'llm-analytics/v1',
 				'restNonce'     => wp_create_nonce( 'wp_rest' ),
-				'planData'      => $this->get_plan_data(),
 				'drawerUrl'     => $drawer_url,
 				'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
 				'isRtl'         => is_rtl(),
@@ -190,16 +189,5 @@ class Elementor_Integration {
 			return;
 		}
 		echo '<div id="llmagnet-elementor-root" class="llmagnet-surface"></div>';
-	}
-
-	/**
-	 * Freemius plan payload — delegates to the shared canonical
-	 * implementation (deduplicated in P2-1; this used to be a copy of the
-	 * then-private Admin::get_plan_data()).
-	 *
-	 * @return array
-	 */
-	private function get_plan_data(): array {
-		return Admin_WP_Helper::get_plan_data();
 	}
 }

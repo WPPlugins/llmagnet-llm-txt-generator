@@ -3,11 +3,11 @@
  * Privacy & data governance.
  *
  * Centralizes the plugin's GDPR / privacy compliance layer:
- * - Telemetry (Mixpanel usage analytics) opt-in consent storage + REST endpoints.
- *   NOTE: Brevo contact sync + lifecycle (product/activity) emails are
- *   operational, not marketing, and are NOT gated by this consent.
+ * - Usage analytics (Mixpanel) opt-in — separate from email consent.
+ * - Email consent for lifecycle messages (Brevo via api.llmagnet.com).
+ * - News/promo remote-feed opt-in (off by default).
  * - Data-retention setting + daily pruning of the bot analytics tables.
- * - WordPress personal data exporters/erasers for attribution session data.
+ * - WordPress personal data exporters/erasers for consent and email-log data.
  *
  * @package LLMagnet_AI_SEO_Optimizer
  */
@@ -24,11 +24,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Privacy {
 	/**
 	 * Option storing the telemetry (Mixpanel usage analytics) opt-in consent.
-	 * Default: off. Does NOT control Brevo, which is operational and always on.
+	 * Default: off. Also gates Brevo contact sync and lifecycle emails.
 	 *
 	 * @var string
 	 */
 	const TELEMETRY_OPTION = 'llmagnet_telemetry_consent';
+
+	/**
+	 * Option storing consent to product emails (Brevo via api.llmagnet.com).
+	 * Separate from Mixpanel usage analytics.
+	 *
+	 * @var string
+	 */
+	const EMAIL_OPTION = 'llmagnet_email_consent';
+
+	/**
+	 * Option storing consent to fetch product news / promo JSON from llmagnet-wp-news.
+	 * Default: off. No remote GET until an administrator approves.
+	 *
+	 * @var string
+	 */
+	const NEWS_FEED_OPTION = 'llmagnet_news_feed_consent';
 
 	/**
 	 * Option storing the analytics data-retention window in days. 0 = keep forever.
@@ -80,14 +96,13 @@ class Privacy {
 	public function init() {
 		add_action( 'init', [ $this, 'register_settings' ] );
 		add_action( 'rest_api_init', [ $this, 'register_rest_routes' ] );
+		add_filter( 'wp_privacy_personal_data_exporters', [ $this, 'register_exporter' ] );
+		add_filter( 'wp_privacy_personal_data_erasers', [ $this, 'register_eraser' ] );
 
 		// Pruning callback + self-healing schedule (activation hooks don't re-run on upgrades).
 		add_action( self::PRUNE_CRON_HOOK, [ $this, 'prune_analytics_tables' ] );
 		add_action( 'init', [ $this, 'maybe_schedule_prune_event' ] );
 
-		// Core privacy tools (Tools → Export/Erase Personal Data).
-		add_filter( 'wp_privacy_personal_data_exporters', [ $this, 'register_exporter' ] );
-		add_filter( 'wp_privacy_personal_data_erasers', [ $this, 'register_eraser' ] );
 	}
 
 	/* ---------------------------------------------------------------------
@@ -97,12 +112,28 @@ class Privacy {
 	/**
 	 * Whether the site owner has opted in to Mixpanel usage analytics.
 	 *
-	 * Brevo contact sync + lifecycle emails are operational and not gated by this.
-	 *
 	 * @return bool
 	 */
 	public static function is_telemetry_enabled() {
 		return (bool) get_option( self::TELEMETRY_OPTION, false );
+	}
+
+	/**
+	 * Whether the site owner has opted in to product emails.
+	 *
+	 * @return bool
+	 */
+	public static function is_email_consent_enabled() {
+		return (bool) get_option( self::EMAIL_OPTION, false );
+	}
+
+	/**
+	 * Whether the site owner has opted in to the remote news / promo feeds.
+	 *
+	 * @return bool
+	 */
+	public static function is_news_feed_consent_enabled() {
+		return (bool) get_option( self::NEWS_FEED_OPTION, false );
 	}
 
 	/**
@@ -120,6 +151,58 @@ class Privacy {
 	}
 
 	/**
+	 * Persist news / promo remote-feed consent (option stored with autoload off).
+	 *
+	 * @param bool $enabled Whether remote news and promo feeds may be fetched.
+	 * @return void
+	 */
+	public static function set_news_feed_consent_enabled( $enabled ) {
+		$value = $enabled ? 1 : 0;
+		if ( false === add_option( self::NEWS_FEED_OPTION, $value, '', 'no' ) ) {
+			update_option( self::NEWS_FEED_OPTION, $value );
+		}
+	}
+
+	/**
+	 * Persist the email opt-in choice. Opt-out unsubscribes the admin email.
+	 *
+	 * @param bool $enabled Whether product emails are allowed.
+	 * @return void
+	 */
+	public static function set_email_consent_enabled( $enabled ) {
+		$was   = self::is_email_consent_enabled();
+		$value = $enabled ? 1 : 0;
+		if ( false === add_option( self::EMAIL_OPTION, $value, '', 'no' ) ) {
+			update_option( self::EMAIL_OPTION, $value );
+		}
+
+		if ( $enabled && ! $was ) {
+			if ( ! wp_next_scheduled( 'llmagnet_brevo_site_identity_sync' ) ) {
+				wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'llmagnet_brevo_site_identity_sync' );
+			}
+		} elseif ( ! $enabled && $was ) {
+			self::unsubscribe_lifecycle_contact();
+		}
+	}
+
+	/**
+	 * Ask the lifecycle broker to unsubscribe the site-owner email.
+	 *
+	 * @return void
+	 */
+	public static function unsubscribe_lifecycle_contact() {
+		if ( ! class_exists( '\LLMagnet\Lifecycle\Brevo_Client' ) ) {
+			return;
+		}
+		$email = sanitize_email( get_option( 'admin_email', '' ) );
+		if ( ! is_email( $email ) ) {
+			return;
+		}
+		$client = new \LLMagnet\Lifecycle\Brevo_Client();
+		$client->unsubscribe_contact( $email );
+	}
+
+	/**
 	 * Current retention window in days (0 = keep forever).
 	 *
 	 * @return int
@@ -133,6 +216,21 @@ class Privacy {
 	}
 
 	/**
+	 * Sanitize a retention-days value. Malformed input never becomes 0 (keep forever).
+	 *
+	 * @param mixed $value Raw input.
+	 * @return int Allowed day count, or the currently stored value when input is not an integer.
+	 */
+	public static function sanitize_retention_days( $value ) {
+		if ( ! is_numeric( $value ) || (string) (int) $value !== trim( (string) $value ) ) {
+			return (int) get_option( self::RETENTION_OPTION, self::DEFAULT_RETENTION_DAYS );
+		}
+
+		$days = (int) $value;
+		return in_array( $days, self::ALLOWED_RETENTION_DAYS, true ) ? $days : self::DEFAULT_RETENTION_DAYS;
+	}
+
+	/**
 	 * Persist the retention window (option stored with autoload off).
 	 *
 	 * @param int $days Retention window in days; must be in ALLOWED_RETENTION_DAYS.
@@ -140,7 +238,7 @@ class Privacy {
 	 * @return bool Whether the value was accepted.
 	 */
 	public static function set_retention_days( $days ) {
-		$days = intval( $days );
+		$days = self::sanitize_retention_days( $days );
 		if ( ! in_array( $days, self::ALLOWED_RETENTION_DAYS, true ) ) {
 			return false;
 		}
@@ -172,32 +270,44 @@ class Privacy {
 
 		register_setting(
 			'llmagnet_privacy',
-			self::RETENTION_OPTION,
+			self::EMAIL_OPTION,
 			[
-				'type'              => 'integer',
-				'description'       => __( 'Number of days to retain AI bot visit and click logs (0 keeps them forever).', 'llmagnet-llm-txt-generator' ),
+				'type'              => 'boolean',
+				'description'       => __( 'Allow LLMagnet to email the site administrator about setup and first AI bot visits.', 'llmagnet-llm-txt-generator' ),
 				'sanitize_callback' => function ( $value ) {
-					$value = intval( $value );
-					return in_array( $value, self::ALLOWED_RETENTION_DAYS, true ) ? $value : self::DEFAULT_RETENTION_DAYS;
+					return rest_sanitize_boolean( $value ) ? 1 : 0;
 				},
-				'default'           => self::DEFAULT_RETENTION_DAYS,
+				'default'           => 0,
 				'show_in_rest'      => false,
 			]
 		);
 
 		register_setting(
 			'llmagnet_privacy',
-			Attribution::TRACKING_OPTION,
+			self::NEWS_FEED_OPTION,
 			[
 				'type'              => 'boolean',
-				'description'       => __( 'Enable LLM attribution tracking (first-party cookie on visitors arriving from AI platforms).', 'llmagnet-llm-txt-generator' ),
+				'description'       => __( 'Allow LLMagnet to load product news and notifications from an external feed.', 'llmagnet-llm-txt-generator' ),
 				'sanitize_callback' => function ( $value ) {
 					return rest_sanitize_boolean( $value ) ? 1 : 0;
 				},
-				'default'           => 1,
+				'default'           => 0,
 				'show_in_rest'      => false,
 			]
 		);
+
+		register_setting(
+			'llmagnet_privacy',
+			self::RETENTION_OPTION,
+			[
+				'type'              => 'integer',
+				'description'       => __( 'Number of days to retain AI bot visit and click logs (0 keeps them forever).', 'llmagnet-llm-txt-generator' ),
+				'sanitize_callback' => [ __CLASS__, 'sanitize_retention_days' ],
+				'default'           => self::DEFAULT_RETENTION_DAYS,
+				'show_in_rest'      => false,
+			]
+		);
+
 	}
 
 	/* ---------------------------------------------------------------------
@@ -229,16 +339,21 @@ class Privacy {
 					'required' => false,
 					'type'     => 'boolean',
 				],
+				'email_enabled'        => [
+					'required' => false,
+					'type'     => 'boolean',
+				],
+				'news_feed_enabled'    => [
+					'required' => false,
+					'type'     => 'boolean',
+				],
 				'retention_days'       => [
 					'required'          => false,
 					'type'              => 'integer',
+					'sanitize_callback' => [ __CLASS__, 'sanitize_retention_days' ],
 					'validate_callback' => function ( $param ) {
-						return in_array( intval( $param ), self::ALLOWED_RETENTION_DAYS, true );
+						return in_array( self::sanitize_retention_days( $param ), self::ALLOWED_RETENTION_DAYS, true );
 					},
-				],
-				'attribution_enabled'  => [
-					'required' => false,
-					'type'     => 'boolean',
 				],
 			],
 		] );
@@ -264,25 +379,26 @@ class Privacy {
 		if ( null !== $request->get_param( 'telemetry_enabled' ) ) {
 			$enabled = rest_sanitize_boolean( $request->get_param( 'telemetry_enabled' ) );
 			self::set_telemetry_enabled( $enabled );
+		}
 
-			// Opportunistic Brevo re-sync so the contact's telemetry preference is
-			// reflected promptly. Brevo itself is operational and runs regardless
-			// of this consent (see Lifecycle_Emails::maybe_schedule_site_identity_sync).
-			if ( $enabled && ! wp_next_scheduled( 'llmagnet_brevo_site_identity_sync' ) ) {
-				wp_schedule_single_event( time() + MINUTE_IN_SECONDS, 'llmagnet_brevo_site_identity_sync' );
-			}
+		if ( null !== $request->get_param( 'email_enabled' ) ) {
+			self::set_email_consent_enabled( rest_sanitize_boolean( $request->get_param( 'email_enabled' ) ) );
+		}
+
+		if ( null !== $request->get_param( 'news_feed_enabled' ) ) {
+			self::set_news_feed_consent_enabled( rest_sanitize_boolean( $request->get_param( 'news_feed_enabled' ) ) );
 		}
 
 		if ( null !== $request->get_param( 'retention_days' ) ) {
-			self::set_retention_days( intval( $request->get_param( 'retention_days' ) ) );
+			self::set_retention_days( self::sanitize_retention_days( $request->get_param( 'retention_days' ) ) );
 		}
 
-		if ( null !== $request->get_param( 'attribution_enabled' ) ) {
-			$attribution = rest_sanitize_boolean( $request->get_param( 'attribution_enabled' ) ) ? 1 : 0;
-			if ( false === add_option( Attribution::TRACKING_OPTION, $attribution, '', 'no' ) ) {
-				update_option( Attribution::TRACKING_OPTION, $attribution );
-			}
-		}
+		/**
+		 * Extra privacy fields (e.g. Pro attribution) persist themselves here.
+		 *
+		 * @param \WP_REST_Request $request Request.
+		 */
+		do_action( 'llmagnet_privacy_settings_updated', $request );
 
 		return new \WP_REST_Response(
 			array_merge( [ 'success' => true ], $this->get_settings_payload() ),
@@ -296,11 +412,19 @@ class Privacy {
 	 * @return array
 	 */
 	private function get_settings_payload() {
-		return [
-			'telemetry_enabled'   => self::is_telemetry_enabled(),
-			'retention_days'      => self::get_retention_days(),
-			'attribution_enabled' => Attribution::is_tracking_enabled(),
+		$payload = [
+			'telemetry_enabled' => self::is_telemetry_enabled(),
+			'email_enabled'     => self::is_email_consent_enabled(),
+			'news_feed_enabled' => self::is_news_feed_consent_enabled(),
+			'retention_days'    => self::get_retention_days(),
 		];
+
+		/**
+		 * Filter the privacy settings payload returned by REST.
+		 *
+		 * @param array $payload Settings.
+		 */
+		return apply_filters( 'llmagnet_privacy_settings', $payload );
 	}
 
 	/* ---------------------------------------------------------------------
@@ -378,216 +502,6 @@ class Privacy {
 		return $total_deleted;
 	}
 
-	/* ---------------------------------------------------------------------
-	 * WordPress privacy exporters / erasers (attribution sessions)
-	 * ------------------------------------------------------------------ */
-
-	/**
-	 * Register the personal data exporter.
-	 *
-	 * @param array $exporters Registered exporters.
-	 *
-	 * @return array
-	 */
-	public function register_exporter( $exporters ) {
-		$exporters['llmagnet-attribution-sessions'] = [
-			'exporter_friendly_name' => __( 'LLMagnet AI Attribution Sessions', 'llmagnet-llm-txt-generator' ),
-			'callback'               => [ $this, 'export_attribution_sessions' ],
-		];
-		return $exporters;
-	}
-
-	/**
-	 * Register the personal data eraser.
-	 *
-	 * @param array $erasers Registered erasers.
-	 *
-	 * @return array
-	 */
-	public function register_eraser( $erasers ) {
-		$erasers['llmagnet-attribution-sessions'] = [
-			'eraser_friendly_name' => __( 'LLMagnet AI Attribution Sessions', 'llmagnet-llm-txt-generator' ),
-			'callback'             => [ $this, 'erase_attribution_sessions' ],
-		];
-		return $erasers;
-	}
-
-	/**
-	 * Export attribution sessions linked to the given email address.
-	 *
-	 * Sessions carry no direct identifiers (random session ID, AI source,
-	 * landing page, UTM values); they become personal data only once linked
-	 * to a WooCommerce order, so resolution goes email → orders → events →
-	 * session IDs.
-	 *
-	 * @param string $email_address Email address being exported.
-	 * @param int    $page          Page (unused; result set is small and returned at once).
-	 *
-	 * @return array
-	 */
-	public function export_attribution_sessions( $email_address, $page = 1 ) {
-		$sessions = $this->get_sessions_for_email( $email_address );
-
-		$export_items = [];
-		foreach ( $sessions as $session ) {
-			$export_items[] = [
-				'group_id'    => 'llmagnet_attribution_sessions',
-				'group_label' => __( 'LLMagnet AI Attribution Sessions', 'llmagnet-llm-txt-generator' ),
-				'item_id'     => 'llmagnet-attribution-session-' . $session['id'],
-				'data'        => [
-					[
-						'name'  => __( 'Session ID', 'llmagnet-llm-txt-generator' ),
-						'value' => $session['session_id'],
-					],
-					[
-						'name'  => __( 'AI platform source', 'llmagnet-llm-txt-generator' ),
-						'value' => $session['bot_source'],
-					],
-					[
-						'name'  => __( 'Landing page', 'llmagnet-llm-txt-generator' ),
-						'value' => $session['landing_page'],
-					],
-					[
-						'name'  => __( 'UTM medium', 'llmagnet-llm-txt-generator' ),
-						'value' => $session['utm_medium'],
-					],
-					[
-						'name'  => __( 'UTM campaign', 'llmagnet-llm-txt-generator' ),
-						'value' => $session['utm_campaign'],
-					],
-					[
-						'name'  => __( 'First visit', 'llmagnet-llm-txt-generator' ),
-						'value' => $session['first_touch'],
-					],
-					[
-						'name'  => __( 'Last activity', 'llmagnet-llm-txt-generator' ),
-						'value' => $session['last_activity'],
-					],
-					[
-						'name'  => __( 'Converted to order', 'llmagnet-llm-txt-generator' ),
-						'value' => $session['is_converted'] ? __( 'Yes', 'llmagnet-llm-txt-generator' ) : __( 'No', 'llmagnet-llm-txt-generator' ),
-					],
-				],
-			];
-		}
-
-		return [
-			'data' => $export_items,
-			'done' => true,
-		];
-	}
-
-	/**
-	 * Erase attribution sessions linked to the given email address.
-	 *
-	 * Deletes matching rows from wp_llm_attribution_sessions and detaches the
-	 * session ID from the related product event rows.
-	 *
-	 * @param string $email_address Email address being erased.
-	 * @param int    $page          Page (unused).
-	 *
-	 * @return array
-	 */
-	public function erase_attribution_sessions( $email_address, $page = 1 ) {
-		global $wpdb;
-
-		$sessions = $this->get_sessions_for_email( $email_address );
-
-		$items_removed = 0;
-
-		if ( ! empty( $sessions ) ) {
-			$sessions_table = $wpdb->prefix . 'llm_attribution_sessions';
-			$events_table   = $wpdb->prefix . 'llm_product_events';
-
-			$session_ids  = wp_list_pluck( $sessions, 'session_id' );
-			$placeholders = implode( ',', array_fill( 0, count( $session_ids ), '%s' ) );
-
-			$deleted = $wpdb->query(
-				$wpdb->prepare(
-					"DELETE FROM {$sessions_table} WHERE session_id IN ($placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-					$session_ids
-				)
-			);
-			$items_removed = $deleted ? intval( $deleted ) : 0;
-
-			if ( $this->table_exists( $events_table ) ) {
-				$wpdb->query(
-					$wpdb->prepare(
-						"UPDATE {$events_table} SET session_id = NULL WHERE session_id IN ($placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-						$session_ids
-					)
-				);
-			}
-		}
-
-		return [
-			'items_removed'  => $items_removed,
-			'items_retained' => false,
-			'messages'       => [],
-			'done'           => true,
-		];
-	}
-
-	/**
-	 * Resolve attribution session rows linked to an email address.
-	 *
-	 * @param string $email_address Email address.
-	 *
-	 * @return array Array of session rows (ARRAY_A).
-	 */
-	private function get_sessions_for_email( $email_address ) {
-		$email_address = sanitize_email( $email_address );
-		if ( empty( $email_address ) || ! function_exists( 'wc_get_orders' ) ) {
-			return [];
-		}
-
-		global $wpdb;
-
-		$sessions_table = $wpdb->prefix . 'llm_attribution_sessions';
-		$events_table   = $wpdb->prefix . 'llm_product_events';
-
-		if ( ! $this->table_exists( $sessions_table ) || ! $this->table_exists( $events_table ) ) {
-			return [];
-		}
-
-		$order_ids = wc_get_orders(
-			[
-				'billing_email' => $email_address,
-				'limit'         => -1,
-				'return'        => 'ids',
-			]
-		);
-
-		if ( empty( $order_ids ) ) {
-			return [];
-		}
-
-		$order_placeholders = implode( ',', array_fill( 0, count( $order_ids ), '%d' ) );
-
-		$session_ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT DISTINCT session_id FROM {$events_table} WHERE session_id IS NOT NULL AND session_id != '' AND order_id IN ($order_placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$order_ids
-			)
-		);
-
-		if ( empty( $session_ids ) ) {
-			return [];
-		}
-
-		$session_placeholders = implode( ',', array_fill( 0, count( $session_ids ), '%s' ) );
-
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM {$sessions_table} WHERE session_id IN ($session_placeholders)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$session_ids
-			),
-			ARRAY_A
-		);
-
-		return $rows ? $rows : [];
-	}
-
 	/**
 	 * Check whether a table exists.
 	 *
@@ -605,5 +519,130 @@ class Privacy {
 				$table
 			)
 		);
+	}
+
+	/**
+	 * Register a personal-data exporter.
+	 *
+	 * @param array $exporters Existing exporters.
+	 * @return array
+	 */
+	public function register_exporter( $exporters ) {
+		$exporters['llmagnet-consent'] = [
+			'exporter_friendly_name' => __( 'LLMagnet consent and email log', 'llmagnet-llm-txt-generator' ),
+			'callback'               => [ $this, 'export_personal_data' ],
+		];
+		return $exporters;
+	}
+
+	/**
+	 * Register a personal-data eraser.
+	 *
+	 * @param array $erasers Existing erasers.
+	 * @return array
+	 */
+	public function register_eraser( $erasers ) {
+		$erasers['llmagnet-consent'] = [
+			'eraser_friendly_name' => __( 'LLMagnet consent and email log', 'llmagnet-llm-txt-generator' ),
+			'callback'             => [ $this, 'erase_personal_data' ],
+		];
+		return $erasers;
+	}
+
+	/**
+	 * Export consent flags and lifecycle email-log rows for an email address.
+	 *
+	 * @param string $email_address Email being exported.
+	 * @return array
+	 */
+	public function export_personal_data( $email_address ) {
+		$data = [];
+		$admin = sanitize_email( get_option( 'admin_email', '' ) );
+		if ( is_email( $email_address ) && strtolower( $admin ) === strtolower( $email_address ) ) {
+			$data[] = [
+				'name'  => __( 'Usage analytics consent', 'llmagnet-llm-txt-generator' ),
+				'value' => self::is_telemetry_enabled() ? 'yes' : 'no',
+			];
+			$data[] = [
+				'name'  => __( 'Product email consent', 'llmagnet-llm-txt-generator' ),
+				'value' => self::is_email_consent_enabled() ? 'yes' : 'no',
+			];
+			$data[] = [
+				'name'  => __( 'News and notification feed consent', 'llmagnet-llm-txt-generator' ),
+				'value' => self::is_news_feed_consent_enabled() ? 'yes' : 'no',
+			];
+			$data[] = [
+				'name'  => __( 'WordPress admin email', 'llmagnet-llm-txt-generator' ),
+				'value' => $admin,
+			];
+		}
+
+		$log = get_option( 'llmagnet_lifecycle_email_log', [] );
+		if ( is_array( $log ) ) {
+			foreach ( $log as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$row_email = isset( $row['email'] ) ? sanitize_email( (string) $row['email'] ) : '';
+				if ( $row_email && strtolower( $row_email ) === strtolower( $email_address ) ) {
+					$data[] = [
+						'name'  => __( 'Lifecycle email log entry', 'llmagnet-llm-txt-generator' ),
+						'value' => wp_json_encode( $row ),
+					];
+				}
+			}
+		}
+
+		return [
+			'data' => [
+				[
+					'group_id'    => 'llmagnet-consent',
+					'group_label' => __( 'LLMagnet', 'llmagnet-llm-txt-generator' ),
+					'item_id'     => 'llmagnet-consent',
+					'data'        => $data,
+				],
+			],
+			'done' => true,
+		];
+	}
+
+	/**
+	 * Erase lifecycle email log/state for an email and revoke email consent.
+	 *
+	 * @param string $email_address Email being erased.
+	 * @return array
+	 */
+	public function erase_personal_data( $email_address ) {
+		$items_removed  = false;
+		$admin          = sanitize_email( get_option( 'admin_email', '' ) );
+		$is_admin_email = is_email( $email_address ) && strtolower( $admin ) === strtolower( $email_address );
+
+		$log = get_option( 'llmagnet_lifecycle_email_log', [] );
+		if ( is_array( $log ) ) {
+			$kept = [];
+			foreach ( $log as $row ) {
+				$row_email = ( is_array( $row ) && isset( $row['email'] ) ) ? sanitize_email( (string) $row['email'] ) : '';
+				if ( $row_email && strtolower( $row_email ) === strtolower( $email_address ) ) {
+					$items_removed = true;
+					continue;
+				}
+				$kept[] = $row;
+			}
+			if ( $items_removed ) {
+				update_option( 'llmagnet_lifecycle_email_log', $kept, false );
+			}
+		}
+
+		if ( $is_admin_email && self::is_email_consent_enabled() ) {
+			self::set_email_consent_enabled( false );
+			$items_removed = true;
+		}
+
+		return [
+			'items_removed'  => $items_removed,
+			'items_retained' => false,
+			'messages'       => [],
+			'done'           => true,
+		];
 	}
 }

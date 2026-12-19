@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Toast, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from '@/components/ui/toast';
 import { RefreshCw, CheckCircle, FolderOpen, Clock } from "lucide-react";
+import { __ } from '../lib/i18n';
 
 interface StatusBoxProps {
   rootPath: string;
-  isWritable: boolean;
   lastGenerated: string | null;
   onGenerateNow: () => Promise<{success: boolean, message: string, timestamp?: string}>;
 }
 
-export function StatusBox({ rootPath, isWritable, lastGenerated, onGenerateNow }: StatusBoxProps) {
+export function StatusBox({ rootPath, lastGenerated, onGenerateNow }: StatusBoxProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [toast, setToast] = useState<{open: boolean, title: string, description: string, variant: 'default' | 'destructive'}>({
     open: false,
@@ -29,7 +29,7 @@ export function StatusBox({ rootPath, isWritable, lastGenerated, onGenerateNow }
       if (result.success) {
         setToast({
           open: true,
-          title: 'Success',
+          title: __('Success', 'llmagnet-llm-txt-generator'),
           description: result.message,
           variant: 'default'
         });
@@ -40,7 +40,7 @@ export function StatusBox({ rootPath, isWritable, lastGenerated, onGenerateNow }
       } else {
         setToast({
           open: true,
-          title: 'Error',
+          title: __('Error', 'llmagnet-llm-txt-generator'),
           description: result.message,
           variant: 'destructive'
         });
@@ -48,8 +48,8 @@ export function StatusBox({ rootPath, isWritable, lastGenerated, onGenerateNow }
     } catch (error) {
       setToast({
         open: true,
-        title: 'Error',
-        description: 'Error generating LLMS.txt. Please check server permissions.',
+        title: __('Error', 'llmagnet-llm-txt-generator'),
+        description: __('Error generating LLMS.txt. Please check server permissions.', 'llmagnet-llm-txt-generator'),
         variant: 'destructive'
       });
     } finally {
@@ -63,7 +63,7 @@ export function StatusBox({ rootPath, isWritable, lastGenerated, onGenerateNow }
         <div className="pb-3 border-b mb-4">
           <h2 className="text-lg font-medium flex items-center gap-2">
             <CheckCircle className="h-5 w-5 text-green-500" />
-            LLMS.txt Status
+            {__('LLMS.txt Status', 'llmagnet-llm-txt-generator')}
           </h2>
         </div>
         
@@ -72,40 +72,35 @@ export function StatusBox({ rootPath, isWritable, lastGenerated, onGenerateNow }
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm">
                 <FolderOpen className="h-4 w-4 text-gray-500" />
-                <span className="font-medium">Root Directory:</span>
+                <span className="font-medium">{__('Root Directory:', 'llmagnet-llm-txt-generator')}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <code className="text-xs bg-gray-100 px-2 py-1 rounded truncate max-w-[250px]">{rootPath}</code>
-                <span className={`text-xs px-2 py-1 rounded-full ${isWritable ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
-                  {isWritable ? "Writable" : "Not Writable"}
-                </span>
-              </div>
+              <code className="text-xs bg-gray-100 px-2 py-1 rounded truncate max-w-[250px]">{rootPath}</code>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm">
                 <Clock className="h-4 w-4 text-gray-500" />
-                <span className="font-medium">Last Generated:</span>
+                <span className="font-medium">{__('Last Generated:', 'llmagnet-llm-txt-generator')}</span>
               </div>
-              <p className="text-sm text-gray-600">{lastGeneratedTime || 'Never'}</p>
+              <p className="text-sm text-gray-600">{lastGeneratedTime || __('Never', 'llmagnet-llm-txt-generator')}</p>
             </div>
           </div>
 
           <Button 
-            variant="gradient"
-            disabled={!isWritable || isGenerating}
+            variant="default"
+            disabled={isGenerating}
             onClick={handleGenerateNow}
             className="w-full md:w-auto"
           >
             {isGenerating ? (
               <>
                 <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                Generating...
+                {__('Generating...', 'llmagnet-llm-txt-generator')}
               </>
             ) : (
               <>
                 <RefreshCw className="mr-2 h-4 w-4" />
-                Generate Now
+                {__('Generate Now', 'llmagnet-llm-txt-generator')}
               </>
             )}
           </Button>

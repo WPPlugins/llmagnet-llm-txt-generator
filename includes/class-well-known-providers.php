@@ -5,14 +5,16 @@
  * Registers all five Feature-3 providers on the Well_Known router
  * (Phase 0.1) via the `llmagnet_register_well_known_providers` action:
  *
- * | Path                              | Task | Content                                            |
- * |-----------------------------------|------|-----------------------------------------------------|
- * | /.well-known/agent-card.json      | D3-6 | A2A-style card from llmagnet_agent_card + site data |
- * | /.well-known/agent-skills         | D3-6 | JSON index of the public Agent_Skills_Registry      |
- * | /.well-known/mcp.json             | D3-7 | MCP server card, sourced LIVE from MCP_Tools (D1+D2)|
- * | /.well-known/security.txt         | D3-8 | RFC 9116 (Contact, auto-refreshed Expires, Canonical)|
- * | /.well-known/change-password      | D3-9 | 302 → wp_lostpassword_url()                         |
- * | /.well-known/api-catalog          |  —   | RFC 9727 linkset of the site's APIs (REST, MCP)     |
+ * | Path                                      | Task | Content                                            |
+ * |-------------------------------------------|------|-----------------------------------------------------|
+ * | /.well-known/agent-card.json              | D3-6 | A2A-style card from llmagnet_agent_card + site data |
+ * | /.well-known/agent-skills/index.json      | D3-6 | Agent Skills discovery index (RFC draft v0.2.0)     |
+ * | /.well-known/agent-skills                 | D3-6 | Same body as index.json (directory alias)           |
+ * | /.well-known/agent-skills/{name}/SKILL.md | D3-6 | The bundled skill-md artifact the index digests     |
+ * | /.well-known/mcp.json                     | D3-7 | MCP server card, sourced LIVE from MCP_Tools (D1+D2)|
+ * | /.well-known/security.txt                 | D3-8 | RFC 9116 (Contact, auto-refreshed Expires, Canonical)|
+ * | /.well-known/change-password              | D3-9 | 302 → wp_lostpassword_url()                         |
+ * | /.well-known/api-catalog                  |  —   | RFC 9727 linkset of the site's APIs (REST, MCP)     |
  *
  * Every provider declines (returns null → 404) unless the `well_known`
  * feature toggle is enabled in Agent_Readiness_Options — all agent-readiness
@@ -100,10 +102,26 @@ class Well_Known_Providers {
             'application/json; charset=utf-8'
         );
 
+        // Agent Skills discovery (RFC draft v0.2.0). The index lives at
+        // index.json; the bare directory path is served with the same body so
+        // a client that requests the directory still gets a usable answer.
         Well_Known::register(
-            '.well-known/agent-skills',
+            Agent_Skills_Registry::DISCOVERY_INDEX_PATH,
             [ $this, 'render_agent_skills' ],
             'application/json; charset=utf-8'
+        );
+
+        Well_Known::register(
+            Agent_Skills_Registry::DISCOVERY_ALIAS_PATH,
+            [ $this, 'render_agent_skills' ],
+            'application/json; charset=utf-8'
+        );
+
+        Well_Known::register(
+            Agent_Skills_Registry::get_skill_md_path(),
+            [ $this, 'render_agent_skill_md' ],
+            'text/markdown; charset=utf-8',
+            [ 'noindex' => false ]
         );
 
         Well_Known::register(
@@ -193,41 +211,50 @@ class Well_Known_Providers {
     // ── 3.2 agent-skills ───────────────────────────────────────────────────────
 
     /**
-     * Render /.well-known/agent-skills (JSON skill index, spec §3.2)
+     * Render the Agent Skills discovery index (spec §3.2)
      *
-     * The discovery-file format is not yet standardized (open question 5);
-     * we ship JSON mirroring the agent-card skills with endpoint + auth
-     * detail per entry.
+     * Conforms to the Agent Skills discovery RFC draft v0.2.0: a `$schema`
+     * identifier plus a `skills` array whose entries carry `name`,
+     * `description`, `type`, `url` and a SHA-256 `digest`. Clients match
+     * `$schema` against the versions they know and refuse indexes they do not
+     * recognise, so the shape is not ours to improvise.
      *
-     * @return string|null JSON body, or null to decline (feature off).
+     * The richer per-skill detail this endpoint used to publish (REST
+     * endpoints, input schemas, surfaces) lives on
+     * `/.well-known/agent-card.json`, which is the surface designed for it.
+     *
+     * @return string|null JSON body, or null to decline (feature off, or no
+     *                     content endpoint live to describe).
      */
     public function render_agent_skills() {
         if ( ! $this->feature_enabled() ) {
             return null;
         }
 
-        $skills = [];
-        foreach ( $this->get_skills_registry()->get_skills() as $skill ) {
-            $skills[] = [
-                'id'           => $skill['id'],
-                'name'         => $skill['title'],
-                'description'  => $skill['description'],
-                'endpoint'     => $skill['endpoint'],
-                'auth'         => $skill['auth'],
-                'input_schema' => $skill['input_schema'],
-                'surfaces'     => array_keys( array_filter( $skill['surfaces'] ) ),
-            ];
+        $index = $this->get_skills_registry()->get_discovery_index();
+        if ( null === $index ) {
+            return null;
         }
 
-        $body = [
-            'version'   => 1,
-            'name'      => get_bloginfo( 'name' ),
-            'url'       => home_url( '/' ),
-            'generated' => gmdate( 'c' ),
-            'skills'    => $skills,
-        ];
+        return $this->encode( $index );
+    }
 
-        return $this->encode( $body );
+    /**
+     * Render the bundled SKILL.md artifact
+     *
+     * Served verbatim from the same method the index digests, so a client
+     * verifying the digest against these bytes always succeeds.
+     *
+     * @return string|null Markdown body, or null to decline.
+     */
+    public function render_agent_skill_md() {
+        if ( ! $this->feature_enabled() ) {
+            return null;
+        }
+
+        $body = $this->get_skills_registry()->get_skill_md_content();
+
+        return '' !== $body ? $body : null;
     }
 
     // ── 3.3 mcp.json — MCP server card ─────────────────────────────────────────
@@ -421,6 +448,48 @@ class Well_Known_Providers {
                 ],
             ],
         ];
+
+        // The site itself, described by its machine-readable content files and
+        // its Agent Skills index. Only endpoints that actually resolve are
+        // listed: a catalog entry pointing at a 404 makes the whole catalog
+        // less worth trusting.
+        $describedby = [];
+        if ( class_exists( __NAMESPACE__ . '\\Llms_Txt_Endpoints' ) ) {
+            if ( Llms_Txt_Endpoints::llms_txt_available() ) {
+                $describedby[] = [
+                    'href' => home_url( '/' . Llms_Txt_Endpoints::PATH_LLMS_TXT ),
+                    'type' => 'text/plain',
+                ];
+            }
+            if ( Llms_Txt_Endpoints::llms_full_txt_available() ) {
+                $describedby[] = [
+                    'href' => home_url( '/' . Llms_Txt_Endpoints::PATH_LLMS_FULL_TXT ),
+                    'type' => 'text/plain',
+                ];
+            }
+        }
+        $describedby[] = [
+            'href' => home_url( '/.well-known/security.txt' ),
+            'type' => 'text/plain',
+        ];
+
+        $site_context = [
+            'anchor'      => home_url( '/' ),
+            'describedby' => $describedby,
+        ];
+
+        if ( null !== $this->get_skills_registry()->get_discovery_index() ) {
+            $skills_index          = home_url( '/' . Agent_Skills_Registry::DISCOVERY_INDEX_PATH );
+            $items[]               = [ 'href' => $skills_index ];
+            $site_context['service-desc'] = [
+                [
+                    'href' => $skills_index,
+                    'type' => 'application/json',
+                ],
+            ];
+        }
+
+        $linkset[] = $site_context;
 
         if ( class_exists( __NAMESPACE__ . '\\MCP' ) ) {
             $mcp_settings = MCP::get_settings();

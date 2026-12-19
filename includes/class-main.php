@@ -7,12 +7,14 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 // Explicitly require classes that might not be autoloaded correctly
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-crawl-coverage.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-analytics.php';
-require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-visibility-score.php';
-require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-attribution.php';
-require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-product-analytics.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-woocommerce.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-robots-txt.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-mcp.php';
@@ -20,7 +22,6 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-mcp-tools.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-mcp-tokens.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-abilities.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-page-details.php';
-require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-schema-jsonld.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-news-feed.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-privacy.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-score-store.php';
@@ -53,7 +54,16 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-editor-assets.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-mcp-admin-rest.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-mcp-oauth.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-agent-audit.php';
-require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-webmcp.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-agent-audit-fixes.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-google-connections.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-google-connections-tokens.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-google-connections-api.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-google-connections-sync.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-google-connections-rest.php';
+// LLMagnet account connection: reports AI bot visits to app.llmagnet.com, only after an administrator connects.
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-platform-protocol.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-platform-connection.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-platform-reporter.php';
 
 // Agent-readiness Phase F (Lane F-A): markdown endpoints, discovery surface,
 // OG verify-or-fill, security headers, IndexNow.
@@ -76,11 +86,12 @@ require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-upgrade-notice.php';
 
 // Phase F-E polish: structured drawer recommendations + event-driven alerts.
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-readiness-recommendations.php';
-require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-event-alerts.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-llms-full.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-legacy-root-files.php';
 
 // Lifecycle emails classes
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-lifecycle-helpers.php';
-require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-key-store.php';
+require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-secret-store.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-client.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-filesystem-helper.php';
 require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-state.php';
@@ -139,13 +150,6 @@ class Main {
      * @var Analytics
      */
     private $analytics;
-    
-    /**
-     * Email Reports instance
-     *
-     * @var Email_Reports
-     */
-    private $email_reports;
 
     /**
      * Visibility Score instance
@@ -188,13 +192,6 @@ class Main {
      * @var Page_Details
      */
     private $page_details;
-
-    /**
-     * Schema JSON-LD instance
-     *
-     * @var Schema_Jsonld
-     */
-    private $schema_jsonld;
 
     /**
      * News feed instance
@@ -309,11 +306,18 @@ class Main {
     private $agent_audit;
 
     /**
-     * WebMCP loader + public REST routes instance (Phase E, Lane E3)
+     * UCP catalog discovery (P1): profile + read-only catalog REST.
      *
-     * @var Webmcp
+     * @var UCP
      */
-    private $webmcp;
+    private $ucp;
+
+    /**
+     * UCP REST routes (public catalog + admin settings).
+     *
+     * @var UCP_REST
+     */
+    private $ucp_rest;
 
     /**
      * Markdown endpoints instance (Phase F, Lane F-A)
@@ -328,6 +332,20 @@ class Main {
      * @var Link_Headers
      */
     private $link_headers;
+
+    /**
+     * Markdown-alternate JSON-LD pointer instance
+     *
+     * @var Markdown_Schema_Pointer
+     */
+    private $markdown_schema_pointer;
+
+    /**
+     * Virtual llms.txt / llms-full.txt endpoints instance
+     *
+     * @var Llms_Txt_Endpoints
+     */
+    private $llms_txt_endpoints;
 
     /**
      * Schemamap provider instance (Phase F, Lane F-A)
@@ -400,13 +418,6 @@ class Main {
     private $upgrade_notice;
 
     /**
-     * Event-driven email alerts (Phase F-E)
-     *
-     * @var Event_Alerts
-     */
-    private $event_alerts;
-
-    /**
      * Lifecycle Emails instance
      *
      * @var \LLMagnet\Lifecycle\Lifecycle_Emails
@@ -458,8 +469,6 @@ class Main {
      * @return void
      */
     private function init_components() {
-        Brevo_Key_Store::maybe_migrate_from_constant();
-
         // Initialize generator
         $this->generator = new Generator();
         
@@ -500,11 +509,8 @@ class Main {
         $this->visibility_score = new Visibility_Score();
         $this->visibility_score->init();
 
-        // Initialize email reports before cron so scheduled report callbacks can use the shared instance
-        $this->email_reports = new Email_Reports($this->analytics);
-
-        // Initialize cron with generator, visibility score, and email reports
-        $this->cron = new Cron($this->generator, $this->visibility_score, $this->email_reports);
+        // Scheduled email reports are optional; Cron accepts that argument when present.
+        $this->cron = new Cron($this->generator, $this->visibility_score);
         
         // Initialize lifecycle emails components
         $this->brevo_client = new \LLMagnet\Lifecycle\Brevo_Client();
@@ -519,10 +525,6 @@ class Main {
             $this->visibility_score
         );
         $this->lifecycle_emails->init();
-        
-        // Make the email reports instance globally accessible
-        global $llmagnet_email_reports;
-        $llmagnet_email_reports = $this->email_reports;
         
         // Make the main plugin instance globally accessible
         global $llmagnet_plugin;
@@ -547,8 +549,7 @@ class Main {
             $this->generator,
             $this->robots_txt,
             null, // Page_Details — Main instantiates it AFTER MCP; lazy default is fine.
-            null, // Attribution — owned by WooCommerce component; lazy default is fine.
-            $this->email_reports // Write tool send_report_email (Phase F, FC-1).
+            null  // Attribution — owned by WooCommerce component; lazy default is fine.
         );
         $mcp_tokens = new MCP_Tokens();
         $this->mcp  = new MCP( null, null, $mcp_tools, $mcp_tokens );
@@ -569,6 +570,18 @@ class Main {
         // Reuses the shared MCP instance for the self-test loopback + cached defs.
         $this->mcp_admin_rest = new MCP_Admin_REST( $this->mcp );
         $this->mcp_admin_rest->init();
+
+        $google_connections_rest = new Google_Connections_REST();
+        $google_connections_rest->init();
+        Google_Connections_Sync::init();
+        add_action( 'admin_init', [ Google_Connections::class, 'maybe_handle_oauth_callback' ] );
+
+        // LLMagnet account connection (opt-in): the admin routes, and the bot
+        // visit reports that run only while the site is connected.
+        $platform_connection = new Platform_Connection();
+        $platform_connection->init();
+        $platform_reporter = new Platform_Reporter();
+        $platform_reporter->init();
 
         // Initialize page details (for page/post scoring and drawer)
         $this->page_details = new Page_Details();
@@ -615,8 +628,17 @@ class Main {
         $this->upgrade_notice = new Upgrade_Notice();
         $this->upgrade_notice->init();
 
-        $this->event_alerts = new Event_Alerts( $this->analytics );
-        $this->event_alerts->init();
+        $bootstrap_context = [
+            'analytics'    => $this->analytics,
+            'free_version' => defined( 'LLMAGNET_AISEO_VERSION' ) ? LLMAGNET_AISEO_VERSION : '',
+        ];
+        add_filter(
+            'llmagnet_pro_bootstrap_context',
+            static function ( $existing ) use ( $bootstrap_context ) {
+                return is_array( $existing ) ? $existing : $bootstrap_context;
+            }
+        );
+        do_action( 'llmagnet_pro_bootstrap', $bootstrap_context );
 
         // Elementor editor runs as an admin request; the class's two hooks
         // are Elementor-fired, so this is a no-op without Elementor.
@@ -628,8 +650,7 @@ class Main {
         $this->elementor_schema = new Elementor_Schema();
         $this->elementor_schema->init();
 
-        $this->schema_jsonld = new Schema_Jsonld();
-        $this->schema_jsonld->init();
+        do_action( 'llmagnet_schema_jsonld_init' );
 
         $this->news_feed = new News_Feed();
         add_action('rest_api_init', [$this->news_feed, 'register_rest_routes']);
@@ -682,11 +703,15 @@ class Main {
         );
         $this->agent_audit->init();
 
-        $this->webmcp = new Webmcp(
+        do_action(
+            'llmagnet_webmcp_construct',
             $this->mcp->get_tools_registry(),
             $this->agent_skills_registry
         );
-        $this->webmcp->init();
+        do_action( 'llmagnet_webmcp_init' );
+
+        // UCP live serving hooks here.
+        do_action( 'llmagnet_ucp_init' );
 
         // Agent-readiness Phase F (Lane F-A): F5 markdown endpoints +
         // Accept negotiation, F6 Link headers + schemamap.xml, F7 OG
@@ -700,6 +725,21 @@ class Main {
 
         $this->link_headers = new Link_Headers( $this->markdown_endpoints );
         $this->link_headers->init();
+
+        // Contributes the `.md` alternate pointer to whichever JSON-LD graph
+        // is already on the page (Yoast / Rank Math / our own), instead of
+        // Schema_Jsonld standing down entirely when an SEO plugin owns schema.
+        $this->markdown_schema_pointer = new Markdown_Schema_Pointer( $this->markdown_endpoints );
+        $this->markdown_schema_pointer->init();
+
+        // Virtual llms.txt / llms-full.txt: serves the generated body when the
+        // physical file is missing (read-only web root). The router's
+        // physical-file precedence means the real file always wins.
+        $this->llms_txt_endpoints = new Llms_Txt_Endpoints( $this->generator );
+        $this->llms_txt_endpoints->init();
+
+        \LLMagnet_AI_SEO_Optimizer\Llms_Full::init();
+        \LLMagnet_AI_SEO_Optimizer\Legacy_Root_Files::init();
 
         $this->schemamap = new Schemamap();
         $this->schemamap->init();
@@ -740,8 +780,8 @@ class Main {
     public function add_llms_txt_link_tag() {
         echo '<link rel="alternate" type="text/plain" href="' . esc_url(home_url('/llms.txt')) . '">' . "\n";
 
-        $llms_full_path = trailingslashit(ABSPATH) . 'llms-full.txt';
-        if (file_exists($llms_full_path)) {
+        if (class_exists(__NAMESPACE__ . '\\Llms_Txt_Endpoints')
+            && Llms_Txt_Endpoints::llms_full_txt_available()) {
             echo '<link rel="alternate" type="text/plain" href="' . esc_url(home_url('/llms-full.txt')) . '">' . "\n";
         }
     }

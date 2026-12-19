@@ -28,9 +28,9 @@
  * ## Guarantees
  *
  * - Physical-file precedence: if a real file exists in the web root at the
- *   requested path (e.g. a host-provisioned `.well-known/security.txt`),
- *   the router does nothing — the host file wins (mirrors the conflict
- *   style of Robots_Txt::inject_into_physical()).
+ *   requested path (for example a host-provisioned `.well-known/security.txt`),
+ *   that file wins and is served as-is. A physical file owned by another
+ *   plugin is never modified. The check is read-only.
  * - Works on "Plain" permalinks via a template_redirect request-URI
  *   fallback (no rewrite rules are involved there).
  * - Rewrite rules are flushed automatically (once) whenever the set of
@@ -155,10 +155,13 @@ class Well_Known {
     }
 
     /**
-     * Whether a physical file exists in the web root at the given path
+     * Whether a physical file exists in the web root at the given path.
      *
-     * Public so the Agent-Ready audit (F1) can report "served by host"
-     * instead of "served by LLMagnet".
+     * Read-only. A physical file owned by another plugin wins and is served
+     * as-is; this method never creates or modifies it.
+     *
+     * Public so the Agent-Ready audit can report "served by host" instead of
+     * "served by LLMagnet".
      *
      * @param string $path Path relative to the site root.
      * @return bool
@@ -209,6 +212,9 @@ class Well_Known {
     public function maybe_flush_rewrite_rules(): void {
         $paths = self::get_registered_paths();
         sort( $paths );
+        // Include the legacy /llms-docs/{slug}.md redirect registered by
+        // Markdown_Endpoints so the first request after it ships flushes once.
+        $paths[] = 'llms-docs/*.md';
         $hash = md5( implode( '|', $paths ) );
 
         if ( get_option( self::RULES_HASH_OPTION ) === $hash ) {
@@ -286,12 +292,32 @@ class Well_Known {
             return;
         }
 
-        // Physical-file precedence: a real file in the web root wins.
-        if ( self::physical_file_exists( $path ) ) {
-            return;
-        }
-
         $provider = self::$providers[ $path ];
+
+        // Physical-file precedence: a real file in the web root wins.
+        //
+        // Normally the web server serves it and this request never reaches
+        // WordPress at all. It does reach us on setups that route everything
+        // through PHP — and there our rewrite rule has already rewritten the
+        // request to index.php, which WordPress would resolve to the HOMEPAGE.
+        // Returning early would therefore render the front page at, say,
+        // /llms.txt. So serve the host's file ourselves: same bytes the server
+        // would have sent, and the file still wins.
+        if ( self::physical_file_exists( $path ) ) {
+            $contents = file_get_contents( ABSPATH . $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file, path allowlisted by normalize_path().
+            if ( ! is_string( $contents ) ) {
+                return;
+            }
+
+            status_header( 200 );
+            if ( ! headers_sent() ) {
+                header( 'Content-Type: ' . $provider['content_type'] );
+                header( 'Cache-Control: public, max-age=' . $provider['cache_max_age'] );
+            }
+
+            echo $contents; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- verbatim passthrough of the host's own file.
+            exit;
+        }
         $body     = call_user_func( $provider['callback'], $path );
 
         if ( ! is_string( $body ) ) {
@@ -332,11 +358,12 @@ class Well_Known {
      * @return string Matched normalized path, or '' when no match.
      */
     private function match_request_path(): string {
-        if ( empty( $_SERVER['REQUEST_URI'] ) ) {
+        if ( ! isset( $_SERVER['REQUEST_URI'] ) ) {
             return '';
         }
 
-        $request_path = wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- normalized below.
+        $request_uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) );
+        $request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
         if ( ! is_string( $request_path ) || '' === $request_path ) {
             return '';
         }

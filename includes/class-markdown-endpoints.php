@@ -7,6 +7,7 @@
  * 1. `.md` suffix — `{permalink}.md` handled at `template_redirect` via
  *    request-URI inspection (no per-post rewrite rules). Default path when
  *    the `markdown_endpoints` feature toggle is ON. Cache-safe (separate URL).
+ *    Legacy `/llms-docs/{slug}.md` URLs 301 to the permalink `.md` URL.
  * 2. Content negotiation — `Accept: text/markdown` on the normal permalink
  *    returns markdown with `Vary: Accept`. Ships default OFF behind the
  *    separate `llmagnet_markdown_conneg` option because page caches that
@@ -19,11 +20,12 @@
  * `_llmagnet_exclude_from_llms` opt-out. Anything else falls through to
  * WordPress' natural 404.
  *
- * Conversion uses the shared Markdown_Converter with the Generator's exact
- * pipeline (raw post_content + shortcode processing), so the body is
- * identical to the post's /llms-docs/ export.
+ * Conversion uses the shared Markdown_Converter with the same pipeline as
+ * the public `.md` response (raw post_content + shortcode processing).
  *
- * Everything no-ops while the `markdown_endpoints` toggle is OFF (default).
+ * Serving no-ops while the `markdown_endpoints` toggle is OFF. The legacy
+ * `/llms-docs/{slug}.md` redirect still runs. The toggle default lives in
+ * Agent_Readiness_Options.
  *
  * @package LLMagnet_AI_SEO_Optimizer
  */
@@ -47,6 +49,11 @@ class Markdown_Endpoints {
      * Content-negotiation opt-in (bool option, default false, autoload off).
      */
     const OPTION_CONNEG = 'llmagnet_markdown_conneg';
+
+    /**
+     * Query var for the legacy /llms-docs/{slug}.md redirect.
+     */
+    const LLMS_DOCS_QUERY_VAR = 'llmagnet_llms_docs_md';
 
     /**
      * Shared MCP tool registry (exposure rules source).
@@ -82,11 +89,72 @@ class Markdown_Endpoints {
     public function init(): void {
         // Priority 2: after the Well_Known router (0), before
         // redirect_canonical (10) can 301 the .md URL away.
+        add_action( 'template_redirect', [ $this, 'maybe_redirect_legacy_llms_docs' ], 1 );
         add_action( 'template_redirect', [ $this, 'maybe_serve_markdown' ], 2 );
+
+        // Same registration point as Well_Known::add_rewrite_rules(), so the
+        // router's rules-hash flush (init priority 21) picks this rule up.
+        add_action( 'init', [ $this, 'add_rewrite_rules' ], 20 );
+        add_filter( 'query_vars', [ $this, 'register_query_var' ] );
 
         // <link rel="alternate" type="text/markdown"> next to the existing
         // llms.txt link tag (Main::add_llms_txt_link_tag, also wp_head).
         add_action( 'wp_head', [ $this, 'add_markdown_link_tag' ] );
+    }
+
+    /**
+     * Register the legacy /llms-docs/{slug}.md redirect.
+     *
+     * @return void
+     */
+    public function add_rewrite_rules(): void {
+        add_rewrite_rule(
+            '^llms-docs/([^/]+)\.md$',
+            'index.php?' . self::LLMS_DOCS_QUERY_VAR . '=$matches[1]',
+            'top'
+        );
+    }
+
+    /**
+     * @param array $vars Query vars.
+     * @return array
+     */
+    public function register_query_var( array $vars ): array {
+        $vars[] = self::LLMS_DOCS_QUERY_VAR;
+        return $vars;
+    }
+
+    /**
+     * 301 /llms-docs/{post_name}.md to the post's permalink .md URL.
+     *
+     * @return void
+     */
+    public function maybe_redirect_legacy_llms_docs(): void {
+        if ( is_admin() ) {
+            return;
+        }
+
+        $slug = get_query_var( self::LLMS_DOCS_QUERY_VAR );
+        if ( ! is_string( $slug ) || '' === $slug ) {
+            $slug = $this->legacy_llms_docs_slug_from_request();
+        }
+        $slug = sanitize_title( rawurldecode( (string) $slug ) );
+        if ( '' === $slug ) {
+            return;
+        }
+
+        $post = $this->find_post_by_name( $slug );
+        if ( ! $post instanceof \WP_Post ) {
+            return;
+        }
+
+        $permalink = get_permalink( $post );
+        if ( ! is_string( $permalink ) || '' === $permalink ) {
+            return;
+        }
+
+        wp_safe_redirect( untrailingslashit( $permalink ) . '.md', 301 );
+        exit;
     }
 
     /**
@@ -164,7 +232,7 @@ class Markdown_Endpoints {
             header( 'Vary: Accept', false );
         }
 
-        $accept = isset( $_SERVER['HTTP_ACCEPT'] ) ? (string) wp_unslash( $_SERVER['HTTP_ACCEPT'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared against a literal token only.
+        $accept = isset( $_SERVER['HTTP_ACCEPT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT'] ) ) : '';
         if ( false === stripos( $accept, 'text/markdown' ) ) {
             return;
         }
@@ -231,11 +299,12 @@ class Markdown_Endpoints {
      * @return \WP_Post|null
      */
     private function resolve_md_request(): ?\WP_Post {
-        if ( empty( $_SERVER['REQUEST_URI'] ) ) {
+        if ( ! isset( $_SERVER['REQUEST_URI'] ) ) {
             return null;
         }
 
-        $request_path = wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- normalized and matched against permalinks below.
+        $request_uri  = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) );
+        $request_path = wp_parse_url( $request_uri, PHP_URL_PATH );
         if ( ! is_string( $request_path ) || '' === $request_path ) {
             return null;
         }
@@ -254,7 +323,17 @@ class Markdown_Endpoints {
             $relative = '/' . ltrim( substr( $relative, strlen( $home_path ) ), '/' );
         }
 
-        if ( '' === trim( $relative, '/' ) ) {
+        $relative_clean = trim( $relative, '/' );
+        if ( '' === $relative_clean ) {
+            return null;
+        }
+
+        // `/.well-known/` is the Well_Known router's, and it serves `.md`
+        // artifacts of its own (the Agent Skills SKILL.md). That router runs
+        // first — template_redirect priority 0 against our 2 — so this is
+        // belt-and-braces, but it means the two can never fight over a path
+        // if those priorities ever change.
+        if ( 0 === strpos( $relative_clean, '.well-known/' ) ) {
             return null;
         }
 
@@ -372,9 +451,17 @@ class Markdown_Endpoints {
         $front = [
             'title: "' . str_replace( '"', '\\"', $title ) . '"',
             'url: ' . $permalink,
+            'type: ' . $post->post_type,
             'date: ' . get_the_date( 'Y-m-d', $post ),
             'modified: ' . get_the_modified_date( 'Y-m-d', $post ),
         ];
+
+        // Self-reference, so an agent handed this document in isolation can
+        // still tell where the markdown itself lives.
+        $md_url = $this->get_md_url( $post );
+        if ( null !== $md_url ) {
+            $front[] = 'markdown_url: ' . $md_url;
+        }
 
         if ( ! empty( $settings['llms_txt_show_author'] ) ) {
             $author = get_the_author_meta( 'display_name', (int) $post->post_author );
@@ -383,9 +470,9 @@ class Markdown_Endpoints {
             }
         }
 
-        // Same content pipeline as the Generator's /llms-docs/ export:
-        // raw post_content (or excerpt when full_content is off) through the
-        // shared converter with shortcode processing.
+        // Same content pipeline as the public `.md` response: raw post_content
+        // (or excerpt when full_content is off) through the shared converter
+        // with shortcode processing.
         if ( ! empty( $settings['full_content'] ) ) {
             $content = $post->post_content;
         } else {
@@ -400,6 +487,63 @@ class Markdown_Endpoints {
     }
 
     // ── Lazy dependencies ──────────────────────────────────────────────────────
+
+    /**
+     * Slug from a raw /llms-docs/{slug}.md request (plain permalinks).
+     *
+     * @return string
+     */
+    private function legacy_llms_docs_slug_from_request(): string {
+        if ( ! isset( $_SERVER['REQUEST_URI'] ) ) {
+            return '';
+        }
+
+        $request_uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) );
+        $path        = wp_parse_url( $request_uri, PHP_URL_PATH );
+        if ( ! is_string( $path ) || '' === $path ) {
+            return '';
+        }
+
+        $path      = rawurldecode( $path );
+        $home_path = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+        if ( is_string( $home_path ) && '/' !== $home_path && 0 === strpos( $path, $home_path ) ) {
+            $path = substr( $path, strlen( $home_path ) );
+        }
+
+        $path = trim( $path, '/' );
+        if ( ! preg_match( '#^llms-docs/([^/]+)\.md$#i', $path, $matches ) ) {
+            return '';
+        }
+
+        return $matches[1];
+    }
+
+    /**
+     * Find a published post by post_name.
+     *
+     * @param string $slug Sanitized post name.
+     * @return \WP_Post|null
+     */
+    private function find_post_by_name( string $slug ): ?\WP_Post {
+        $types = $this->mcp_tools()->exposable_post_types();
+        if ( ! is_array( $types ) || empty( $types ) ) {
+            $types = [ 'post', 'page' ];
+        }
+
+        $posts = get_posts(
+            [
+                'name'             => $slug,
+                'post_type'        => $types,
+                'post_status'      => 'publish',
+                'posts_per_page'   => 1,
+                'no_found_rows'    => true,
+                'suppress_filters' => false,
+            ]
+        );
+
+        $post = isset( $posts[0] ) ? $posts[0] : null;
+        return $post instanceof \WP_Post ? $post : null;
+    }
 
     /**
      * @return MCP_Tools

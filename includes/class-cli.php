@@ -7,6 +7,10 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * CLI class for WP-CLI commands
  */
@@ -128,7 +132,6 @@ class CLI {
         $raw_report_email = get_option('llmagnet_report_email', '');
         $admin_email = get_option('admin_email', '');
         $resolved_recipient = \LLMagnet\Lifecycle\resolve_transactional_recipient();
-        $trial_status = \LLMagnet\Lifecycle\get_trial_status();
         $onboarding_state = get_option('llmagnet_onboarding_state', []);
 
         \WP_CLI::log('Lifecycle Email Diagnostics');
@@ -151,20 +154,11 @@ class CLI {
         \WP_CLI::log(' - params.DOMAIN (all lifecycle sends): ' . $domain_param);
         \WP_CLI::log(' - E-01 template ID: ' . intval(get_option('llmagnet_brevo_template_e01', 0)));
         \WP_CLI::log(' - E-02 template ID: ' . intval(get_option('llmagnet_brevo_template_e02', 0)));
-        \WP_CLI::log(' - E-05 template ID: ' . intval(get_option('llmagnet_brevo_template_e05', 0)));
-        \WP_CLI::log('');
-
-        \WP_CLI::log('Trial Status:');
-        \WP_CLI::log(' - In trial: ' . $this->format_bool(!empty($trial_status['is_trial'])));
-        \WP_CLI::log(' - Trial started: ' . $this->format_timestamp(isset($trial_status['trial_started_ts']) ? $trial_status['trial_started_ts'] : 0));
-        \WP_CLI::log(' - Trial ends: ' . $this->format_timestamp(isset($trial_status['trial_ends_ts']) ? $trial_status['trial_ends_ts'] : 0));
-        \WP_CLI::log(' - Trial days remaining: ' . intval(isset($trial_status['trial_days_remaining']) ? $trial_status['trial_days_remaining'] : 0));
         \WP_CLI::log('');
 
         \WP_CLI::log('State:');
         $this->log_email_state_line($email_state, $email_log, 'e01_onboarding_incomplete', 'E-01');
         $this->log_email_state_line($email_state, $email_log, 'e02_first_bot_visit', 'E-02');
-        $this->log_email_state_line($email_state, $email_log, 'e05_trial_day_5', 'E-05');
         \WP_CLI::log(' - Install contact synced: ' . $this->format_bool((bool) $email_state->get('brevo_contact_synced', false)));
         \WP_CLI::log(' - Install contact synced at: ' . $this->format_timestamp($email_state->get('brevo_contact_synced_at', 0)));
         \WP_CLI::log(' - Install contact email: ' . ($email_state->get('brevo_contact_email', '') ?: '(none)'));
@@ -220,7 +214,7 @@ class CLI {
      * ## OPTIONS
      *
      * <email-key>
-     * : Email key to send. One of: e01_onboarding_incomplete, e02_first_bot_visit, e05_trial_day_5
+     * : Email key to send. One of: e01_onboarding_incomplete, e02_first_bot_visit
      *
      * [--recipient=<email>]
      * : Override recipient email address. Defaults to the configured report/admin email.
@@ -228,7 +222,6 @@ class CLI {
      * ## EXAMPLES
      *
      *     wp llmagnet-ai-seo send-test e01_onboarding_incomplete
-     *     wp llmagnet-ai-seo send-test e05_trial_day_5
      *     wp llmagnet-ai-seo send-test e02_first_bot_visit --recipient=test@example.com
      *
      * Every test send includes params.DOMAIN (host from home_url). E-02 also sends PAGE_PATH/PAGE_TITLE for page links.
@@ -246,7 +239,6 @@ class CLI {
         $valid_keys = [
             'e01_onboarding_incomplete',
             'e02_first_bot_visit',
-            'e05_trial_day_5',
         ];
 
         $email_key = isset( $args[0] ) ? trim( $args[0] ) : '';
@@ -293,56 +285,6 @@ class CLI {
         }
 
         return gmdate('Y-m-d H:i:s', $timestamp) . ' UTC';
-    }
-
-    /**
-     * Store the Brevo API key encrypted in wp_options (no plaintext in DB).
-     *
-     * ## OPTIONS
-     *
-     * <api-key>
-     * : Brevo API key (xkeysib-...).
-     *
-     * ## EXAMPLES
-     *
-     *     wp llmagnet-ai-seo brevo-set-key xkeysib-...
-     *
-     * @param array $args Positional args.
-     * @return void
-     */
-    public function brevo_set_key( $args ) {
-        $key = isset( $args[0] ) ? trim( (string) $args[0] ) : '';
-        if ( $key === '' ) {
-            \WP_CLI::error( 'API key is required.' );
-        }
-        if ( ! class_exists( '\LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store' ) ) {
-            require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-key-store.php';
-        }
-        if ( \LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store::save_plaintext_key( $key ) ) {
-            \WP_CLI::success( 'Brevo API key saved (encrypted in wp_options).' );
-        } else {
-            \WP_CLI::error( 'Could not save API key. Check OpenSSL is available.' );
-        }
-    }
-
-    /**
-     * Remove the stored Brevo API key from wp_options.
-     *
-     * ## EXAMPLES
-     *
-     *     wp llmagnet-ai-seo brevo-clear-key
-     *
-     * @return void
-     */
-    public function brevo_clear_key() {
-        if ( ! class_exists( '\LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store' ) ) {
-            require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-brevo-key-store.php';
-        }
-        if ( \LLMagnet_AI_SEO_Optimizer\Brevo_Key_Store::clear_key() ) {
-            \WP_CLI::success( 'Stored Brevo API key removed.' );
-        } else {
-            \WP_CLI::log( 'No stored key to remove.' );
-        }
     }
 
     /**

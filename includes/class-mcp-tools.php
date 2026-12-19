@@ -75,19 +75,11 @@ class MCP_Tools {
 	/** @var Attribution|null */
 	private $attribution;
 
-	/** @var Email_Reports|null */
-	private $email_reports;
-
-	/** @var Product_Analytics|null */
-	private $product_analytics;
-
 	/** @var array|null Cached, filtered definitions. */
 	private $definitions;
 
 	/**
-	 * All dependencies are optional; missing ones are lazily constructed
-	 * (every dependency has a no-argument constructor; Email_Reports falls
-	 * back to the `$llmagnet_email_reports` global Main already exposes).
+	 * All dependencies are optional; missing ones are lazily constructed.
 	 *
 	 * @param Analytics|null        $analytics        Analytics instance.
 	 * @param Visibility_Score|null $visibility_score Visibility score instance.
@@ -95,16 +87,16 @@ class MCP_Tools {
 	 * @param Robots_Txt|null       $robots_txt       Robots.txt integration instance.
 	 * @param Page_Details|null     $page_details     Page details instance.
 	 * @param Attribution|null      $attribution      Attribution instance.
-	 * @param Email_Reports|null    $email_reports    Email reports instance (write tool `send_report_email`).
+	 * @param mixed                 $email_reports    Unused. Kept so existing callers stay compatible.
 	 */
 	public function __construct( $analytics = null, $visibility_score = null, $generator = null, $robots_txt = null, $page_details = null, $attribution = null, $email_reports = null ) {
+		unset( $email_reports );
 		$this->analytics        = $analytics;
 		$this->visibility_score = $visibility_score;
 		$this->generator        = $generator;
 		$this->robots_txt       = $robots_txt;
 		$this->page_details     = $page_details;
 		$this->attribution      = $attribution;
-		$this->email_reports    = $email_reports;
 	}
 
 	// ── Public registry API ───────────────────────────────────────────────────
@@ -587,39 +579,6 @@ class MCP_Tools {
 			'execute'         => [ $this, 'tool_get_page_visibility' ],
 		];
 
-		$definitions['get_attribution_stats'] = [
-			'id'              => 'get_attribution_stats',
-			'title'           => __( 'Get AI Referral Attribution Stats', 'llmagnet-llm-txt-generator' ),
-			'description'     => 'Returns human-visitor sessions referred FROM AI assistants (ChatGPT, Perplexity, Claude, ...) — total sessions, conversions, conversion rate, and a per-source breakdown. This measures humans arriving via AI answers, not bot crawls.',
-			'annotations'     => $read_annotations( __( 'Get AI Referral Attribution Stats', 'llmagnet-llm-txt-generator' ) ),
-			'input_schema'    => [
-				'type'                 => 'object',
-				'properties'           => [
-					'days' => [
-						'type'        => 'integer',
-						'description' => 'Number of days to look back. Default: 30.',
-					],
-				],
-				'additionalProperties' => false,
-			],
-			'output_schema'   => [
-				'type'       => 'object',
-				'properties' => [
-					'total_sessions'     => [ 'type' => 'integer', 'description' => 'AI-referred sessions in the window.' ],
-					'converted_sessions' => [ 'type' => 'integer', 'description' => 'Sessions that converted (e.g. placed an order).' ],
-					'conversion_rate'    => [ 'type' => 'number', 'description' => 'Conversion rate percentage.' ],
-					'by_source'          => [ 'type' => 'array', 'description' => 'Rows of {bot_source, sessions, conversions}.' ],
-					'days'               => [ 'type' => 'integer', 'description' => 'Analyzed window in days.' ],
-				],
-			],
-			'scope'           => 'read',
-			'public_eligible' => 'read',
-			'plan'            => 'free',
-			'available'       => null,
-			'permission'      => null,
-			'execute'         => [ $this, 'tool_get_attribution_stats' ],
-		];
-
 		$definitions['get_robots_txt_status'] = [
 			'id'              => 'get_robots_txt_status',
 			'title'           => __( 'Get robots.txt AI Crawler Status', 'llmagnet-llm-txt-generator' ),
@@ -648,7 +607,7 @@ class MCP_Tools {
 		$definitions['get_content_markdown'] = [
 			'id'              => 'get_content_markdown',
 			'title'           => __( 'Get Page Content as Markdown', 'llmagnet-llm-txt-generator' ),
-			'description'     => 'Returns a published post or page converted to clean markdown — title, metadata, and body with HTML removed. Identify the content by post_id or url. Only published, public, non-password-protected content is served. Use it to actually read the site\'s content.',
+			'description'     => 'Returns a published post or page converted to clean markdown — title, metadata, and body with HTML removed. Identify the content by post_id or url. Only published, public, non-password-protected content included in llms.txt settings is served; posts marked noindex by Yoast/Rank Math/AIOSEO (and other detected SEO plugins) are excluded. Use it to read exportable site content.',
 			'annotations'     => $read_annotations( __( 'Get Page Content as Markdown', 'llmagnet-llm-txt-generator' ) ),
 			'input_schema'    => [
 				'type'                 => 'object',
@@ -783,7 +742,7 @@ class MCP_Tools {
 					'success'       => [ 'type' => 'boolean', 'description' => 'Whether the regeneration ran.' ],
 					'generated_at'  => [ 'type' => 'string', 'description' => 'ISO 8601 timestamp of this generation run.' ],
 					'llms_txt'      => [ 'type' => 'object', 'description' => '{exists, size_bytes, url} for the regenerated llms.txt.' ],
-					'llms_full_txt' => [ 'type' => 'object', 'description' => '{exists, size_bytes, post_count} for llms-full.txt (written on paid plans).' ],
+					'llms_full_txt' => [ 'type' => 'object', 'description' => '{exists, size_bytes, post_count} for llms-full.txt.' ],
 					'note'          => [ 'type' => 'string', 'description' => 'Details about background markdown batching.' ],
 				],
 			],
@@ -833,114 +792,6 @@ class MCP_Tools {
 			'execute'         => [ $this, 'tool_recalculate_visibility_score' ],
 		];
 
-		$definitions['send_report_email'] = [
-			'id'              => 'send_report_email',
-			'title'           => __( 'Send Analytics Report Email', 'llmagnet-llm-txt-generator' ),
-			'description'     => 'Sends the LLM bot analytics report email to the configured recipients right now (a confirmable side effect — an email is sent on every call, so it is NOT idempotent). Requires a paid LLMagnet plan and at least one configured recipient. The result includes the recipients the report was sent to.',
-			'annotations'     => [
-				'title'           => __( 'Send Analytics Report Email', 'llmagnet-llm-txt-generator' ),
-				'readOnlyHint'    => false,
-				'destructiveHint' => false,
-				'idempotentHint'  => false,
-				'openWorldHint'   => false,
-			],
-			'input_schema'    => $no_args_schema,
-			'output_schema'   => [
-				'type'       => 'object',
-				'properties' => [
-					'success'    => [ 'type' => 'boolean', 'description' => 'Whether the email was sent to all recipients.' ],
-					'recipients' => [ 'type' => 'array', 'description' => 'Email addresses the report was sent to.' ],
-					'template'   => [ 'type' => 'string', 'description' => 'Email template used (classic, minimal, gradient, professional).' ],
-					'sent_at'    => [ 'type' => 'string', 'description' => 'ISO 8601 timestamp of the send.' ],
-				],
-			],
-			'scope'           => 'write',
-			'public_eligible' => false,
-			'plan'            => 'pro',
-			'available'       => null,
-			'permission'      => [ $this, 'send_report_email_permission' ],
-			'execute'         => [ $this, 'tool_send_report_email' ],
-		];
-
-		// ── WooCommerce tools (mcp-ai-spec Phase 2.5 — FC-3, plan-gated) ──────
-		//
-		// Registered (available) only when WooCommerce is active AND the plan
-		// includes commerce analytics (trial / Plus / Enterprise — mirrors the
-		// UI's hasCommerceAccess() gate). Read scope, but NOT public_eligible:
-		// revenue figures stay behind authentication even in public_read mode.
-
-		$woo_available = [ $this, 'woo_tools_available' ];
-
-		$definitions['get_product_ai_stats'] = [
-			'id'              => 'get_product_ai_stats',
-			'title'           => __( 'Get Product AI Traffic Stats', 'llmagnet-llm-txt-generator' ),
-			'description'     => 'Returns the WooCommerce products most visited by AI bots in the requested window: per-product visit counts (impressions) with a per-bot breakdown, plus name, URL and price. Use it to see which products AI assistants are reading and recommending.',
-			'annotations'     => $read_annotations( __( 'Get Product AI Traffic Stats', 'llmagnet-llm-txt-generator' ) ),
-			'input_schema'    => [
-				'type'                 => 'object',
-				'properties'           => [
-					'days'  => [
-						'type'        => 'integer',
-						'description' => 'Number of days to analyze. Default: 30.',
-					],
-					'limit' => [
-						'type'        => 'integer',
-						'description' => 'Maximum number of products to return (1-20). Default: 10.',
-					],
-				],
-				'additionalProperties' => false,
-			],
-			'output_schema'   => [
-				'type'       => 'object',
-				'properties' => [
-					'days'     => [ 'type' => 'integer', 'description' => 'Analyzed window in days.' ],
-					'products' => [ 'type' => 'array', 'description' => 'Rows of {product_id, product_name, product_url, price, impressions, bots[]} ordered by AI visits descending.' ],
-					'has_data' => [ 'type' => 'boolean', 'description' => 'Whether any product received AI bot visits in the window.' ],
-				],
-			],
-			'scope'           => 'read',
-			'public_eligible' => false,
-			'plan'            => 'plus',
-			'available'       => $woo_available,
-			'permission'      => null,
-			'execute'         => [ $this, 'tool_get_product_ai_stats' ],
-		];
-
-		$definitions['get_ai_revenue_funnel'] = [
-			'id'              => 'get_ai_revenue_funnel',
-			'title'           => __( 'Get AI Revenue Funnel', 'llmagnet-llm-txt-generator' ),
-			'description'     => 'Returns the AI-attributed commerce funnel for the requested window: AI bot product views, add-to-cart events and purchases attributed to AI sources, conversion rates between the stages, and the attributed revenue total. Use it to quantify how much revenue AI assistant traffic drives.',
-			'annotations'     => $read_annotations( __( 'Get AI Revenue Funnel', 'llmagnet-llm-txt-generator' ) ),
-			'input_schema'    => [
-				'type'                 => 'object',
-				'properties'           => [
-					'range_days' => [
-						'type'        => 'integer',
-						'description' => 'Number of days to analyze. Default: 30.',
-					],
-				],
-				'additionalProperties' => false,
-			],
-			'output_schema'   => [
-				'type'       => 'object',
-				'properties' => [
-					'range_days'  => [ 'type' => 'integer', 'description' => 'Analyzed window in days.' ],
-					'views'       => [ 'type' => 'object', 'description' => '{count} — AI bot visits to product pages.' ],
-					'add_to_cart' => [ 'type' => 'object', 'description' => '{count} — AI-attributed add-to-cart events.' ],
-					'purchases'   => [ 'type' => 'object', 'description' => '{count} — AI-attributed orders.' ],
-					'conversion'  => [ 'type' => 'object', 'description' => '{view_to_cart_pct, cart_to_purchase_pct} conversion rates.' ],
-					'revenue'     => [ 'type' => 'object', 'description' => '{amount, currency} — AI-attributed revenue.' ],
-					'empty'       => [ 'type' => 'boolean', 'description' => 'True when no AI commerce activity was recorded in the window.' ],
-				],
-			],
-			'scope'           => 'read',
-			'public_eligible' => false,
-			'plan'            => 'plus',
-			'available'       => $woo_available,
-			'permission'      => null,
-			'execute'         => [ $this, 'tool_get_ai_revenue_funnel' ],
-		];
-
 		return $definitions;
 	}
 
@@ -952,14 +803,16 @@ class MCP_Tools {
 	 * @return array
 	 */
 	public function tool_get_site_info() {
-		$llms_txt_path = ABSPATH . 'llms.txt';
+		$llms_exists = Llms_Txt_Endpoints::llms_txt_available();
+		$llms_path   = ABSPATH . 'llms.txt';
+		$llms_size   = ( $llms_exists && is_readable( $llms_path ) ) ? (int) filesize( $llms_path ) : 0;
 		return [
 			'site_name'          => get_bloginfo( 'name' ),
 			'site_url'           => get_site_url(),
 			'plugin_version'     => LLMAGNET_AISEO_VERSION,
 			'wordpress_version'  => get_bloginfo( 'version' ),
-			'llms_txt_exists'    => file_exists( $llms_txt_path ),
-			'llms_txt_size'      => file_exists( $llms_txt_path ) ? filesize( $llms_txt_path ) : 0,
+			'llms_txt_exists'    => $llms_exists,
+			'llms_txt_size'      => $llms_size,
 			'woocommerce_active' => class_exists( 'WooCommerce' ),
 			'mcp_endpoint'       => rest_url( 'llmagnet/mcp/v1' ),
 		];
@@ -1003,7 +856,12 @@ class MCP_Tools {
 	 */
 	public function tool_get_top_pages() {
 		$stats = $this->analytics()->get_page_stats();
-		return [ 'pages' => is_array( $stats ) ? array_values( $stats ) : [] ];
+		$stats = is_array( $stats ) ? array_values( $stats ) : [];
+
+		return [
+			'pages' => $stats,
+			'total' => count( $stats ),
+		];
 	}
 
 	/**
@@ -1058,7 +916,7 @@ class MCP_Tools {
 			];
 		}
 
-		if ( ! file_exists( ABSPATH . 'llms.txt' ) ) {
+		if ( ! Llms_Txt_Endpoints::llms_txt_available() ) {
 			$recommendations[] = [
 				'priority' => 'critical',
 				'area'     => 'llms_txt',
@@ -1116,16 +974,11 @@ class MCP_Tools {
 	public function tool_get_llms_txt_status() {
 		$generator = $this->generator();
 		$settings  = $generator->get_settings();
-		$root      = $generator->get_root_path();
-
-		$llms_path   = $root . 'llms.txt';
-		$llms_exists = file_exists( $llms_path );
-
-		$full_info = $generator->get_llms_full_info();
-
-		$last = $generator->get_last_generated_time();
-
-		$docs_files = glob( $root . 'llms-docs/*.md' );
+		$llms_exists = Llms_Txt_Endpoints::llms_txt_available();
+		$full_info   = $generator->get_llms_full_info();
+		$full_exists = Llms_Txt_Endpoints::llms_full_txt_available();
+		$last        = $generator->get_last_generated_time();
+		$posts_in_scope = (int) $generator->count_posts_for_export( $settings );
 
 		$post_types = isset( $settings['post_types'] ) && is_array( $settings['post_types'] )
 			? array_values( array_diff( $settings['post_types'], [ 'attachment' ] ) )
@@ -1134,18 +987,18 @@ class MCP_Tools {
 		return [
 			'llms_txt'            => [
 				'exists'     => $llms_exists,
-				'size_bytes' => $llms_exists ? (int) filesize( $llms_path ) : 0,
+				'size_bytes' => $this->virtual_llms_txt_size(),
 				'url'        => home_url( '/llms.txt' ),
 			],
 			'llms_full_txt'       => [
-				'exists'     => ! empty( $full_info['exists'] ),
-				'size_bytes' => isset( $full_info['size'] ) ? (int) $full_info['size'] : 0,
+				'exists'     => $full_exists,
+				'size_bytes' => ( $full_exists && ! empty( $full_info['size'] ) ) ? (int) $full_info['size'] : 0,
 				'post_count' => isset( $full_info['post_count'] ) ? (int) $full_info['post_count'] : 0,
 			],
 			'last_generated'      => $last ? gmdate( 'c', (int) $last ) : null,
 			'included_post_types' => $post_types,
-			'docs_count'          => is_array( $docs_files ) ? count( $docs_files ) : 0,
-			'posts_in_scope'      => (int) $generator->count_posts_for_export( $settings ),
+			'docs_count'          => $posts_in_scope,
+			'posts_in_scope'      => $posts_in_scope,
 		];
 	}
 
@@ -1157,10 +1010,10 @@ class MCP_Tools {
 	 * @return array
 	 */
 	public function tool_get_schema_status() {
-		$scan = get_option( Schema_Jsonld::OPTION_LAST_SCAN, null );
+		$scan = get_option( 'llmagnet_schema_last_scan', null );
 
-		$schema_settings = get_option( Schema_Jsonld::OPTION_SETTINGS, [] );
-		$published_raw   = get_option( Schema_Jsonld::OPTION_PUBLISHED, '' );
+		$schema_settings = get_option( 'llmagnet_schema_settings', [] );
+		$published_raw   = get_option( 'llmagnet_schema_published_ld', '' );
 		$published_types = [];
 		if ( is_string( $published_raw ) && '' !== $published_raw ) {
 			$decoded = json_decode( $published_raw, true );
@@ -1257,8 +1110,18 @@ class MCP_Tools {
 	 * @return array
 	 */
 	public function tool_get_attribution_stats( array $args = [] ) {
-		$days  = isset( $args['days'] ) ? max( 1, (int) $args['days'] ) : 30;
-		$stats = $this->attribution()->get_attribution_stats( $days );
+		$days        = isset( $args['days'] ) ? max( 1, (int) $args['days'] ) : 30;
+		$attribution = $this->attribution();
+		if ( ! $attribution ) {
+			return [
+				'total_sessions'     => 0,
+				'converted_sessions' => 0,
+				'conversion_rate'    => 0,
+				'by_source'          => [],
+				'days'               => $days,
+			];
+		}
+		$stats = $attribution->get_attribution_stats( $days );
 		if ( ! is_array( $stats ) ) {
 			$stats = [];
 		}
@@ -1361,6 +1224,9 @@ class MCP_Tools {
 		$results = [];
 		$paths   = [];
 		foreach ( $wp_query->posts as $post ) {
+			if ( ! $this->is_post_exposable( $post ) ) {
+				continue;
+			}
 			$permalink = get_permalink( $post );
 			$path      = $this->permalink_to_path( $permalink );
 			$paths[ $post->ID ] = $path;
@@ -1451,27 +1317,13 @@ class MCP_Tools {
 	}
 
 	/**
-	 * send_report_email permission: write gate + Freemius plan gate.
-	 *
-	 * Plan failures return a clean error with an upgrade hint (tool rule 5).
+	 * send_report_email permission: write gate. Companion plugins register the tool.
 	 *
 	 * @param array $context Execution context.
 	 * @return true|\WP_Error
 	 */
 	public function send_report_email_permission( array $context ) {
-		$write = $this->write_tool_permission( $context );
-		if ( true !== $write ) {
-			return $write;
-		}
-
-		if ( ! Email_Reports::can_send_scheduled_email_reports() ) {
-			return new \WP_Error(
-				'plan_upgrade_required',
-				'Email reports require a paid LLMagnet plan. Upgrade from the LLMagnet dashboard (Reports page) to enable analytics report emails.'
-			);
-		}
-
-		return true;
+		return $this->write_tool_permission( $context );
 	}
 
 	/**
@@ -1488,15 +1340,13 @@ class MCP_Tools {
 
 		$started = $generator->start_batched_generation();
 		if ( ! $started ) {
-			return new \WP_Error( 'generation_failed', 'Could not write llms.txt — the WordPress filesystem is not writable.' );
+			return new \WP_Error( 'generation_failed', 'Could not build llms.txt.' );
 		}
 
-		clearstatcache();
-
-		$root        = $generator->get_root_path();
-		$llms_path   = $root . 'llms.txt';
-		$llms_exists = file_exists( $llms_path );
+		$llms_exists = Llms_Txt_Endpoints::llms_txt_available();
+		$llms_size   = $this->virtual_llms_txt_size();
 		$full_info   = $generator->get_llms_full_info();
+		$full_exists = Llms_Txt_Endpoints::llms_full_txt_available();
 		$last        = $generator->get_last_generated_time();
 
 		return [
@@ -1504,15 +1354,15 @@ class MCP_Tools {
 			'generated_at'  => $last ? gmdate( 'c', (int) $last ) : gmdate( 'c' ),
 			'llms_txt'      => [
 				'exists'     => $llms_exists,
-				'size_bytes' => $llms_exists ? (int) filesize( $llms_path ) : 0,
+				'size_bytes' => $llms_size,
 				'url'        => home_url( '/llms.txt' ),
 			],
 			'llms_full_txt' => [
-				'exists'     => ! empty( $full_info['exists'] ),
-				'size_bytes' => isset( $full_info['size'] ) ? (int) $full_info['size'] : 0,
+				'exists'     => $full_exists,
+				'size_bytes' => ( $full_exists && ! empty( $full_info['size'] ) ) ? (int) $full_info['size'] : 0,
 				'post_count' => isset( $full_info['post_count'] ) ? (int) $full_info['post_count'] : 0,
 			],
-			'note'          => 'Per-post markdown docs in /llms-docs/ are regenerated in background batches and may take a few minutes to complete.',
+			'note'          => 'Per-post markdown is served at each public permalink with a .md suffix.',
 		];
 	}
 
@@ -1546,48 +1396,7 @@ class MCP_Tools {
 	}
 
 	/**
-	 * send_report_email executor.
-	 *
-	 * Confirmable side effect — an email is sent on every successful call.
-	 *
-	 * @return array|\WP_Error
-	 */
-	public function tool_send_report_email() {
-		// Resolve recipients the same way Email_Reports does, so the result can
-		// name them (spec: "include recipient in result") and missing config
-		// fails cleanly instead of silently returning false.
-		$emails_string = get_option( 'llmagnet_report_email', get_bloginfo( 'admin_email' ) );
-		$recipients    = [];
-		foreach ( array_map( 'trim', explode( ',', (string) $emails_string ) ) as $email ) {
-			$email = sanitize_email( $email );
-			if ( is_email( $email ) ) {
-				$recipients[] = $email;
-			}
-		}
-
-		if ( empty( $recipients ) ) {
-			return new \WP_Error( 'no_recipients', 'No report recipients are configured. Set a recipient email on the LLMagnet Reports page first.' );
-		}
-
-		$sent = $this->email_reports()->send_scheduled_report();
-		if ( ! $sent ) {
-			return new \WP_Error( 'send_failed', 'The report email could not be sent to all recipients. Check the site\'s mail configuration.' );
-		}
-
-		return [
-			'success'    => true,
-			'recipients' => $recipients,
-			'template'   => (string) get_option( 'llmagnet_report_template', 'classic' ),
-			'sent_at'    => gmdate( 'c' ),
-		];
-	}
-
-	// ── WooCommerce tool executors (mcp-ai-spec Phase 2.5 — FC-3) ─────────────
-
-	/**
-	 * Availability gate for the WooCommerce tools: Woo active AND the plan
-	 * includes commerce analytics (trial / Plus / Enterprise — the same tiers
-	 * the React UI's hasCommerceAccess() unlocks).
+	 * Availability gate for WooCommerce tools.
 	 *
 	 * @return bool
 	 */
@@ -1595,71 +1404,7 @@ class MCP_Tools {
 		if ( ! class_exists( __NAMESPACE__ . '\\WooCommerce' ) || ! WooCommerce::is_active() ) {
 			return false;
 		}
-		return Admin_WP_Helper::has_commerce_access();
-	}
-
-	/**
-	 * get_product_ai_stats executor.
-	 *
-	 * Reuses Product_Analytics' top-products data source (`/top-products`)
-	 * through a synthetic REST request — one implementation, two surfaces.
-	 *
-	 * @param array $args Tool arguments.
-	 * @return array|\WP_Error
-	 */
-	public function tool_get_product_ai_stats( array $args = [] ) {
-		$days  = isset( $args['days'] ) ? max( 1, (int) $args['days'] ) : 30;
-		$limit = isset( $args['limit'] ) ? (int) $args['limit'] : 10;
-		$limit = max( 1, min( 20, $limit ) );
-
-		$request = new \WP_REST_Request( 'GET', '/llm-analytics/v1/top-products' );
-		$request->set_param( 'days', $days );
-		$request->set_param( 'limit', $limit );
-
-		$response = $this->product_analytics()->get_top_products( $request );
-		$data     = $response instanceof \WP_REST_Response ? $response->get_data() : [];
-		if ( ! is_array( $data ) ) {
-			$data = [];
-		}
-
-		return [
-			'days'     => $days,
-			'products' => isset( $data['products'] ) && is_array( $data['products'] ) ? $data['products'] : [],
-			'has_data' => ! empty( $data['has_data'] ),
-		];
-	}
-
-	/**
-	 * get_ai_revenue_funnel executor.
-	 *
-	 * Reuses the existing `/overview/ai-revenue-funnel` data source. The
-	 * `revenue.formatted` key is stripped: it contains wc_price() HTML and
-	 * tool output must be HTML-free (mcp-ai-spec tool rule 3).
-	 *
-	 * @param array $args Tool arguments.
-	 * @return array|\WP_Error
-	 */
-	public function tool_get_ai_revenue_funnel( array $args = [] ) {
-		$range_days = isset( $args['range_days'] ) ? max( 1, (int) $args['range_days'] ) : 30;
-
-		$request = new \WP_REST_Request( 'GET', '/llm-analytics/v1/overview/ai-revenue-funnel' );
-		$request->set_param( 'range_days', $range_days );
-
-		$response = $this->product_analytics()->get_ai_revenue_funnel( $request );
-		$data     = $response instanceof \WP_REST_Response ? $response->get_data() : [];
-		if ( ! is_array( $data ) ) {
-			return new \WP_Error( 'funnel_unavailable', 'AI revenue funnel data is not available.' );
-		}
-
-		if ( isset( $data['error'] ) ) {
-			return new \WP_Error( 'funnel_unavailable', (string) $data['error'] );
-		}
-
-		if ( isset( $data['revenue'] ) && is_array( $data['revenue'] ) ) {
-			unset( $data['revenue']['formatted'] );
-		}
-
-		return $data;
+		return (bool) apply_filters( 'llmagnet_commerce_runtime_available', false );
 	}
 
 	// ── Content-exposure helpers (shared with future WebMCP consumers) ────────
@@ -1692,16 +1437,7 @@ class MCP_Tools {
 	 * @return bool
 	 */
 	public function is_post_exposable( $post ) {
-		if ( ! $post instanceof \WP_Post ) {
-			return false;
-		}
-		if ( 'publish' !== $post->post_status ) {
-			return false;
-		}
-		if ( '' !== $post->post_password ) {
-			return false;
-		}
-		return in_array( $post->post_type, $this->exposable_post_types(), true );
+		return $this->generator()->is_post_exportable( $post );
 	}
 
 	// ── Internals ─────────────────────────────────────────────────────────────
@@ -1954,6 +1690,12 @@ class MCP_Tools {
 		return $this->visibility_score;
 	}
 
+	/** @return int Byte length of the cached llms.txt body. */
+	private function virtual_llms_txt_size(): int {
+		$cached = get_transient( Llms_Txt_Endpoints::TRANSIENT_LLMS_TXT );
+		return is_string( $cached ) ? strlen( $cached ) : 0;
+	}
+
 	/** @return Generator */
 	private function generator() {
 		if ( ! $this->generator ) {
@@ -1981,52 +1723,12 @@ class MCP_Tools {
 	/** @return Attribution */
 	private function attribution() {
 		if ( ! $this->attribution ) {
-			$this->attribution = new Attribution();
+			if ( ! class_exists( __NAMESPACE__ . '\\Attribution' ) ) {
+				$this->attribution = null;
+			} else {
+				$this->attribution = new Attribution();
+			}
 		}
 		return $this->attribution;
-	}
-
-	/**
-	 * Email reports machinery (FC-1 `send_report_email`).
-	 *
-	 * Null-safe resolution order: injected instance → Main's
-	 * `$llmagnet_email_reports` global (set in `init_components()`) → fresh
-	 * instance wired to the registry's Analytics. Works with or without the
-	 * optional class-main injection (see docs/handoffs/fc-main-snippet.md).
-	 *
-	 * @return Email_Reports
-	 */
-	private function email_reports() {
-		if ( $this->email_reports instanceof Email_Reports ) {
-			return $this->email_reports;
-		}
-
-		global $llmagnet_email_reports;
-		if ( $llmagnet_email_reports instanceof Email_Reports ) {
-			$this->email_reports = $llmagnet_email_reports;
-			return $this->email_reports;
-		}
-
-		if ( ! class_exists( __NAMESPACE__ . '\\Email_Reports' ) ) {
-			require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-email-reports.php';
-		}
-		$this->email_reports = new Email_Reports( $this->analytics() );
-		return $this->email_reports;
-	}
-
-	/**
-	 * Product analytics data source (FC-3 Woo tools). No-arg constructor;
-	 * only its REST-callback data methods are reused — no hooks registered.
-	 *
-	 * @return Product_Analytics
-	 */
-	private function product_analytics() {
-		if ( ! $this->product_analytics instanceof Product_Analytics ) {
-			if ( ! class_exists( __NAMESPACE__ . '\\Product_Analytics' ) ) {
-				require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-product-analytics.php';
-			}
-			$this->product_analytics = new Product_Analytics();
-		}
-		return $this->product_analytics;
 	}
 }

@@ -7,6 +7,10 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * Cron class for scheduled tasks
  */
@@ -26,23 +30,16 @@ class Cron {
     private $visibility_score;
 
     /**
-     * Email Reports instance
-     *
-     * @var Email_Reports|null
-     */
-    private $email_reports;
-
-    /**
      * Constructor
      *
-     * @param Generator $generator Generator instance
-     * @param Visibility_Score|null $visibility_score Visibility Score instance (optional)
-     * @param Email_Reports|null $email_reports Email Reports instance (optional)
+     * @param Generator             $generator        Generator instance.
+     * @param Visibility_Score|null $visibility_score Visibility Score instance (optional).
+     * @param mixed                 $email_reports    Ignored. Kept so callers that still pass an email-reports instance do not fatal.
      */
-    public function __construct(Generator $generator, Visibility_Score $visibility_score = null, Email_Reports $email_reports = null) {
+    public function __construct(Generator $generator, Visibility_Score $visibility_score = null, $email_reports = null) {
+        unset( $email_reports );
         $this->generator = $generator;
         $this->visibility_score = $visibility_score;
-        $this->email_reports = $email_reports;
         $this->init();
     }
 
@@ -52,18 +49,10 @@ class Cron {
      * @return void
      */
     public function init() {
-        // Add cron hook for daily generation (batched: llms.txt + llms-full.txt
-        // immediately, markdown exports in cursor-tracked batches per tick)
-        add_action('llmagnet_ai_seo_daily_event', [$this->generator, 'start_batched_generation']);
+        add_action('llmagnet_ai_seo_daily_event', [$this, 'regenerate_virtual_llms']);
 
-        // Add cron hook for processing one markdown generation batch
-        add_action(Generator::BATCH_EVENT, [$this->generator, 'process_generation_batch']);
-        
         // Add cron hook for daily visibility score calculation
         add_action('llmagnet_visibility_score_daily', [$this, 'calculate_visibility_score']);
-        
-        // Add cron hook for scheduled email reports
-        add_action('llmagnet_scheduled_email_report', [$this, 'send_scheduled_email_report']);
 
         // Per-post score store: backfill listener, stale-on-save invalidation,
         // batch REST endpoint (adoption plan Phase 0.1/0.2). Guarded require so
@@ -77,18 +66,6 @@ class Cron {
         // Add custom cron schedules
         add_filter('cron_schedules', [$this, 'add_custom_schedules']);
 
-        // Keep email report crons aligned when Freemius plan / license changes
-        add_action('fs_after_account_plan_sync_llmagnet-llm-txt-generator', [__CLASS__, 'reschedule_email_reports_on_plan_change']);
-        add_action('fs_after_license_change_llmagnet-llm-txt-generator', [__CLASS__, 'reschedule_email_reports_on_plan_change'], 10, 2);
-    }
-
-    /**
-     * Reschedule report crons after subscription / trial / license updates
-     *
-     * @return void
-     */
-    public static function reschedule_email_reports_on_plan_change() {
-        self::reschedule_email_reports();
     }
 
     /**
@@ -100,11 +77,11 @@ class Cron {
     public function add_custom_schedules($schedules) {
         $schedules['monthly'] = [
             'interval' => 30 * DAY_IN_SECONDS,
-            'display' => __('Once Monthly', 'llmagnet-ai-seo-optimizer')
+            'display' => __('Once Monthly', 'llmagnet-llm-txt-generator')
         ];
         $schedules['quarterly'] = [
             'interval' => 90 * DAY_IN_SECONDS,
-            'display' => __('Once Quarterly', 'llmagnet-ai-seo-optimizer')
+            'display' => __('Once Quarterly', 'llmagnet-llm-txt-generator')
         ];
         return $schedules;
     }
@@ -125,29 +102,14 @@ class Cron {
     }
 
     /**
-     * Send scheduled email report (called by cron)
+     * Flush the virtual llms caches and rebuild them.
      *
      * @return void
      */
-    public function send_scheduled_email_report() {
-        if (!Email_Reports::can_send_scheduled_email_reports()) {
-            return;
-        }
-
-        // Check if email reports is configured
-        $emails = get_option('llmagnet_report_email', '');
-        if (empty($emails)) {
-            return;
-        }
-
-        // Use the email reports class if available
-        if ($this->email_reports) {
-            $this->email_reports->send_scheduled_report();
-        } else {
-            // Fallback: create new instance
-            $email_reports = new Email_Reports();
-            $email_reports->send_scheduled_report();
-        }
+    public function regenerate_virtual_llms() {
+        $endpoints = new Llms_Txt_Endpoints($this->generator);
+        $endpoints->flush_cache();
+        $this->generator->generate_all();
     }
 
     /**
@@ -168,9 +130,6 @@ class Cron {
             wp_schedule_event($next_run, 'daily', 'llmagnet_visibility_score_daily');
         }
         
-        // Schedule email reports based on frequency setting
-        self::reschedule_email_reports();
-
         // Schedule lifecycle email scan once daily
         if (!wp_next_scheduled('llmagnet_lifecycle_email_scan')) {
             $next_run = strtotime('tomorrow 04:00:00');
@@ -199,63 +158,7 @@ class Cron {
         wp_clear_scheduled_hook('llmagnet_scheduled_email_report');
         wp_clear_scheduled_hook('llmagnet_weekly_analytics_report');
 
-        if (!Email_Reports::can_send_scheduled_email_reports()) {
-            return;
-        }
-
-        // Get frequency setting
-        $frequency = get_option('llmagnet_report_frequency', 'weekly');
-        $send_time = get_option('llmagnet_report_send_time', '09:00');
-        
-        // Parse send time
-        list($hour, $minute) = explode(':', $send_time);
-        $hour = intval($hour);
-        $minute = intval($minute);
-        
-        // Calculate next run time based on frequency
-        $now = time();
-        $today_send_time = strtotime(wp_date('Y-m-d') . " {$hour}:{$minute}:00");
-        
-        switch ($frequency) {
-            case 'daily':
-                // If today's send time has passed, schedule for tomorrow
-                if ($now > $today_send_time) {
-                    $next_run = strtotime('+1 day', $today_send_time);
-                } else {
-                    $next_run = $today_send_time;
-                }
-                $recurrence = 'daily';
-                break;
-                
-            case 'weekly':
-                // Schedule for next Monday at the specified time
-                $next_monday = strtotime('next monday', $now);
-                $next_run = strtotime(date('Y-m-d', $next_monday) . " {$hour}:{$minute}:00");
-                $recurrence = 'weekly';
-                break;
-                
-            case 'monthly':
-                // Schedule for the 1st of next month
-                $next_month = strtotime('first day of next month', $now);
-                $next_run = strtotime(date('Y-m-d', $next_month) . " {$hour}:{$minute}:00");
-                $recurrence = 'monthly';
-                break;
-                
-            case 'quarterly':
-                // Schedule for 3 months from now
-                $next_quarter = strtotime('+3 months', $now);
-                $next_run = strtotime(date('Y-m-01', $next_quarter) . " {$hour}:{$minute}:00");
-                $recurrence = 'quarterly';
-                break;
-                
-            default:
-                $next_run = strtotime('next monday', $now);
-                $next_run = strtotime(date('Y-m-d', $next_run) . " {$hour}:{$minute}:00");
-                $recurrence = 'weekly';
-        }
-        
-        // Schedule the event
-        wp_schedule_event($next_run, $recurrence, 'llmagnet_scheduled_email_report');
+        do_action('llmagnet_reschedule_email_reports');
     }
 
     /**

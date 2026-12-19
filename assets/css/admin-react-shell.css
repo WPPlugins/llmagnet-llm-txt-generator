@@ -58,6 +58,7 @@
 .llmagnet-schema-jsonld-container,
 .llmagnet-agent-ready-container,
 .llmagnet-mcp-container,
+.llmagnet-connections-container,
 .llmagnet-system-information-container {
 	margin: 0;
 	padding: 0;

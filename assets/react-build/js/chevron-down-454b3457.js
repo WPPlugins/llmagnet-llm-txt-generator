@@ -1,0 +1,2 @@
+/*! LLMagnet AI SEO Optimizer — compiled admin bundle (Vite). Human-readable TypeScript/React source ships in this plugin under src/. Rebuild: npm ci && npm run build. See readme.txt → Source code. */
+import{c}from"./createLucideIcon-605e3e95.js";const r=c("CheckCircle2",[["circle",{cx:"12",cy:"12",r:"10",key:"1mglay"}],["path",{d:"m9 12 2 2 4-4",key:"dzmm74"}]]),o=c("ChevronDown",[["path",{d:"m6 9 6 6 6-6",key:"qrunsl"}]]);export{r as C,o as a};

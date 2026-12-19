@@ -44,7 +44,8 @@ class Dashboard_Widget {
 	const GLANCE_TRANSIENT = 'llmagnet_glance_visits_30d';
 
 	/**
-	 * Generator instance (optional — used to resolve the llms.txt root path).
+	 * Generator instance. Kept so existing construction can pass it.
+	 * llms.txt availability is read from Llms_Txt_Endpoints.
 	 *
 	 * @var Generator|null
 	 */
@@ -150,10 +151,10 @@ class Dashboard_Widget {
 		$table = $wpdb->prefix . 'llm_bot_visits';
 
 		$count = 0;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- aggregate count, cached below.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is prefix-derived.
-			$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE visit_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)" );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
+			$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE visit_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
 
 		set_transient( self::GLANCE_TRANSIENT, $count, 10 * MINUTE_IN_SECONDS );
@@ -183,7 +184,7 @@ class Dashboard_Widget {
 
 		wp_enqueue_style(
 			self::ASSET_HANDLE . '-css',
-			LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/css/index.css',
+			LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/css/wp-dashboard-widget-main.css',
 			[],
 			LLMAGNET_AISEO_VERSION
 		);
@@ -230,11 +231,6 @@ class Dashboard_Widget {
 	 * @return array
 	 */
 	private function build_localize_data(): array {
-		$root_path       = $this->generator instanceof Generator
-			? $this->generator->get_root_path()
-			: trailingslashit( ABSPATH );
-		$llms_txt_exists = file_exists( trailingslashit( $root_path ) . 'llms.txt' );
-
 		$last_generated           = get_option( 'llmagnet_last_generated' );
 		$last_generated_formatted = $last_generated
 			? date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $last_generated )
@@ -245,21 +241,10 @@ class Dashboard_Widget {
 			'contentSettingsUrl' => admin_url( 'admin.php?page=llmagnet-ai-seo-content-settings' ),
 			'pluginUrl'          => LLMAGNET_AISEO_PLUGIN_URL,
 			'restNamespace'      => 'llm-analytics/v1',
-			'planData'           => $this->get_plan_data(),
-			'llmsTxtExists'      => $llms_txt_exists,
+			'llmsTxtExists'      => Llms_Txt_Endpoints::llms_txt_available(),
+			'llmsFullTxtExists'  => Llms_Txt_Endpoints::llms_full_txt_available(),
 			'lastGenerated'      => $last_generated_formatted,
 		];
-	}
-
-	/**
-	 * Freemius plan payload — delegates to the shared canonical
-	 * implementation (deduplicated in P2-1; this used to be a copy of the
-	 * then-private Admin::get_plan_data()).
-	 *
-	 * @return array
-	 */
-	private function get_plan_data(): array {
-		return Admin_WP_Helper::get_plan_data();
 	}
 
 	/**

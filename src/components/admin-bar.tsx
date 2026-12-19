@@ -1,4 +1,4 @@
-import React from 'react';
+import { __ } from '../lib/i18n';
 
 export function AdminBar() {
   // Get the plugin URL from WordPress
@@ -9,7 +9,7 @@ export function AdminBar() {
       <div className="flex items-center">
         <img 
           src={`${pluginUrl}assets/react-build/assets/fkjogo.svg`}
-          alt="LLMagnet AI SEO Optimizer" 
+          alt={__('LLMagnet AI SEO Optimizer', 'llmagnet-llm-txt-generator')} 
           className="h-8"
           onError={(e) => {
             // Fallback if the image doesn't load

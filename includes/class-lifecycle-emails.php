@@ -4,7 +4,7 @@
  *
  * Orchestrates triggered lifecycle emails including:
  * - Event-based emails (E-02 on first bot visit)
- * - Time-based emails (E-01, E-05 via cron)
+ * - Time-based emails (E-01 via cron)
  * - Wrapper for all email sends
  * - Deduplication and state management
  *
@@ -72,13 +72,6 @@ class Lifecycle_Emails {
 	const COMPANY_VISIBILITY_SCORE_ATTRIBUTE_LABEL = 'visibility_score';
 
 	/**
-	 * Company attribute label for the free trial status.
-	 *
-	 * @var string
-	 */
-	const COMPANY_FREE_TRIAL_ATTRIBUTE_LABEL = 'free_trial';
-
-	/**
 	 * Brevo client instance
 	 *
 	 * @var Brevo_Client
@@ -119,6 +112,10 @@ class Lifecycle_Emails {
 	 * @var array
 	 */
 	private $email_definitions = [];
+
+	const LAST_SEND_STATE_KEY = 'lifecycle_last_send_at';
+
+	const SEND_COOLDOWN = DAY_IN_SECONDS;
 
 	/**
 	 * Constructor
@@ -161,7 +158,6 @@ class Lifecycle_Emails {
 		// Company metadata updates.
 		add_action( 'llmagnet_onboarding_completed', [ $this, 'handle_onboarding_completed' ] );
 		add_action( 'llmagnet_visibility_score_updated', [ $this, 'handle_visibility_score_updated' ] );
-		add_action( 'fs_after_license_change_llmagnet-llm-txt-generator', [ $this, 'handle_license_change' ], 10, 2 );
 
 		$this->maybe_schedule_site_identity_sync();
 	}
@@ -186,13 +182,6 @@ class Lifecycle_Emails {
 				'send_once'             => true,
 				'type'                  => 'event-based',
 				'default_template_id'   => 8,
-			],
-			'e05_trial_day_5' => [
-				'name'                  => 'E-05: Trial Day 5',
-				'template_id_option'    => 'llmagnet_brevo_template_e05',
-				'send_once'             => true,
-				'type'                  => 'time-based',
-				'default_template_id'   => 7,
 			],
 		];
 	}
@@ -270,8 +259,11 @@ class Lifecycle_Emails {
 	 * Called via cron hook. Evaluates trigger conditions and sends eligible emails.
 	 */
 	public function scan_scheduled_emails() {
+		if ( ! $this->brevo_lifecycle_allowed() ) {
+			return;
+		}
+
 		$this->maybe_send_e01_onboarding_incomplete();
-		$this->maybe_send_e05_trial_day_5();
 	}
 
 	/**
@@ -298,15 +290,11 @@ class Lifecycle_Emails {
 	 * @return void
 	 */
 	public function handle_onboarding_completed() {
-		$this->update_company_metadata(
-			[
-				self::COMPANY_ONBOARDING_COMPLETED_ATTRIBUTE_LABEL => true,
-			],
-			[
-				self::COMPANY_ONBOARDING_COMPLETED_ATTRIBUTE_LABEL => 'boolean',
-			],
-			'onboarding_completed'
-		);
+		if ( ! $this->brevo_lifecycle_allowed() ) {
+			return;
+		}
+
+		$this->sync_site_identity( true, 'onboarding_completed' );
 	}
 
 	/**
@@ -317,48 +305,12 @@ class Lifecycle_Emails {
 	 * @return void
 	 */
 	public function handle_visibility_score_updated( $score ) {
-		$this->update_company_metadata(
-			[
-				self::COMPANY_VISIBILITY_SCORE_ATTRIBUTE_LABEL => intval( round( $score ) ),
-			],
-			[
-				self::COMPANY_VISIBILITY_SCORE_ATTRIBUTE_LABEL => 'number',
-			],
-			'visibility_score_update'
-		);
-	}
-
-	/**
-	 * React to a Freemius license/plan change and sync the free_trial
-	 * company attribute to Brevo when a trial starts or ends.
-	 *
-	 * @param string $plan_change Plan change identifier (e.g. 'trial_started', 'trial_expired').
-	 * @param mixed  $plan        Freemius plan object.
-	 *
-	 * @return void
-	 */
-	public function handle_license_change( $plan_change, $plan ) {
-		if ( 'trial_started' === $plan_change ) {
-			$this->update_company_metadata(
-				[
-					self::COMPANY_FREE_TRIAL_ATTRIBUTE_LABEL => 'started',
-				],
-				[
-					self::COMPANY_FREE_TRIAL_ATTRIBUTE_LABEL => 'text',
-				],
-				'free_trial_started'
-			);
-		} elseif ( in_array( $plan_change, [ 'trial_expired', 'trial_cancelled' ], true ) ) {
-			$this->update_company_metadata(
-				[
-					self::COMPANY_FREE_TRIAL_ATTRIBUTE_LABEL => 'ended',
-				],
-				[
-					self::COMPANY_FREE_TRIAL_ATTRIBUTE_LABEL => 'text',
-				],
-				'free_trial_ended'
-			);
+		if ( ! $this->brevo_lifecycle_allowed() ) {
+			return;
 		}
+
+		unset( $score );
+		$this->sync_site_identity( true, 'visibility_score_update' );
 	}
 
 	/**
@@ -368,10 +320,7 @@ class Lifecycle_Emails {
 	 * @return void
 	 */
 	public function maybe_schedule_site_identity_sync() {
-		// Brevo contact sync + lifecycle (product/activity) emails are operational,
-		// not marketing, so they are NOT gated by the telemetry opt-in. The
-		// llmagnet_telemetry_consent option only controls Mixpanel usage analytics.
-		if ( ! $this->should_sync_site_identity() ) {
+		if ( ! $this->brevo_lifecycle_allowed() || ! $this->should_sync_site_identity() ) {
 			return;
 		}
 
@@ -450,48 +399,9 @@ class Lifecycle_Emails {
 				'',
 				[
 					'trigger' => $trigger,
-					'list_id' => (string) self::INSTALL_LIST_ID,
 				]
 			);
 			return $contact_result;
-		}
-
-		$contact_id = $this->get_contact_id_by_email( $recipient );
-		if ( $contact_id <= 0 ) {
-			$this->email_log->log_attempt(
-				'install_contact_sync',
-				$recipient,
-				0,
-				Email_Log::STATUS_FAILED,
-				'Contact sync succeeded but contact ID could not be resolved',
-				'',
-				[
-					'trigger' => $trigger,
-					'list_id' => (string) self::INSTALL_LIST_ID,
-				]
-			);
-			return [
-				'success'       => false,
-				'error_message' => 'Contact sync succeeded but contact ID could not be resolved',
-			];
-		}
-
-		$company_result = $this->sync_company_identity( $contact_id, $site_identity );
-		if ( ! $company_result['success'] ) {
-			$this->email_log->log_attempt(
-				'install_contact_sync',
-				$recipient,
-				0,
-				Email_Log::STATUS_FAILED,
-				'Company sync failed: ' . $company_result['error_message'],
-				'',
-				[
-					'trigger'    => $trigger,
-					'list_id'    => (string) self::INSTALL_LIST_ID,
-					'contact_id' => (string) $contact_id,
-				]
-			);
-			return $company_result;
 		}
 
 		$this->email_log->log_attempt(
@@ -500,27 +410,20 @@ class Lifecycle_Emails {
 			0,
 			Email_Log::STATUS_SUCCESS,
 			'',
-			'',
+			isset( $contact_result['provider_id'] ) ? $contact_result['provider_id'] : '',
 			[
-				'trigger'    => $trigger,
-				'list_id'    => (string) self::INSTALL_LIST_ID,
-				'contact_id' => (string) $contact_id,
-				'company_id' => $company_result['company_id'],
+				'trigger' => $trigger,
 			]
 		);
 
 		$this->email_state->set( 'brevo_contact_synced', true );
 		$this->email_state->set( 'brevo_contact_synced_at', current_time( 'timestamp' ) );
 		$this->email_state->set( 'brevo_contact_email', $recipient );
-		$this->email_state->set( 'brevo_contact_id', $contact_id );
-		$this->email_state->set( 'brevo_company_id', $company_result['company_id'] );
 		$this->email_state->set( 'brevo_site_identity_signature', $this->build_site_identity_signature( $site_identity ) );
 		$this->email_state->set( 'brevo_site_identity_synced_version', LLMAGNET_AISEO_VERSION );
 
 		return [
-			'success'    => true,
-			'contact_id' => $contact_id,
-			'company_id' => $company_result['company_id'],
+			'success' => true,
 		];
 	}
 
@@ -531,7 +434,23 @@ class Lifecycle_Emails {
 	 *
 	 * @return bool
 	 */
+	/**
+	 * Whether Brevo contact sync and lifecycle emails may run.
+	 *
+	 * Gated by the separate email consent (`llmagnet_email_consent`).
+	 *
+	 * @return bool
+	 */
+	private function brevo_lifecycle_allowed() {
+		return class_exists( '\LLMagnet_AI_SEO_Optimizer\Privacy' )
+			&& \LLMagnet_AI_SEO_Optimizer\Privacy::is_email_consent_enabled();
+	}
+
 	private function should_sync_site_identity( $force = false ) {
+		if ( ! $this->brevo_lifecycle_allowed() ) {
+			return false;
+		}
+
 		if ( $force ) {
 			return true;
 		}
@@ -595,357 +514,19 @@ class Lifecycle_Emails {
 	 * @return array
 	 */
 	private function upsert_site_owner_contact( array $site_identity ) {
-		$result = $this->brevo_client->upsert_contact(
-			$site_identity['recipient'],
-			[
-				self::CONTACT_WEBSITE_ATTRIBUTE => $site_identity['site_url'],
-			],
-			[ self::INSTALL_LIST_ID ]
-		);
-
-		if (
-			! $result['success'] &&
-			$this->is_missing_attribute_error( $result['error_message'] )
-		) {
-			$this->brevo_client->create_contact_attribute( self::CONTACT_WEBSITE_ATTRIBUTE, 'text' );
-
-			$result = $this->brevo_client->upsert_contact(
-				$site_identity['recipient'],
-				[
-					self::CONTACT_WEBSITE_ATTRIBUTE => $site_identity['site_url'],
-				],
-				[ self::INSTALL_LIST_ID ]
-			);
-		}
-
-		return $result;
+		return $this->brevo_client->upsert_contact( $site_identity['recipient'] );
 	}
 
 	/**
-	 * Get the Brevo contact ID for a given email address.
+	 * E-01: onboarding reminder.
 	 *
-	 * @param string $email Contact email.
-	 *
-	 * @return int
-	 */
-	private function get_contact_id_by_email( $email ) {
-		$result = $this->brevo_client->get_contact_by_email( $email );
-		if ( ! $result['success'] ) {
-			return 0;
-		}
-
-		$data = isset( $result['data'] ) && is_array( $result['data'] ) ? $result['data'] : [];
-		return isset( $data['id'] ) ? intval( $data['id'] ) : 0;
-	}
-
-	/**
-	 * Create or update the Brevo company linked to the contact.
-	 *
-	 * @param int   $contact_id     Brevo contact ID.
-	 * @param array $site_identity  Site identity payload.
-	 *
-	 * @return array
-	 */
-	private function sync_company_identity( $contact_id, array $site_identity ) {
-		$company_attributes = $this->build_company_attributes( $site_identity['site_url'] );
-		if ( empty( $company_attributes ) ) {
-			return [
-				'success'       => false,
-				'error_message' => 'Company attributes could not be resolved in Brevo',
-			];
-		}
-
-		$company_id = $this->find_company_id_for_site(
-			$contact_id,
-			$site_identity['site_url'],
-			(string) $this->email_state->get( 'brevo_company_id', '' )
-		);
-
-		if ( '' !== $company_id ) {
-			$result = $this->brevo_client->update_company(
-				$company_id,
-				$site_identity['site_name'],
-				$company_attributes
-			);
-			if ( ! $result['success'] ) {
-				return $result;
-			}
-
-			$link_result = $this->brevo_client->link_company_to_contact( $company_id, $contact_id );
-			if ( ! $link_result['success'] ) {
-				return $link_result;
-			}
-
-			return [
-				'success'    => true,
-				'company_id' => $company_id,
-			];
-		}
-
-		$result = $this->brevo_client->create_company(
-			$site_identity['site_name'],
-			$company_attributes,
-			[ $contact_id ]
-		);
-		if ( ! $result['success'] ) {
-			return $result;
-		}
-
-		$data = isset( $result['data'] ) && is_array( $result['data'] ) ? $result['data'] : [];
-
-		return [
-			'success'    => true,
-			'company_id' => isset( $data['id'] ) ? sanitize_text_field( (string) $data['id'] ) : '',
-		];
-	}
-
-	/**
-	 * Build the company attribute payload using Brevo internal names.
-	 *
-	 * @param string $site_url Site URL.
-	 *
-	 * @return array
-	 */
-	private function build_company_attributes( $site_url ) {
-		$domain_attr = $this->ensure_company_attribute_internal_name( self::COMPANY_DOMAIN_ATTRIBUTE_LABEL, 'text' );
-		$industry_attr = $this->ensure_company_attribute_internal_name( self::COMPANY_INDUSTRY_ATTRIBUTE_LABEL, 'text' );
-
-		if ( '' === $domain_attr || '' === $industry_attr ) {
-			return [];
-		}
-
-		return [
-			$domain_attr   => $site_url,
-			$industry_attr => 'wordpress',
-		];
-	}
-
-	/**
-	 * Ensure a Brevo company attribute exists and return its internal name.
-	 *
-	 * @param string $label Desired attribute label.
-	 *
-	 * @return string
-	 */
-	private function ensure_company_attribute_internal_name( $label, $type = 'text' ) {
-		$internal_name = $this->find_company_attribute_internal_name( $label );
-		if ( '' !== $internal_name ) {
-			return $internal_name;
-		}
-
-		$this->brevo_client->create_company_attribute( $label, $type );
-
-		return $this->find_company_attribute_internal_name( $label );
-	}
-
-	/**
-	 * Update Brevo company metadata fields for the current site.
-	 *
-	 * @param array  $fields        Label => value map.
-	 * @param array  $attribute_map Label => type map.
-	 * @param string $trigger       Trigger label for logs.
-	 *
-	 * @return array
-	 */
-	private function update_company_metadata( array $fields, array $attribute_map, $trigger ) {
-		if ( empty( $fields ) ) {
-			return [
-				'success' => true,
-			];
-		}
-
-		$sync_result = $this->sync_site_identity( false, $trigger );
-		if ( empty( $sync_result['success'] ) ) {
-			return $sync_result;
-		}
-
-		$company_id = sanitize_text_field( (string) $this->email_state->get( 'brevo_company_id', '' ) );
-		if ( '' === $company_id ) {
-			return [
-				'success'       => false,
-				'error_message' => 'Brevo company ID not available',
-			];
-		}
-
-		$company_attributes = [];
-		foreach ( $fields as $label => $value ) {
-			$type = isset( $attribute_map[ $label ] ) ? $attribute_map[ $label ] : 'text';
-			$internal_name = $this->ensure_company_attribute_internal_name( $label, $type );
-			if ( '' === $internal_name ) {
-				return [
-					'success'       => false,
-					'error_message' => sprintf( 'Brevo company attribute "%s" could not be resolved', $label ),
-				];
-			}
-
-			$company_attributes[ $internal_name ] = $value;
-		}
-
-		$result = $this->brevo_client->update_company(
-			$company_id,
-			wp_specialchars_decode( get_bloginfo( 'name' ) ),
-			$company_attributes
-		);
-
-		if ( ! $result['success'] ) {
-			$this->email_log->log_attempt(
-				'company_metadata_sync',
-				$this->resolve_site_owner_email(),
-				0,
-				Email_Log::STATUS_FAILED,
-				'Company metadata sync failed: ' . $result['error_message'],
-				'',
-				[
-					'trigger'    => $trigger,
-					'company_id' => $company_id,
-				]
-			);
-
-			return $result;
-		}
-
-		$this->email_log->log_attempt(
-			'company_metadata_sync',
-			$this->resolve_site_owner_email(),
-			0,
-			Email_Log::STATUS_SUCCESS,
-			'',
-			'',
-			[
-				'trigger'    => $trigger,
-				'company_id' => $company_id,
-			]
-		);
-
-		return [
-			'success'    => true,
-			'company_id' => $company_id,
-		];
-	}
-
-	/**
-	 * Find a Brevo company attribute internal name by label or internal name.
-	 *
-	 * @param string $label Attribute label.
-	 *
-	 * @return string
-	 */
-	private function find_company_attribute_internal_name( $label ) {
-		$result = $this->brevo_client->get_company_attributes();
-		if ( ! $result['success'] ) {
-			return '';
-		}
-
-		$needle = $this->normalize_company_attribute_key( $label );
-		$attributes = isset( $result['data'] ) && is_array( $result['data'] ) ? $result['data'] : [];
-
-		foreach ( $attributes as $attribute ) {
-			$current_label = isset( $attribute['label'] ) ? $this->normalize_company_attribute_key( $attribute['label'] ) : '';
-			$current_internal_name = isset( $attribute['internalName'] ) ? $this->normalize_company_attribute_key( $attribute['internalName'] ) : '';
-
-			if ( $current_label === $needle || $current_internal_name === $needle ) {
-				return isset( $attribute['internalName'] ) ? sanitize_text_field( $attribute['internalName'] ) : '';
-			}
-		}
-
-		return '';
-	}
-
-	/**
-	 * Find the Brevo company ID that matches the current site domain.
-	 *
-	 * @param int    $contact_id         Brevo contact ID.
-	 * @param string $site_url           Current site URL.
-	 * @param string $preferred_company_id Previously stored company ID.
-	 *
-	 * @return string
-	 */
-	private function find_company_id_for_site( $contact_id, $site_url, $preferred_company_id = '' ) {
-		$companies_result = $this->brevo_client->get_companies_by_contact_id( $contact_id );
-		if ( ! $companies_result['success'] ) {
-			return sanitize_text_field( $preferred_company_id );
-		}
-
-		$items = isset( $companies_result['data']['items'] ) && is_array( $companies_result['data']['items'] )
-			? $companies_result['data']['items']
-			: [];
-
-		$normalized_site_url = untrailingslashit( strtolower( $site_url ) );
-		$preferred_company_id = sanitize_text_field( $preferred_company_id );
-
-		foreach ( $items as $company ) {
-			$company_id = isset( $company['id'] ) ? sanitize_text_field( (string) $company['id'] ) : '';
-			$company_domain = $this->get_company_domain_value( $company );
-			if ( '' !== $company_domain && untrailingslashit( strtolower( $company_domain ) ) === $normalized_site_url ) {
-				return $company_id;
-			}
-		}
-
-		if ( '' !== $preferred_company_id ) {
-			foreach ( $items as $company ) {
-				$company_id = isset( $company['id'] ) ? sanitize_text_field( (string) $company['id'] ) : '';
-				if ( $company_id === $preferred_company_id ) {
-					return $company_id;
-				}
-			}
-		}
-
-		return '';
-	}
-
-	/**
-	 * Extract the logical domain value from a Brevo company payload.
-	 *
-	 * @param array $company Brevo company payload.
-	 *
-	 * @return string
-	 */
-	private function get_company_domain_value( array $company ) {
-		$attributes = isset( $company['attributes'] ) && is_array( $company['attributes'] ) ? $company['attributes'] : [];
-		$target_key = $this->normalize_company_attribute_key( self::COMPANY_DOMAIN_ATTRIBUTE_LABEL );
-
-		foreach ( $attributes as $attribute_key => $attribute_value ) {
-			if ( $this->normalize_company_attribute_key( $attribute_key ) === $target_key ) {
-				return is_scalar( $attribute_value ) ? sanitize_text_field( (string) $attribute_value ) : '';
-			}
-		}
-
-		return '';
-	}
-
-	/**
-	 * Normalize company attribute labels/internal names for comparisons.
-	 *
-	 * @param string $value Raw attribute label or internal name.
-	 *
-	 * @return string
-	 */
-	private function normalize_company_attribute_key( $value ) {
-		$value = strtolower( sanitize_text_field( (string) $value ) );
-		return preg_replace( '/[^a-z0-9]+/', '', $value );
-	}
-
-	/**
-	 * Determine if Brevo returned a missing-attribute style error.
-	 *
-	 * @param string $error_message Brevo error message.
-	 *
-	 * @return bool
-	 */
-	private function is_missing_attribute_error( $error_message ) {
-		$error_message = strtolower( (string) $error_message );
-
-		return false !== strpos( $error_message, 'attribute' ) && false !== strpos( $error_message, 'not found' );
-	}
-
-	/**
-	 * E-01: Send if onboarding not completed yet
-	 *
-	 * Trigger: Install timestamp exists AND onboarding not completed
-	 * Timing: Can be sent immediately or on a schedule
-	 * Send once: Yes
+	 * @return void
 	 */
 	private function maybe_send_e01_onboarding_incomplete() {
+		if ( ! $this->brevo_lifecycle_allowed() ) {
+			return;
+		}
+
 		$email_key = 'e01_onboarding_incomplete';
 
 		// Check if already sent
@@ -1000,6 +581,10 @@ class Lifecycle_Emails {
 	 * @param array $visit_data Bot visit data
 	 */
 	private function maybe_send_e02_first_bot_visit( array $visit_data ) {
+		if ( ! $this->brevo_lifecycle_allowed() ) {
+			return;
+		}
+
 		$email_key = 'e02_first_bot_visit';
 
 		// Check if already sent
@@ -1040,69 +625,6 @@ class Lifecycle_Emails {
 	}
 
 	/**
-	 * E-05: Send on trial day 5
-	 *
-	 * Trigger: Trial is active AND 5+ days have passed since trial start
-	 * Timing: Via cron scan
-	 * Send once: Yes
-	 */
-	private function maybe_send_e05_trial_day_5() {
-		$email_key = 'e05_trial_day_5';
-
-		// Check if already sent
-		if ( $this->email_state->was_sent( $email_key ) ) {
-			return;
-		}
-
-		// Check if in trial
-		if ( ! is_in_trial() ) {
-			return;
-		}
-
-		// Check trial day
-		$trial_day = get_trial_day();
-		if ( $trial_day < 5 ) {
-			// Not yet day 5
-			return;
-		}
-
-		// Get recipient
-		$recipient = resolve_transactional_recipient();
-		if ( empty( $recipient ) ) {
-			$this->email_log->log_attempt(
-				$email_key,
-				'',
-				$this->get_template_id( $email_key ),
-				Email_Log::STATUS_SKIPPED,
-				'No valid recipient'
-			);
-			return;
-		}
-
-		// Prepare payload
-		$trial_status = get_trial_status();
-
-		$bot_names_list = '';
-		if ( $this->analytics ) {
-			$visits_by_bot  = $this->analytics->get_total_bot_visits();
-			$bot_names_list = implode(
-				', ',
-				array_column( $visits_by_bot, 'bot_name' )
-			);
-		}
-
-		$payload = [
-			'SITE_NAME'            => wp_specialchars_decode( get_bloginfo( 'name' ) ),
-			'TRIAL_DAYS_REMAINING' => $trial_status['trial_days_remaining'],
-			'ADMIN_URL'            => admin_url(),
-			'TRIAL_BOT_VISITS'     => $bot_names_list,
-		];
-
-		// Send email
-		$this->send_lifecycle_email( $email_key, $recipient, $payload );
-	}
-
-	/**
 	 * Unified wrapper for sending lifecycle emails
 	 *
 	 * Handles:
@@ -1136,6 +658,22 @@ class Lifecycle_Emails {
 		$email_key = sanitize_key( $email_key );
 		$recipient = sanitize_email( $recipient );
 
+		if ( ! $this->brevo_lifecycle_allowed() ) {
+			$this->email_log->log_attempt(
+				$email_key,
+				$recipient,
+				0,
+				Email_Log::STATUS_SKIPPED,
+				'Telemetry consent is required'
+			);
+			return [
+				'success'             => false,
+				'provider_message_id' => '',
+				'error_code'          => 'NO_CONSENT',
+				'error_message'       => 'Telemetry consent is required',
+			];
+		}
+
 		// Validate recipient
 		if ( ! is_email( $recipient ) ) {
 			$this->email_log->log_attempt(
@@ -1153,7 +691,6 @@ class Lifecycle_Emails {
 			];
 		}
 
-		// Check for deduplication
 		if ( $this->email_state->was_sent( $email_key ) ) {
 			$this->email_log->log_attempt(
 				$email_key,
@@ -1167,6 +704,23 @@ class Lifecycle_Emails {
 				'provider_message_id'  => '',
 				'error_code'           => 'DEDUPE_SKIP',
 				'error_message'        => 'Email already sent',
+			];
+		}
+
+		$last_send = (int) $this->email_state->get( self::LAST_SEND_STATE_KEY, 0 );
+		if ( $last_send > 0 && ( time() - $last_send ) < self::SEND_COOLDOWN ) {
+			$this->email_log->log_attempt(
+				$email_key,
+				$recipient,
+				$this->get_template_id( $email_key ),
+				Email_Log::STATUS_SKIPPED,
+				'Site lifecycle send cap (1 per 24h)'
+			);
+			return [
+				'success'             => false,
+				'provider_message_id' => '',
+				'error_code'          => 'RATE_LIMITED',
+				'error_message'       => 'At most one lifecycle email may be sent per site every 24 hours',
 			];
 		}
 
@@ -1206,13 +760,13 @@ class Lifecycle_Emails {
 		}
 
 		$payload = $this->with_domain_in_lifecycle_payload( $payload );
+		$payload['email_key'] = $email_key;
 
-		// Send via Brevo
 		$result = $this->brevo_client->send_template(
 			$recipient,
 			$template_id,
 			$payload,
-			$tags
+			array_merge( [ $email_key ], $tags )
 		);
 
 		// Log the attempt
@@ -1239,6 +793,7 @@ class Lifecycle_Emails {
 					'template_id' => $template_id,
 				]
 			);
+			$this->email_state->set( self::LAST_SEND_STATE_KEY, time() );
 		}
 
 		return $result;
@@ -1263,6 +818,16 @@ class Lifecycle_Emails {
 	 */
 	public function force_send_test( $email_key, $recipient = '' ) {
 		$email_key = sanitize_key( $email_key );
+
+		if ( ! $this->brevo_lifecycle_allowed() ) {
+			return [
+				'success'       => false,
+				'error_code'    => 'NO_CONSENT',
+				'error_message' => 'Telemetry consent is required',
+				'recipient'     => '',
+				'payload'       => [],
+			];
+		}
 
 		if ( ! isset( $this->email_definitions[ $email_key ] ) ) {
 			return [
@@ -1361,21 +926,6 @@ class Lifecycle_Emails {
 					'BOT_NAME'   => 'GPTBot',
 					'PAGE_PATH'  => '/',
 					'PAGE_TITLE' => get_bloginfo( 'name' ),
-				] );
-
-			case 'e05_trial_day_5':
-				$trial_status   = get_trial_status();
-				$bot_names_list = '';
-				if ( $this->analytics ) {
-					$visits_by_bot  = $this->analytics->get_total_bot_visits();
-					$bot_names_list = implode(
-						', ',
-						array_column( $visits_by_bot, 'bot_name' )
-					);
-				}
-				return array_merge( $base, [
-					'TRIAL_DAYS_REMAINING' => $trial_status['trial_days_remaining'],
-					'TRIAL_BOT_VISITS'     => $bot_names_list,
 				] );
 
 			case 'e01_onboarding_incomplete':

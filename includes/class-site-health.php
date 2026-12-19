@@ -153,12 +153,7 @@ class Site_Health {
 			'test'        => 'llmagnet_llms_txt',
 		];
 
-		$root_path = $this->generator instanceof Generator
-			? $this->generator->get_root_path()
-			: trailingslashit( ABSPATH );
-		$file      = trailingslashit( $root_path ) . 'llms.txt';
-
-		if ( ! file_exists( $file ) ) {
+		if ( ! class_exists( __NAMESPACE__ . '\\Llms_Txt_Endpoints' ) || ! Llms_Txt_Endpoints::llms_txt_available() ) {
 			$result['status']      = 'recommended';
 			$result['label']       = __( 'llms.txt has not been generated yet', 'llmagnet-llm-txt-generator' );
 			$result['description'] = '<p>' . esc_html__( 'llms.txt tells AI assistants (ChatGPT, Claude, Perplexity and others) which content on your site matters. Without it, AI crawlers have to guess.', 'llmagnet-llm-txt-generator' ) . '</p>';
@@ -170,7 +165,7 @@ class Site_Health {
 			return $result;
 		}
 
-		$mtime = (int) @filemtime( $file );
+		$mtime = $this->generator instanceof Generator ? (int) $this->generator->get_last_generated_time() : 0;
 		if ( $mtime && ( time() - $mtime ) > WEEK_IN_SECONDS ) {
 			$result['status']      = 'recommended';
 			$result['label']       = __( 'llms.txt has not been refreshed in over a week', 'llmagnet-llm-txt-generator' );
@@ -213,7 +208,7 @@ class Site_Health {
 		if ( empty( $status['has_llms_reference'] ) ) {
 			$result['status']      = 'recommended';
 			$result['label']       = __( 'robots.txt does not reference llms.txt', 'llmagnet-llm-txt-generator' );
-			$result['description'] = '<p>' . esc_html__( 'Adding an llms.txt line to robots.txt helps AI crawlers discover the file. LLMagnet can inject it for you.', 'llmagnet-llm-txt-generator' ) . '</p>';
+			$result['description'] = '<p>' . esc_html__( 'Adding an llms.txt line to robots.txt helps AI crawlers discover the file. When a physical robots.txt is present, paste the snippet LLMagnet provides.', 'llmagnet-llm-txt-generator' ) . '</p>';
 			$result['actions']     = sprintf(
 				'<p><a href="%s">%s</a></p>',
 				esc_url( admin_url( 'admin.php?page=llmagnet-ai-seo-content-settings' ) ),
@@ -357,7 +352,7 @@ class Site_Health {
 			return $result;
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is prefix-derived.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
 		$count_30d = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE visit_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)" );
 		// phpcs:enable
 

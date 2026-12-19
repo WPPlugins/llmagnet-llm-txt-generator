@@ -1,1 +1,0 @@
-import n from"./purify.es-1510d87d.js";function o(t){return t?n.sanitize(t,{USE_PROFILES:{html:!0}}):""}function u(t){if(!t)return"";const i=n.sanitize(t,{ALLOWED_TAGS:[]}),e=document.createElement("div");return e.innerHTML=i,(e.textContent||"").replace(/\u00A0/g," ").trim()}export{u as h,o as s};

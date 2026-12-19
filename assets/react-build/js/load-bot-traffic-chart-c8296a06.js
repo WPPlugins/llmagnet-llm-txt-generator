@@ -1,0 +1,2 @@
+/*! LLMagnet AI SEO Optimizer — compiled admin bundle (Vite). Human-readable TypeScript/React source ships in this plugin under src/. Rebuild: npm ci && npm run build. See readme.txt → Source code. */
+import{_ as r}from"./preload-helper-753148f8.js";import{r as t}from"./i18n-a1ef456d.js";import{s as a}from"./lazy-admin-page-4874b5f8.js";async function o(){return{default:(await r(()=>import(a("bot-traffic-chart.js")),[],import.meta.url)).BotTrafficChart}}const c=t.lazy(()=>o());export{c as L};

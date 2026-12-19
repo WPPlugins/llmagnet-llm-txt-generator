@@ -1,104 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import { ScreenLoader } from './components/screen-loader';
 import { StatusBox } from './components/status-box';
 import { SettingsForm } from './components/settings-form';
 import { AdminBar } from './components/admin-bar';
-
-declare global {
-  interface Window {
-    llmagnetLlmsTxtAdmin: {
-      ajaxUrl: string;
-      nonce: string;
-      rootPath: string;
-      isWritable: boolean;
-      lastGenerated: string | null;
-      pluginUrl: string;
-      isPremium: boolean;
-      settings: {
-        post_types: string[];
-        full_content: boolean;
-        days_to_include: number;
-        delete_on_uninstall: boolean;
-        llm_response_image_id?: number;
-        llm_response_image_position?: 'before' | 'after';
-      };
-      postTypes: Array<{
-        name: string;
-        label: string;
-      }>;
-      imageData?: {
-        id: number;
-        url: string;
-        preview_url: string;
-        width?: number;
-        height?: number;
-      } | null;
-    };
-    wp?: {
-      media: (options: any) => any;
-    };
-  }
-}
+import { trackLlmsTxtGenerated, trackSettingsSaved } from './lib/mixpanel';
+import { useBootstrap } from './hooks/use-bootstrap';
+import { __ } from './lib/i18n';
 
 export default function App() {
-  console.log('App component rendering');
-  
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [data, setData] = useState<{
-    rootPath: string;
-    isWritable: boolean;
-    lastGenerated: string | null;
-    isPremium: boolean;
-    settings: {
-      post_types: string[];
-      full_content: boolean;
-      days_to_include: number;
-      delete_on_uninstall: boolean;
-      llm_response_image_id?: number;
-      llm_response_image_position?: 'before' | 'after';
-    };
-    postTypes: Array<{
-      name: string;
-      label: string;
-    }>;
-    imageData?: {
-      id: number;
-      url: string;
-      preview_url: string;
-      width?: number;
-      height?: number;
-    } | null;
-  } | null>(null);
-
-  useEffect(() => {
-    console.log('App useEffect running');
-    console.log('Window llmagnetLlmsTxtAdmin:', window.llmagnetLlmsTxtAdmin);
-    
-    // Get data from the global window object
-    try {
-      if (window.llmagnetLlmsTxtAdmin) {
-        console.log('Found llmagnetLlmsTxtAdmin data:', window.llmagnetLlmsTxtAdmin);
-        
-        setData({
-          rootPath: window.llmagnetLlmsTxtAdmin.rootPath,
-          isWritable: window.llmagnetLlmsTxtAdmin.isWritable,
-          lastGenerated: window.llmagnetLlmsTxtAdmin.lastGenerated,
-          isPremium: window.llmagnetLlmsTxtAdmin.isPremium,
-          settings: window.llmagnetLlmsTxtAdmin.settings,
-          postTypes: window.llmagnetLlmsTxtAdmin.postTypes,
-          imageData: window.llmagnetLlmsTxtAdmin.imageData,
-        });
-      } else {
-        console.error('llmagnetLlmsTxtAdmin data not found in window object');
-        setError('WordPress admin data not found.');
-      }
-    } catch (err) {
-      console.error('Error loading data:', err);
-      setError('Error loading data.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const { data, setData, isLoading, error } = useBootstrap('llmagnetLlmsTxtAdmin', {
+    deferred: true,
+    missingMessage: __('WordPress admin data not found.', 'llmagnet-llm-txt-generator'),
+  });
 
   const handleGenerateNow = async () => {
     try {
@@ -113,17 +25,19 @@ export default function App() {
       });
 
       const result = await response.json();
+      trackLlmsTxtGenerated(result.success, 'settings', result.data?.message);
 
       return {
         success: result.success,
-        message: result.data?.message || 'Unknown error',
+        message: result.data?.message || __('Unknown error', 'llmagnet-llm-txt-generator'),
         timestamp: result.data?.timestamp,
       };
     } catch (error) {
       console.error('Error generating LLMS.txt:', error);
+      trackLlmsTxtGenerated(false, 'settings', 'Network error');
       return {
         success: false,
-        message: 'Error generating LLMS.txt. Please check server permissions.',
+        message: __('Error generating LLMS.txt. Please check server permissions.', 'llmagnet-llm-txt-generator'),
       };
     }
   };
@@ -144,8 +58,9 @@ export default function App() {
       const result = await response.json();
 
       if (result.success) {
-        alert('Settings saved successfully.');
-        
+        trackSettingsSaved('llms_txt', Object.keys(newSettings));
+        alert(__('Settings saved successfully.', 'llmagnet-llm-txt-generator'));
+
         // Update local state with new settings
         if (data) {
           setData({
@@ -154,53 +69,32 @@ export default function App() {
           });
         }
       } else {
-        alert('Error saving settings: ' + (result.data?.message || 'Unknown error'));
+        alert(
+          __('Error saving settings:', 'llmagnet-llm-txt-generator') +
+            ' ' +
+            (result.data?.message || __('Unknown error', 'llmagnet-llm-txt-generator')),
+        );
       }
     } catch (error) {
       console.error('Error saving settings:', error);
-      alert('Error saving settings. Please try again.');
+      alert(__('Error saving settings. Please try again.', 'llmagnet-llm-txt-generator'));
     }
   };
 
-  console.log('App render state:', { isLoading, error, data });
-
   if (isLoading) {
-    return <div className="p-4">Loading...</div>;
+    return <ScreenLoader />;
   }
 
   if (error || !data) {
-    return <div className="p-4 text-red-600">{error || 'Unknown error'}</div>;
+    return <div className="p-4 text-red-600">{error || __('Unknown error', 'llmagnet-llm-txt-generator')}</div>;
   }
 
   return (
     <div className="llms-txt-react-app">
       <AdminBar />
       <div className="wrap">
-        <div className="flex justify-center mb-6">
-          <img 
-            src={`${window.llmagnetLlmsTxtAdmin?.pluginUrl || ''}assets/react-build/assets/banner_upgrade.png`} 
-            alt="LLMagnet AI SEO Optimizer" 
-            className="max-w-full h-auto"
-            onError={(e) => {
-              // Fallback if the image doesn't load
-              const target = e.target as HTMLImageElement;
-              target.onerror = null;
-              target.src = `${window.llmagnetLlmsTxtAdmin?.pluginUrl || ''}src/assets/images/banner_upgrade.png`;
-              console.log('Trying fallback image path:', target.src);
-            }}
-          />
-        </div>
-        
-        
-        {!data.isWritable && (
-          <div className="bg-red-50 border border-red-200 text-red-700 p-4 mb-6 rounded-md">
-            <p>WordPress root directory is not writable. LLMS.txt cannot be generated.</p>
-          </div>
-        )}
-        
         <StatusBox
           rootPath={data.rootPath}
-          isWritable={data.isWritable}
           lastGenerated={data.lastGenerated}
           onGenerateNow={handleGenerateNow}
         />
@@ -208,7 +102,6 @@ export default function App() {
         <SettingsForm
           settings={data.settings}
           postTypes={data.postTypes}
-          isPremium={data.isPremium}
           imageData={data.imageData}
           onSubmit={handleSaveSettings}
         />

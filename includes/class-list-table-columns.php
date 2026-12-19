@@ -130,8 +130,8 @@ class List_Table_Columns {
 		}
 
 		$row     = Score_Store::get( (int) $post_id );
-		$can_fix = current_user_can( 'manage_options' ); // Drawer pages are manage_options.
-		$fix_url = $can_fix ? Admin_WP_Helper::drawer_url( (int) $post_id ) : '';
+		$can_open_drawer = current_user_can( 'manage_options' ); // Drawer pages are manage_options.
+		$fix_url = $can_open_drawer ? Admin_WP_Helper::drawer_url( (int) $post_id ) : '';
 
 		if ( null === $row ) {
 			printf(

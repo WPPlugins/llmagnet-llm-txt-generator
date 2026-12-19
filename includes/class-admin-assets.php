@@ -127,29 +127,15 @@ class Admin_Assets {
      * @return void
      */
     public function enqueue_assets($hook) {
-        // Only load on our plugin pages
-        if (!in_array($hook, [
-            'toplevel_page_llmagnet-ai-seo-optimizer',          // Main dashboard page
-            'llmagnet_page_llmagnet-ai-seo-overview',           // Overview page
-            'llmagnet_page_llmagnet-ai-seo-pages',              // Pages analytics page
-            'llmagnet_page_llmagnet-ai-seo-products',           // Products analytics page (WooCommerce)
-            'llmagnet_page_llmagnet-ai-seo-bot-analytics',      // Bot Analytics page
-            'llmagnet_page_llmagnet-ai-seo-reports',            // Reports page
-            'llmagnet_page_llmagnet-ai-seo-content-settings',   // Content Settings page
-            'llmagnet_page_llmagnet-ai-seo-schema-jsonld',       // Schema JSON-LD page
-            'llmagnet_page_llmagnet-ai-seo-agent-ready',        // Agent Ready page
-            'llmagnet_page_llmagnet-ai-seo-mcp',                // MCP & AI page
-            'llmagnet_page_llmagnet-ai-seo-system-information'  // System Information page
-        ])) {
+        // Registered screens only. Pro may append Reports and other pages
+        // through llmagnet_admin_pages before this runs.
+        $wp_page = Admin_WP_Helper::wp_page_from_hook( (string) $hook );
+        if ( ! $wp_page ) {
             return;
         }
 
         $this->enqueue_admin_react_shell_styles();
-
-        $wp_page = Admin_WP_Helper::wp_page_from_hook( $hook );
-        if ( $wp_page ) {
-            $this->enqueue_llmagnet_unified_admin_shell( $hook, $wp_page );
-        }
+        $this->enqueue_llmagnet_unified_admin_shell( $hook, $wp_page );
     }
 
     /**
@@ -159,15 +145,6 @@ class Admin_Assets {
      */
     private function get_settings() {
         return $this->generator->get_settings();
-    }
-
-    /**
-     * Freemius plan information (shared canonical implementation)
-     *
-     * @return array Plan data including name, title, and status
-     */
-    private function get_plan_data() {
-        return Admin_WP_Helper::get_plan_data();
     }
 
     /**
@@ -183,26 +160,10 @@ class Admin_Assets {
             'wordpressVersion'  => get_bloginfo( 'version' ),
             'woocommerceActive' => class_exists( 'WooCommerce' ),
             'siteLanguage'      => get_locale(),
-            'adminEmail'        => get_option( 'admin_email' ),
             'installDate'       => get_option( 'llmagnet_install_timestamp', '' ),
             'telemetryOptIn'    => (bool) get_option( 'llmagnet_telemetry_consent', false ),
+            'newsFeedConsent'   => (bool) get_option( 'llmagnet_news_feed_consent', false ),
         ];
-    }
-
-    /**
-     * Format bytes to human readable format
-     *
-     * @param int $bytes File size in bytes
-     * @return string Formatted file size
-     */
-    private function format_bytes($bytes) {
-        if ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 2) . ' MB';
-        } elseif ($bytes >= 1024) {
-            return number_format($bytes / 1024, 2) . ' KB';
-        } else {
-            return $bytes . ' bytes';
-        }
     }
 
     /**
@@ -251,19 +212,9 @@ class Admin_Assets {
      * @return array
      */
     private function build_llmagnet_dashboard_localize_data(): array {
-        // Get dashboard data
-        $plan_data = $this->get_plan_data();
-        $root_path = $this->generator->get_root_path();
-        $is_writable = wp_is_writable($root_path);
-
-        // Log plan data for debugging (only when WP_DEBUG is enabled).
-        \llmagnet_aiseo_debug_log('LLMagnet Plan Data: ' . wp_json_encode($plan_data));
-
-        // Get LLMS.txt status
-        $llms_txt_path = trailingslashit($root_path) . 'llms.txt';
-        $llms_txt_exists = file_exists($llms_txt_path);
-        $llms_txt_url = home_url('/llms.txt');
-        $llms_txt_size = $llms_txt_exists ? $this->format_bytes(filesize($llms_txt_path)) : null;
+        // Public URL. The file is served by WordPress, not written under the web root.
+        $llms_txt_url = home_url( '/llms.txt' );
+        $llms_txt_exists = Llms_Txt_Endpoints::llms_txt_available();
 
         // Get last generated timestamp
         $last_generated = get_option('llmagnet_last_generated');
@@ -275,13 +226,8 @@ class Admin_Assets {
         $settings = $this->get_settings();
         $posts_count = $this->generator->count_posts_for_export($settings);
 
-        // Get markdown files count
-        $markdown_dir = trailingslashit($root_path) . 'llms-docs';
-        $markdown_count = 0;
-        if (is_dir($markdown_dir)) {
-            $markdown_files = glob($markdown_dir . '/*.md');
-            $markdown_count = count($markdown_files);
-        }
+        // Included posts replace the old on-disk markdown file count.
+        $markdown_count = $posts_count;
 
         // Get post types
         $public_post_types = get_post_types(['public' => true], 'objects');
@@ -309,124 +255,8 @@ class Admin_Assets {
             $total_all_post_types = $query->found_posts;
         }
 
-        // Calculate per-post-type counts for breakdown
-        $post_type_breakdown = [];
-        foreach ($public_post_types as $post_type) {
-            // Get the post type object to retrieve the correct label
-            $type_obj = get_post_type_object($post_type->name);
-            $type_label = $type_obj ? $type_obj->labels->name : $post_type->label;
-
-            // Get total count for this post type
-            $total_query = new \WP_Query([
-                'post_type' => $post_type->name,
-                'post_status' => 'publish',
-                'posts_per_page' => 1,
-                'fields' => 'ids',
-            ]);
-            $total_count = $total_query->found_posts;
-
-            // Get count for this post type if it's in current settings
-            $selected_count = 0;
-            if (in_array($post_type->name, $settings['post_types'], true)) {
-                $selected_args = [
-                    'post_type' => $post_type->name,
-                    'post_status' => 'publish',
-                    'posts_per_page' => 1,
-                    'fields' => 'ids',
-                ];
-
-                // Add date filter if set
-                if (!empty($settings['days_to_include']) && $settings['days_to_include'] > 0) {
-                    $selected_args['date_query'] = [
-                        'after' => gmdate('Y-m-d', strtotime('-' . $settings['days_to_include'] . ' days')),
-                    ];
-                }
-
-                $selected_query = new \WP_Query($selected_args);
-                $selected_count = $selected_query->found_posts;
-            }
-
-            $post_type_breakdown[] = [
-                'name' => $post_type->name,
-                'label' => $type_label,  // Use the correct label from post type object
-                'total' => $total_count,
-                'selected' => $selected_count,
-            ];
-        }
-
-        // Count items actually included in llms.txt by post type
-        $items_in_llms = 0;
-        $llms_breakdown_by_type = [];
-        if ($llms_txt_exists && file_exists($llms_txt_path)) {
-            $llms_content = file_get_contents($llms_txt_path);
-            if ($llms_content) {
-                // Count links that look like internal post links (simple heuristic)
-                // Using 'm' flag for multiline mode
-                preg_match_all('/^- \/[^\s]+ /m', $llms_content, $matches);
-                $items_in_llms = count($matches[0]);
-
-                // Initialize all post types with 0 count
-                foreach ($public_post_types as $post_type) {
-                    $type_obj = get_post_type_object($post_type->name);
-                    $type_label = $type_obj ? $type_obj->labels->name : $post_type->label;
-
-                    // Initialize each post type
-                    $found = false;
-                    foreach ($post_type_breakdown as &$pt) {
-                        if ($pt['name'] === $post_type->name) {
-                            $pt['in_llms'] = 0;
-                            $found = true;
-                            break;
-                        }
-                    }
-                }
-
-                // Parse post type sections to count by type
-                // Format: ## Post Type Label (e.g., "## Posts", "## Pages", "## Products")
-                if (preg_match_all('/^## (.+?)$/m', $llms_content, $type_matches)) {
-                    foreach ($type_matches[1] as $section_label) {
-                        // Skip non-post-type sections
-                        if (in_array(strtolower($section_label), ['featured image', 'markdown exports', 'post images'], true)) {
-                            continue;
-                        }
-
-                        // Count items under each section until the next section
-                        $pattern = '/^## ' . preg_quote($section_label) . '$(.*?)(?=^##|$)/ms';
-                        preg_match($pattern, $llms_content, $section_match);
-
-                        if (!empty($section_match[1])) {
-                            // Count list items (lines starting with -)
-                            preg_match_all('/^- \/[^\s]+ /m', $section_match[1], $items);
-                            $count = count($items[0]);
-
-                            if ($count > 0) {
-                                // Try to match this section label to a post type
-                                $matched = false;
-                                foreach ($post_type_breakdown as &$pt) {
-                                    $type_obj = get_post_type_object($pt['name']);
-                                    $type_label = $type_obj ? $type_obj->labels->name : $pt['label'];
-
-                                    // Check if the section label matches the post type name (plural form)
-                                    if (strtolower($section_label) === strtolower($type_label) ||
-                                        strtolower($section_label) === strtolower($pt['label'])) {
-                                        $pt['in_llms'] = $count;
-                                        $matched = true;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Ensure all post types have the in_llms field set
-        foreach ($post_type_breakdown as &$pt) {
-            if (!isset($pt['in_llms'])) {
-                $pt['in_llms'] = 0;
-            }
-        }
+        // Included posts come from the export query, not from reading llms.txt on disk.
+        $items_in_llms = $posts_count;
 
         // Get image data
         $image_data = null;
@@ -469,12 +299,10 @@ class Admin_Assets {
         return [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('llmagnet_ai_seo_nonce'),
-            'rootPath' => esc_html($root_path),
-            'isWritable' => $is_writable,
+            'rootPath' => esc_url( $llms_txt_url ),
             'lastGenerated' => $last_generated_formatted,
             'llmsTxtExists' => $llms_txt_exists,
             'llmsTxtUrl' => $llms_txt_url,
-            'llmsTxtSize' => $llms_txt_size,
             'postsCount' => $posts_count,
             'markdownCount' => $markdown_count,
             'itemsInLlms' => $items_in_llms,
@@ -486,8 +314,6 @@ class Admin_Assets {
             'imagesWithoutAlt' => get_option('llmagnet_ai_seo_optimizer_images_without_alt', []),
             'settings' => $settings,
             'postTypes' => $post_types_for_js,
-            'isPremium' => $plan_data['is_premium'],
-            'planData' => $plan_data,
             'imageData' => $image_data,
             'pluginVersion' => LLMAGNET_AISEO_VERSION,
             'wordpressVersion' => get_bloginfo('version'),
@@ -567,16 +393,33 @@ class Admin_Assets {
     private function get_admin_shell_globals_for_wp_page( string $wp_page ): array {
         $globals = $this->get_page_specific_globals( $wp_page );
 
-        // Free-trial promo context for the persistent shell (sidebar CTA).
-        // Refreshed on every client-side navigation so the CTA disappears as
-        // soon as the site starts a trial or upgrades.
-        $globals['llmagnetTrialPromo'] = [
-            'eligible' => Admin_WP_Helper::is_trial_promo_eligible(),
-            'trialUrl' => Admin_WP_Helper::trial_url(),
-            'trialDays' => 30,
-        ];
+        $globals['llmagnetPluginUrl'] = LLMAGNET_AISEO_PLUGIN_URL;
+        $globals['llmagnetAdminNav']  = $this->get_shell_nav_items();
 
-        return $globals;
+        /**
+         * Filter shell window globals before they are localized.
+         * Extensions may add keys.
+         *
+         * @param array<string, mixed> $globals Window globals.
+         */
+        $globals = apply_filters( 'llmagnet_admin_shell_globals', $globals );
+
+        return is_array( $globals ) ? $globals : [];
+    }
+
+    /**
+     * Admin nav for the shell: array of {id, label, slug}.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function get_shell_nav_items(): array {
+        if ( method_exists( Admin_WP_Helper::class, 'get_admin_nav_items' ) ) {
+            $items = Admin_WP_Helper::get_admin_nav_items();
+            return is_array( $items ) ? $items : [];
+        }
+
+        $items = apply_filters( 'llmagnet_admin_nav_items', [] );
+        return is_array( $items ) ? $items : [];
     }
 
     /**
@@ -600,10 +443,6 @@ class Admin_Assets {
                 return [
                     'llmagnetBotAnalyticsData' => $this->build_bot_analytics_localize_data(),
                 ];
-            case 'llmagnet-ai-seo-products':
-                return [
-                    'llmagnetProductsData' => $this->build_products_localize_data(),
-                ];
             case 'llmagnet-ai-seo-reports':
                 return [
                     'llmagnetReportsData' => $this->build_reports_localize_data(),
@@ -611,10 +450,6 @@ class Admin_Assets {
             case 'llmagnet-ai-seo-content-settings':
                 return [
                     'llmagnetContentSettingsData' => $this->build_content_settings_localize_data(),
-                ];
-            case 'llmagnet-ai-seo-schema-jsonld':
-                return [
-                    'llmagnetSchemaData' => $this->build_schema_jsonld_localize_data(),
                 ];
             case 'llmagnet-ai-seo-system-information':
                 return [
@@ -628,6 +463,10 @@ class Admin_Assets {
                 return [
                     'llmagnetMcpData' => $this->build_mcp_localize_data(),
                 ];
+            case 'llmagnet-ai-seo-connections':
+                return [
+                    'llmagnetConnectionsData' => $this->build_connections_localize_data(),
+                ];
             default:
                 return [];
         }
@@ -639,13 +478,11 @@ class Admin_Assets {
      * @return array
      */
     private function build_pages_localize_data(): array {
-        $plan_data = $this->get_plan_data();
         return [
             'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
             'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
             'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
             'siteName'      => get_bloginfo( 'name' ),
-            'planData'      => $plan_data,
             'analyticsData' => $this->get_analytics_data(),
         ];
     }
@@ -656,31 +493,11 @@ class Admin_Assets {
      * @return array
      */
     private function build_bot_analytics_localize_data(): array {
-        $plan_data = $this->get_plan_data();
         return [
             'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
             'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
             'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
             'siteName'      => get_bloginfo( 'name' ),
-            'planData'      => $plan_data,
-            'analyticsData' => $this->get_analytics_data(),
-        ];
-    }
-
-    /**
-     * Products analytics window payload.
-     *
-     * @return array
-     */
-    private function build_products_localize_data(): array {
-        $plan_data = $this->get_plan_data();
-        return [
-            'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-            'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
-            'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
-            'siteName'      => get_bloginfo( 'name' ),
-            'planData'      => $plan_data,
-            'woocommerce' => WooCommerce::get_localized_data(),
             'analyticsData' => $this->get_analytics_data(),
         ];
     }
@@ -691,48 +508,11 @@ class Admin_Assets {
      * @return array
      */
     private function build_reports_localize_data(): array {
-        $plan_data = $this->get_plan_data();
         return [
             'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
             'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
             'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
-            'isPremium'     => $plan_data['plan_name'] !== 'free',
-            'planData'      => $plan_data,
             'analyticsData' => $this->get_analytics_data(),
-        ];
-    }
-
-    /**
-     * Schema JSON-LD admin payload.
-     *
-     * @return array<string, mixed>
-     */
-    private function build_schema_jsonld_localize_data(): array {
-        $plan_data = $this->get_plan_data();
-        $published = get_option( Schema_Jsonld::OPTION_PUBLISHED, '' );
-        $decoded   = is_string( $published ) && '' !== $published ? json_decode( $published, true ) : null;
-        $settings  = get_option( Schema_Jsonld::OPTION_SETTINGS, [] );
-        $enabled   = ! is_array( $settings ) || ! array_key_exists( 'enabled', $settings ) || ! empty( $settings['enabled'] );
-
-        return [
-            'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-            'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
-            'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
-            'siteName'      => get_bloginfo( 'name' ),
-            'siteUrl'       => home_url( '/' ),
-            'siteLogoUrl'   => Schema_Jsonld::get_site_logo_url(),
-            'planData'      => $plan_data,
-            'analyticsData' => $this->get_analytics_data(),
-            'wooCommerceActive' => class_exists( 'WooCommerce' ),
-            'publishedGraph'  => is_array( $decoded ) ? $decoded : null,
-            'draftGraph'      => Schema_Jsonld::get_draft_graph(),
-            'savedWizard'     => Schema_Jsonld::get_saved_wizard_form(),
-            'schemaEnabled'   => $enabled,
-            'canFix'          => Schema_Jsonld::can_use_schema_tools(),
-            'canStoreSchema'  => Schema_Jsonld::can_use_commerce_schema(),
-            'restNamespace'   => 'llm-analytics/v1',
-            'elementorActive' => Elementor_Integration::is_active(),
-            'seoSchemaOwner'  => Seo_Plugin_Detector::get_json_ld_owner_label(),
         ];
     }
 
@@ -742,13 +522,11 @@ class Admin_Assets {
      * @return array<string, mixed>
      */
     private function build_agent_ready_localize_data(): array {
-        $plan_data = $this->get_plan_data();
         return [
             'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
             'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
             'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
             'siteName'      => get_bloginfo( 'name' ),
-            'planData'      => $plan_data,
             'analyticsData' => $this->get_analytics_data(),
             'restNamespace' => 'llm-analytics/v1',
         ];
@@ -758,20 +536,54 @@ class Admin_Assets {
      * MCP & AI window payload.
      *
      * The page fetches live status from GET /mcp/status on mount; this payload
-     * only carries the shell-standard keys (plan, telemetry consent, REST ns).
+     * carries the shell-standard keys (telemetry consent, REST namespace).
      *
      * @return array<string, mixed>
      */
     private function build_mcp_localize_data(): array {
-        $plan_data = $this->get_plan_data();
         return [
             'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
             'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
             'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
             'siteName'      => get_bloginfo( 'name' ),
-            'planData'      => $plan_data,
             'analyticsData' => $this->get_analytics_data(),
             'restNamespace' => 'llm-analytics/v1',
+        ];
+    }
+
+    /**
+     * Connections (GA4 + GSC) window payload.
+     *
+     * @return array
+     */
+    private function build_connections_localize_data(): array {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $preview_raw = llmagnet_query_key( 'llmagnet_connections_preview' );
+        $notice_type = llmagnet_query_key( 'llmagnet_conn_notice' );
+        $notice_msg  = llmagnet_query_arg( 'llmagnet_conn_msg' );
+        if ( '' !== $notice_msg ) {
+            $notice_msg = sanitize_text_field( rawurldecode( $notice_msg ) );
+        }
+        $pick_source = llmagnet_query_key( 'pick' );
+
+        return [
+            'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
+            'nonce'         => wp_create_nonce( 'llmagnet_ai_seo_nonce' ),
+            'pluginUrl'     => LLMAGNET_AISEO_PLUGIN_URL,
+            'siteName'      => get_bloginfo( 'name' ),
+            'analyticsData' => $this->get_analytics_data(),
+            'restNamespace' => 'llm-analytics/v1',
+            'connections'   => [
+                'oauthConfigured'        => Google_Connections::is_oauth_configured(),
+                'oauthMode'              => Google_Connections::oauth_mode(),
+                'mockDashboardEnabled'   => Google_Connections::mock_dashboard_enabled(),
+                'oauthBlocker'           => Google_Connections::oauth_blocker_message(),
+                'previewState'           => Google_Connections::sanitize_preview_state( $preview_raw ),
+            ],
+            'adminNotice'   => $notice_type && $notice_msg
+                ? [ 'type' => $notice_type, 'message' => $notice_msg ]
+                : null,
+            'pickSource'    => in_array( $pick_source, [ 'ga4', 'gsc' ], true ) ? $pick_source : null,
         ];
     }
     /**
@@ -780,7 +592,6 @@ class Admin_Assets {
      * @return array
      */
     private function build_content_settings_localize_data(): array {
-        $plan_data = $this->get_plan_data();
         $settings  = get_option(
             'llmagnet_ai_seo_optimizer_settings',
             [
@@ -803,17 +614,7 @@ class Admin_Assets {
             }
         }
 
-        $llms_txt_path    = $this->generator->get_root_path() . 'llms.txt';
         $llms_txt_preview = '';
-        if ( file_exists( $llms_txt_path ) ) {
-            $llms_txt_content = file_get_contents( $llms_txt_path );
-            if ( false !== $llms_txt_content ) {
-                $llms_txt_preview = mb_substr( $llms_txt_content, 0, 500, 'UTF-8' );
-                if ( mb_strlen( $llms_txt_content, 'UTF-8' ) > 500 ) {
-                    $llms_txt_preview .= '...';
-                }
-            }
-        }
 
         $woo_active     = WooCommerce::is_active();
         $llms_full_info = $this->generator->get_llms_full_info();
@@ -824,7 +625,6 @@ class Admin_Assets {
             'pluginUrl'         => LLMAGNET_AISEO_PLUGIN_URL,
             'settings'          => $settings,
             'postTypes'         => $post_types_for_js,
-            'planData'          => $plan_data,
             'llmsTxtPreview'    => $llms_txt_preview,
             'llmsTxtUrl'        => home_url( '/llms.txt' ),
             'wooCommerceActive' => $woo_active,
@@ -841,40 +641,27 @@ class Admin_Assets {
      * @return array
      */
     private function build_system_information_localize_data(): array {
-        $root_path    = $this->generator->get_root_path();
-        $is_writable  = wp_is_writable( $root_path );
-        $llms_txt_path = trailingslashit( $root_path ) . 'llms.txt';
-        $llms_txt_exists = file_exists( $llms_txt_path );
-        $llms_txt_size   = $llms_txt_exists ? $this->format_bytes( filesize( $llms_txt_path ) ) : null;
+        $llms_txt_exists = Llms_Txt_Endpoints::llms_txt_available();
         $last_generated  = get_option( 'llmagnet_last_generated' );
         $last_generated_formatted = $last_generated
             ? date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $last_generated )
             : null;
 
-        $posts_count   = wp_count_posts( 'post' )->publish;
-        $pages_count   = wp_count_posts( 'page' )->publish;
-        $markdown_dir  = trailingslashit( $root_path ) . 'llms-docs';
-        $markdown_count = 0;
-        if ( is_dir( $markdown_dir ) ) {
-            $markdown_files = glob( $markdown_dir . '/*.md' );
-            $markdown_count = $markdown_files ? count( $markdown_files ) : 0;
-        }
+        $posts_count    = (int) wp_count_posts( 'post' )->publish;
+        $pages_count    = (int) wp_count_posts( 'page' )->publish;
+        $included_count = $posts_count + $pages_count;
 
         $image_count = get_option( 'llmagnet_ai_seo_optimizer_image_count', 0 );
-        $plan_data   = $this->get_plan_data();
 
         return [
-            'wordpressVersion' => get_bloginfo( 'version' ),
+            'wordpressVersion'   => get_bloginfo( 'version' ),
             'pluginVersion'      => LLMAGNET_AISEO_VERSION,
             'pluginUrl'          => LLMAGNET_AISEO_PLUGIN_URL,
-            'planData'           => $plan_data,
-            'rootPath'           => esc_html( $root_path ),
+            'rootPath'           => esc_url( home_url( '/llms.txt' ) ),
             'llmsTxtExists'      => $llms_txt_exists,
-            'llmsTxtSize'        => $llms_txt_size,
-            'postsCount'         => $posts_count + $pages_count,
-            'markdownCount'      => $markdown_count,
+            'postsCount'         => $included_count,
+            'markdownCount'      => $included_count,
             'imageCount'         => $image_count,
-            'isWritable'         => $is_writable,
             'lastGenerated'      => $last_generated_formatted,
             'analyticsData'      => $this->get_analytics_data(),
         ];
@@ -892,7 +679,6 @@ class Admin_Assets {
             'llmagnet-ai-seo-optimizer',
             'llmagnet-ai-seo-overview',
             'llmagnet-ai-seo-reports',
-            'llmagnet-ai-seo-schema-jsonld',
         ];
         if ( in_array( $wp_page, $media_pages, true ) ) {
             wp_enqueue_media();

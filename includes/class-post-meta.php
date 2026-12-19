@@ -392,7 +392,10 @@ class Post_Meta {
 			return;
 		}
 
-		if ( ! empty( $_POST['llmagnet_include_in_llms'] ) ) {
+		$include_in_llms = isset( $_POST['llmagnet_include_in_llms'] )
+			? sanitize_text_field( wp_unslash( $_POST['llmagnet_include_in_llms'] ) )
+			: '';
+		if ( '' !== $include_in_llms ) {
 			// Included is the default — drop the meta row entirely.
 			delete_post_meta( $post_id, self::EXCLUDE_META_KEY );
 		} else {
@@ -418,11 +421,18 @@ class Post_Meta {
 			return;
 		}
 
-		$plan   = get_option( 'llmagnet_plan', 'free' );
-		$prefix = ( 'product' === $post->post_type ) ? 'llmagnet_product_score_' : 'llmagnet_page_score_';
+		if ( 'product' === $post->post_type ) {
+			// Product scores are Pro-only and stay plan-scoped (commerce tiers).
+			foreach ( [ 7, 30, 90 ] as $range ) {
+				foreach ( [ 'free', 'pro', 'plus', 'ultra' ] as $plan ) {
+					delete_transient( "llmagnet_product_score_{$post_id}_{$range}_{$plan}" );
+				}
+			}
+			return;
+		}
 
 		foreach ( [ 7, 30, 90 ] as $range ) {
-			delete_transient( "{$prefix}{$post_id}_{$range}_{$plan}" );
+			delete_transient( Page_Details::score_cache_key( $post_id, $range ) );
 		}
 	}
 

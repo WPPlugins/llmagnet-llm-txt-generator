@@ -2,8 +2,7 @@
 /**
  * Elementor page-settings integration for per-page JSON-LD schema.
  *
- * Per-page schema is merged into the single LLMagnet JSON-LD output (see
- * Schema_Jsonld::output_published_jsonld) — never printed as its own block.
+ * Per-page schema is merged into the single JSON-LD output — never printed as its own block.
  *
  * @package LLMagnet_AI_SEO_Optimizer
  */
@@ -171,6 +170,35 @@ class Elementor_Schema {
 			return [];
 		}
 
-		return Schema_Jsonld::data_to_entities( $decoded );
+		return self::data_to_entities( $decoded );
+	}
+
+	/**
+	 * Flatten a JSON-LD document into schema.org entities.
+	 *
+	 * @param array<string, mixed> $data JSON-LD document.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function data_to_entities( array $data ): array {
+		$entities = [];
+		if ( isset( $data['@graph'] ) && is_array( $data['@graph'] ) ) {
+			foreach ( $data['@graph'] as $node ) {
+				if ( is_array( $node ) ) {
+					$entities[] = $node;
+				}
+			}
+			return $entities;
+		}
+		if ( isset( $data['@type'] ) ) {
+			return [ $data ];
+		}
+		if ( isset( $data[0] ) && is_array( $data[0] ) ) {
+			foreach ( $data as $node ) {
+				if ( is_array( $node ) && isset( $node['@type'] ) ) {
+					$entities[] = $node;
+				}
+			}
+		}
+		return $entities;
 	}
 }

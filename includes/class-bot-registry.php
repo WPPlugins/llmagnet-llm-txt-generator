@@ -11,6 +11,10 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * Canonical registry of LLM bots and crawlers
  */
@@ -370,4 +374,5 @@ class Bot_Registry {
             'unknown'        => 0.2,
         ];
     }
+
 }

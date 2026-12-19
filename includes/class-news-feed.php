@@ -1,11 +1,12 @@
 <?php
 /**
  * Product news feed (JSON) — fetched server-side so private URLs/tokens stay off the browser.
+ * Remote GET runs only after `llmagnet_news_feed_consent` is stored.
  *
  * Notifications may include `conditions`: outer array is OR (any group matches); each inner
- * array is AND (all conditions in the group). Types: `plugin` (active / not), `plan` (current plan slug).
+ * array is AND (all conditions in the group). Type: `plugin` (active / not).
  *
- * Default feed: llmagnet-wp-news (Vercel). Override via wp-config.php:
+ * Default feed: llmagnet-wp-news. Override via wp-config.php:
  *
  *   define( 'LLMAGNET_NEWS_JSON_URL', 'https://example.com/news.json' );
  *   define( 'LLMAGNET_NEWS_JSON_AUTH_HEADER', 'Bearer …' ); // optional
@@ -17,13 +18,17 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * News feed REST handler
  */
 class News_Feed {
 
-    /** Raw remote payload (items unfiltered); filter runs on each request so plan/plugin changes apply without waiting on cache. */
-    const CACHE_KEY = 'llmagnet_news_feed_cache_v3';
+    /** Raw remote payload (items unfiltered); filter runs on each request so plugin changes apply without waiting on cache. */
+    const CACHE_KEY = 'llmagnet_news_feed_cache_v5';
     const CACHE_TTL = 1800; // 30 minutes
 
     /** @var string Default notifications JSON (Elementor-style: notifications + lastUpdated). */
@@ -54,6 +59,19 @@ class News_Feed {
      * @return \WP_REST_Response
      */
     public function rest_get_news() {
+        if ( ! Privacy::is_news_feed_consent_enabled() ) {
+            return new \WP_REST_Response(
+                [
+                    'success'          => false,
+                    'consent_required' => true,
+                    'configured'       => true,
+                    'items'            => [],
+                    'error'            => __( 'News and notifications load from an external source only after you approve.', 'llmagnet-llm-txt-generator' ),
+                ],
+                200
+            );
+        }
+
         $url = $this->get_feed_url();
 
         $cached = \get_transient( self::CACHE_KEY );
@@ -62,8 +80,9 @@ class News_Feed {
         }
 
         $args = [
-            'timeout' => 20,
-            'headers' => [
+            'timeout'     => 20,
+            'user-agent'  => 'LLMagnet/' . ( defined( 'LLMAGNET_AISEO_VERSION' ) ? LLMAGNET_AISEO_VERSION : '1.0' ),
+            'headers'     => [
                 'Accept' => 'application/json',
             ],
         ];
@@ -169,7 +188,7 @@ class News_Feed {
         $raw_items = isset( $stored['items'] ) && is_array( $stored['items'] ) ? $stored['items'] : [];
         $filtered    = $this->filter_notifications_by_conditions( $raw_items );
         $stripped    = $this->strip_conditions_from_notifications( $filtered );
-        $for_client  = $this->resolve_template_vars_in_items( $stripped );
+        $for_client  = $this->sanitize_items_for_client( $this->resolve_template_vars_in_items( $stripped ) );
 
         $payload = [
             'success'       => true,
@@ -178,51 +197,9 @@ class News_Feed {
             'feedVersion'   => isset( $stored['feedVersion'] ) ? (string) $stored['feedVersion'] : '',
             'lastUpdated'   => isset( $stored['lastUpdated'] ) ? (string) $stored['lastUpdated'] : '',
             'items'         => $for_client,
-            'planContext'   => $this->get_plan_context_for_client(),
         ];
 
         return new \WP_REST_Response( $payload, 200 );
-    }
-
-    /**
-     * Current plan slug for JSON `plan` conditions: trial | free | pro | plus | enterprise.
-     *
-     * @return string
-     */
-    private function get_current_plan_slug() {
-        $data = $this->get_freemius_plan_snapshot();
-        if ( ! empty( $data['is_trial'] ) ) {
-            return 'trial';
-        }
-        $name = isset( $data['plan_name'] ) ? (string) $data['plan_name'] : 'free';
-        return in_array( $name, [ 'free', 'pro', 'plus', 'enterprise' ], true ) ? $name : 'free';
-    }
-
-    /**
-     * Minimal plan snapshot (aligned with Admin::get_plan_data).
-     *
-     * @return array{plan_name: string, is_trial: bool}
-     */
-    private function get_freemius_plan_snapshot() {
-        $plan_data = Admin_WP_Helper::get_plan_data();
-
-        return [
-            'plan_name' => $plan_data['plan_name'],
-            'is_trial'  => ! empty( $plan_data['is_trial'] ),
-        ];
-    }
-
-    /**
-     * Optional debug for UI (same values used for condition evaluation).
-     *
-     * @return array{plan: string, is_trial: bool}
-     */
-    private function get_plan_context_for_client() {
-        $snap = $this->get_freemius_plan_snapshot();
-        return [
-            'plan'     => $this->get_current_plan_slug(),
-            'is_trial' => ! empty( $snap['is_trial'] ),
-        ];
     }
 
     /**
@@ -302,16 +279,6 @@ class News_Feed {
                 return ! $active;
             }
             return $active;
-        }
-
-        if ( 'plan' === $type ) {
-            $expected = isset( $cond['plan'] ) ? strtolower( (string) $cond['plan'] ) : '';
-            $operator = isset( $cond['operator'] ) ? (string) $cond['operator'] : '==';
-            $current  = strtolower( $this->get_current_plan_slug() );
-            if ( '!=' === $operator ) {
-                return $current !== $expected;
-            }
-            return $current === $expected;
         }
 
         /**
@@ -396,6 +363,34 @@ class News_Feed {
                 $item[ $flag ]  = true;
             }
 
+            $out[] = $item;
+        }
+        return $out;
+    }
+
+    /**
+     * Allow only http/https links and allowlisted image hosts.
+     *
+     * @param array<int, array<string, mixed>> $items Items.
+     * @return array<int, array<string, mixed>>
+     */
+    private function sanitize_items_for_client( array $items ) {
+        $out = [];
+        foreach ( $items as $item ) {
+            if ( ! is_array( $item ) ) {
+                continue;
+            }
+            foreach ( [ 'ctaLink', 'link' ] as $field ) {
+                if ( isset( $item[ $field ] ) ) {
+                    $item[ $field ] = llmagnet_http_url( $item[ $field ] );
+                }
+            }
+            if ( isset( $item['imageSrc'] ) ) {
+                $item['imageSrc'] = llmagnet_allowed_image_url( $item['imageSrc'] );
+            }
+            if ( isset( $item['title'] ) && is_string( $item['title'] ) ) {
+                $item['title'] = wp_strip_all_tags( $item['title'] );
+            }
             $out[] = $item;
         }
         return $out;

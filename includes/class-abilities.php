@@ -246,11 +246,6 @@ class Abilities {
 	 * 2. The registry's own pre-flight (`can_execute`): availability, scope
 	 *    gate, and the definition's `permission` callable when present.
 	 *
-	 * Freemius plan failures (`plan_upgrade_required`) deliberately PASS here:
-	 * execution then surfaces the registry's WP_Error with its upgrade hint
-	 * (abilities plan §7.6 wants a clear message, not a generic
-	 * `ability_invalid_permissions`).
-	 *
 	 * Returns bool (never WP_Error) so callers without permission get core's
 	 * standard `ability_invalid_permissions` error.
 	 *
@@ -274,9 +269,6 @@ class Abilities {
 		}
 
 		$can = $this->registry()->can_execute( $id, $this->execution_context() );
-		if ( is_wp_error( $can ) && 'plan_upgrade_required' === $can->get_error_code() ) {
-			return true;
-		}
 
 		return true === $can;
 	}

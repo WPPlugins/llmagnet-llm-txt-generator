@@ -1,10 +1,17 @@
 {
   "name": "llmagnet-ai-seo-optimizer",
-  "version": "1.0.1",
+  "version": "3.7.1",
   "description": "LLMagnet AI SEO Optimizer WordPress Plugin",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.editor.config.ts",
+    "build:pro": "vite build --config vite.pro.config.ts",
+    "i18n:sync-pot": "python3 bin/sync-pot-from-sources.py",
+    "i18n:locales": "python3 bin/build-locale-files.py",
+    "i18n:compile": "python3 bin/build-locale-files.py --compile-only",
+    "package": "bash bin/build-zip.sh",
+    "package:build": "bash bin/build-zip.sh --build",
+    "package:pro": "bash bin/build-pro-zip.sh",
     "test": "vitest run",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
@@ -31,6 +38,9 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^20.9.0",
     "@types/react": "^18.2.15",
     "@types/react-dom": "^18.2.7",
@@ -41,11 +51,11 @@
     "eslint": "^8.45.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.3",
+    "jsdom": "^25.0.1",
     "postcss": "^8.4.31",
     "tailwindcss": "^3.3.5",
     "typescript": "^5.0.2",
     "vite": "^4.4.5",
-    "vitest": "^2.1.9",
-    "jsdom": "^25.0.1"
+    "vitest": "^2.1.9"
   }
 }

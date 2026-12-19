@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { __, sprintf, _n } from '@/lib/i18n';
 // Simple toast replacement
 const useToast = () => ({
   toast: ({ title, description, variant }: { title: string; description: string; variant?: string }) => {
@@ -29,10 +30,9 @@ interface LLMImage {
 interface MultipleImageSelectorProps {
   currentImages: LLMImage[];
   onImagesChange: (images: LLMImage[]) => void;
-  isPremium: boolean;
 }
 
-export function MultipleImageSelector({ currentImages, onImagesChange, isPremium }: MultipleImageSelectorProps) {
+export function MultipleImageSelector({ currentImages, onImagesChange }: MultipleImageSelectorProps) {
   const { toast } = useToast();
   const [isUploading, setIsUploading] = useState(false);
   const [imageDataCache, setImageDataCache] = useState<{ [key: number]: ImageData }>({});
@@ -42,8 +42,9 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
     const loadImageData = async () => {
       for (const image of currentImages) {
         if (!imageDataCache[image.id]) {
-          // In a real implementation, you'd fetch image data from WordPress
-          // For now, we'll use the wp.media library or AJAX calls
+          if (typeof wp === 'undefined' || !wp.media || typeof wp.media.attachment !== 'function') {
+            continue;
+          }
           const attachment = wp.media.attachment(image.id);
           attachment.fetch().then(() => {
             const data = {
@@ -70,8 +71,8 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
 
     if (!file.type.startsWith('image/')) {
       toast({
-        title: "Error",
-        description: "Please select an image file.",
+        title: __('Error', 'llmagnet-llm-txt-generator'),
+        description: __('Please select an image file.', 'llmagnet-llm-txt-generator'),
         variant: "destructive",
       });
       return;
@@ -109,21 +110,21 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
         }));
 
         toast({
-          title: "Success",
-          description: "Image uploaded successfully!",
+          title: __('Success', 'llmagnet-llm-txt-generator'),
+          description: __('Image uploaded successfully!', 'llmagnet-llm-txt-generator'),
         });
       } else {
         toast({
-          title: "Upload Error",
-          description: result.data?.message || "Failed to upload image.",
+          title: __('Upload Error', 'llmagnet-llm-txt-generator'),
+          description: result.data?.message || __('Failed to upload image.', 'llmagnet-llm-txt-generator'),
           variant: "destructive",
         });
       }
     } catch (error) {
       console.error('Upload error:', error);
       toast({
-        title: "Upload Error",
-        description: "An error occurred while uploading the image.",
+        title: __('Upload Error', 'llmagnet-llm-txt-generator'),
+        description: __('An error occurred while uploading the image.', 'llmagnet-llm-txt-generator'),
         variant: "destructive",
       });
     } finally {
@@ -136,9 +137,9 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
   const openMediaLibrary = () => {
     if (typeof wp !== 'undefined' && wp.media) {
       const mediaUploader = wp.media({
-        title: 'Select LLM Response Images',
+        title: __('Select LLM Response Images', 'llmagnet-llm-txt-generator'),
         button: {
-          text: 'Select Images'
+          text: __('Select Images', 'llmagnet-llm-txt-generator')
         },
         multiple: true
       });
@@ -168,8 +169,11 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
         setImageDataCache(prev => ({ ...prev, ...newImageData }));
 
         toast({
-          title: "Success",
-          description: `${attachments.length} image(s) selected successfully!`,
+          title: __('Success', 'llmagnet-llm-txt-generator'),
+          description: sprintf(
+            _n('%d image selected successfully!', '%d images selected successfully!', attachments.length, 'llmagnet-llm-txt-generator'),
+            attachments.length
+          ),
         });
       });
 
@@ -189,8 +193,8 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
     });
 
     toast({
-      title: "Success",
-      description: "Image removed successfully!",
+      title: __('Success', 'llmagnet-llm-txt-generator'),
+      description: __('Image removed successfully!', 'llmagnet-llm-txt-generator'),
     });
   };
 
@@ -201,28 +205,13 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
     onImagesChange(updatedImages);
   };
 
-  if (!isPremium) {
-    return (
-      <div className="bg-gray-50 border border-gray-200 rounded-md p-4">
-        <h4 className="font-medium mb-2 text-gray-700">LLM Response Images (Premium Feature)</h4>
-        <p className="text-sm text-gray-600 mb-3">
-          Attach multiple images that will be displayed with responses from all Large Language Models (ChatGPT, Claude, Gemini, GPT-4, etc.) and included in the llms.txt file.
-        </p>
-        <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-md text-sm">
-          <strong>Premium Feature:</strong> This feature is available for premium users only. 
-          Upgrade to attach multiple images to your LLM responses.
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
 
       {/* Current Images */}
       {currentImages.length > 0 && (
         <div className="mb-6 space-y-4">
-          <h4 className="font-semibold mb-4 text-sm text-gray-800 uppercase tracking-wide">Current Images ({currentImages.length})</h4>
+          <h4 className="font-semibold mb-4 text-sm text-gray-800 uppercase tracking-wide">{sprintf(__('Current Images (%d)', 'llmagnet-llm-txt-generator'), currentImages.length)}</h4>
           {currentImages.map((image, index) => {
             const imageData = imageDataCache[image.id];
             return (
@@ -231,7 +220,7 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
                   <div className="relative">
                     <img 
                       src={imageData.preview_url} 
-                      alt={`LLM Response Image ${index + 1}`}
+                      alt={sprintf(__('LLM Response Image %d', 'llmagnet-llm-txt-generator'), index + 1)}
                       className="w-24 h-24 object-cover rounded-lg border-2 border-white shadow-sm"
                     />
                     <div className="absolute -top-1 -right-1 bg-blue-500 text-white text-xs font-medium px-1.5 py-0.5 rounded-full">
@@ -243,7 +232,7 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-3">
                     <div>
-                      <h6 className="font-semibold text-gray-900 mb-1">Image {index + 1}</h6>
+                      <h6 className="font-semibold text-gray-900 mb-1">{sprintf(__('Image %d', 'llmagnet-llm-txt-generator'), index + 1)}</h6>
                       {imageData && (
                         <div className="text-sm text-gray-600 bg-white px-2 py-1 rounded-md inline-block">
                           {imageData.width} × {imageData.height}px
@@ -256,12 +245,12 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
                       size="sm"
                       className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
                     >
-                      Remove
+                      {__('Remove', 'llmagnet-llm-txt-generator')}
                     </Button>
                   </div>
                   
                   <div className="bg-white p-3 rounded-lg border border-gray-200/60">
-                    <Label className="text-sm font-semibold text-gray-700 mb-2 block">Display Position</Label>
+                    <Label className="text-sm font-semibold text-gray-700 mb-2 block">{__('Display Position', 'llmagnet-llm-txt-generator')}</Label>
                     <div className="flex gap-3">
                       <label className="flex items-center gap-2 cursor-pointer p-2 rounded-md hover:bg-gray-50 transition-colors">
                         <input
@@ -272,7 +261,7 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
                           onChange={() => handlePositionChange(image.id, 'before')}
                           className="w-4 h-4 text-blue-500"
                         />
-                        <span className="text-sm font-medium text-gray-700">Before text</span>
+                        <span className="text-sm font-medium text-gray-700">{__('Before text', 'llmagnet-llm-txt-generator')}</span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer p-2 rounded-md hover:bg-gray-50 transition-colors">
                         <input
@@ -283,7 +272,7 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
                           onChange={() => handlePositionChange(image.id, 'after')}
                           className="w-4 h-4 text-blue-500"
                         />
-                        <span className="text-sm font-medium text-gray-700">After text</span>
+                        <span className="text-sm font-medium text-gray-700">{__('After text', 'llmagnet-llm-txt-generator')}</span>
                       </label>
                     </div>
                   </div>
@@ -296,7 +285,7 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
 
       {/* Add New Images */}
       <div className="space-y-4">
-        <h4 className="font-semibold mb-4 text-sm text-gray-800 uppercase tracking-wide">Add New Images</h4>
+        <h4 className="font-semibold mb-4 text-sm text-gray-800 uppercase tracking-wide">{__('Add New Images', 'llmagnet-llm-txt-generator')}</h4>
         
         <div className="flex items-center gap-4 p-3 rounded-xl bg-white/60">
           <div className="flex gap-3">
@@ -306,7 +295,7 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
               className="px-4 py-2 text-sm font-medium border-gray-300/50 hover:bg-gray-50 hover:border-gray-400"
               disabled={isUploading}
             >
-              Select from Media Library
+              {__('Select from Media Library', 'llmagnet-llm-txt-generator')}
             </Button>
             
             <div className="relative">
@@ -322,14 +311,14 @@ export function MultipleImageSelector({ currentImages, onImagesChange, isPremium
                 className="px-4 py-2 text-sm font-medium border-gray-300/50 hover:bg-gray-50 hover:border-gray-400"
                 disabled={isUploading}
               >
-                {isUploading ? 'Uploading...' : 'Upload New Image'}
+                {isUploading ? __('Uploading...', 'llmagnet-llm-txt-generator') : __('Upload New Image', 'llmagnet-llm-txt-generator')}
               </Button>
             </div>
           </div>
         </div>
         
         <p className="text-sm font-medium text-gray-600">
-          You can select multiple images from the media library or upload them one by one.
+          {__('You can select multiple images from the media library or upload them one by one.', 'llmagnet-llm-txt-generator')}
         </p>
       </div>
     </div>

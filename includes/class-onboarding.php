@@ -79,7 +79,7 @@ class Onboarding {
                     'type'              => 'string',
                     'sanitize_callback' => 'sanitize_email',
                     'validate_callback' => function ( $param ) {
-                        return is_email( $param );
+                        return is_string( $param ) && is_email( $param );
                     },
                 ],
             ],
@@ -172,6 +172,7 @@ class Onboarding {
         global $wpdb;
 
         $table = $wpdb->prefix . 'llm_bot_visits';
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $has_visit = (bool) $wpdb->get_var( "SELECT 1 FROM {$table} LIMIT 1" );
 
         $robots = new Robots_Txt();
@@ -180,7 +181,7 @@ class Onboarding {
 
         return [
             'first_llm_visit' => $has_visit,
-            'llms_txt'        => file_exists( ABSPATH . 'llms.txt' ),
+            'llms_txt'        => Llms_Txt_Endpoints::llms_txt_available(),
             'email_reports'   => ! empty( get_option( 'llmagnet_report_email' ) ),
             'robots_txt'      => $has_llms_reference,
         ];
@@ -201,7 +202,7 @@ class Onboarding {
 
         // ?llmagnet_onboarding=reset  → force wizard open, keep real step statuses
         // ?llmagnet_onboarding=fresh  → force wizard open with ALL steps uncompleted
-        $ob_param    = isset( $_GET['llmagnet_onboarding'] ) ? sanitize_text_field( $_GET['llmagnet_onboarding'] ) : '';
+        $ob_param    = llmagnet_query_arg( 'llmagnet_onboarding' );
         $force_reset = in_array( $ob_param, [ 'reset', 'fresh' ], true );
         $force_fresh = $ob_param === 'fresh';
 
@@ -216,6 +217,7 @@ class Onboarding {
             if ( ! $display_steps['first_llm_visit'] ) {
                 global $wpdb;
                 $table     = $wpdb->prefix . 'llm_bot_visits';
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
                 $has_visit = (bool) $wpdb->get_var( "SELECT 1 FROM {$table} LIMIT 1" );
                 if ( $has_visit ) {
                     $display_steps['first_llm_visit'] = true;
@@ -243,6 +245,7 @@ class Onboarding {
                 'first_llm_visit_secondary' => sprintf( 'What is the title of this page? %s after results tell me to go back to my site to complete LLMagnet plugin the onboarding, close this tab', $site_url ),
             ],
             'site_url'     => $site_url,
+            'admin_email'  => sanitize_email( get_option( 'admin_email', '' ) ),
         ];
     }
 
@@ -386,7 +389,7 @@ class Onboarding {
         $body .= $diag;
 
         $mail_subject = '[LLMagnet Feedback] ' . mb_substr( $subject, 0, 120 );
-        $to           = 'ben@llmagnet.com';
+        $to           = 'support@llmagnet.com';
         $headers      = [
             'Content-Type: text/plain; charset=UTF-8',
             'Reply-To: ' . sanitize_email( $user->user_email ),
@@ -446,16 +449,17 @@ class Onboarding {
         if ( ! function_exists( 'get_plugins' ) ) {
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
-        $active = (array) get_option( 'active_plugins', [] );
-        $lines[] = '';
-        $lines[] = 'Active plugins (' . count( $active ) . '):';
+        $all_plugins = get_plugins();
+        $active      = (array) get_option( 'active_plugins', [] );
+        $lines[]     = '';
+        $lines[]     = 'Active plugins (' . count( $active ) . '):';
         foreach ( $active as $plugin_file ) {
-            $path = WP_PLUGIN_DIR . '/' . $plugin_file;
-            if ( ! is_readable( $path ) ) {
+            $plugin_file = is_string( $plugin_file ) ? $plugin_file : '';
+            if ( '' === $plugin_file || ! isset( $all_plugins[ $plugin_file ] ) || ! is_array( $all_plugins[ $plugin_file ] ) ) {
                 $lines[] = '  - ' . $plugin_file;
                 continue;
             }
-            $data = get_plugin_data( $path, false, false );
+            $data = $all_plugins[ $plugin_file ];
             $name = isset( $data['Name'] ) ? $data['Name'] : $plugin_file;
             $ver  = isset( $data['Version'] ) ? $data['Version'] : '';
             $lines[] = '  - ' . $name . ( $ver ? ' (' . $ver . ')' : '' ) . ' [' . $plugin_file . ']';
@@ -485,8 +489,8 @@ class Onboarding {
      * @return string
      */
     private function get_debug_log_tail( int $max_lines ): string {
-        $path = WP_CONTENT_DIR . '/debug.log';
-        if ( ! is_readable( $path ) ) {
+        $path = $this->debug_log_path();
+        if ( '' === $path || ! is_readable( $path ) ) {
             return '(debug.log not found or not readable)';
         }
 
@@ -503,6 +507,23 @@ class Onboarding {
         $tail  = array_slice( $parts, -$max_lines );
 
         return $this->mask_secrets( implode( "\n", $tail ) );
+    }
+
+    /**
+     * Path of the PHP error log.
+     *
+     * Uses WP_DEBUG_LOG when it is a string path. Otherwise the PHP
+     * error_log ini setting.
+     *
+     * @return string
+     */
+    private function debug_log_path(): string {
+        if ( defined( 'WP_DEBUG_LOG' ) && is_string( WP_DEBUG_LOG ) && '' !== WP_DEBUG_LOG ) {
+            return WP_DEBUG_LOG;
+        }
+
+        $ini = ini_get( 'error_log' );
+        return is_string( $ini ) ? $ini : '';
     }
 
     /**

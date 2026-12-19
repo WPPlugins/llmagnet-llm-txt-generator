@@ -1,75 +1,25 @@
 import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { Dashboard } from './components/dashboard'
+import { Overview } from './components/overview'
+import { OnboardingWizard } from './components/onboarding-wizard'
+import { trackLlmsTxtGenerated, trackOnboardingReopened } from './lib/mixpanel'
+import { initEntry, useBootstrap } from './hooks/use-bootstrap'
+import { __ } from './lib/i18n'
 import './index.css'
 
-declare global {
-  interface Window {
-    llmagnetDashboardData: {
-      ajaxUrl: string;
-      nonce: string;
-      rootPath: string;
-      isWritable: boolean;
-      lastGenerated: string | null;
-      llmsTxtExists: boolean;
-      llmsTxtUrl: string;
-      llmsTxtSize?: string;
-      postsCount: number;
-      markdownCount: number;
-      settings: {
-        post_types: string[];
-        full_content: boolean;
-        days_to_include: number;
-        delete_on_uninstall: boolean;
-        llm_response_images?: Array<{
-          id: number;
-          position: 'before' | 'after';
-        }>;
-        // Keep old fields for backward compatibility
-        llm_response_image_id?: number;
-        llm_response_image_position?: 'before' | 'after';
-      };
-      postTypes: Array<{
-        name: string;
-        label: string;
-      }>;
-      isPremium: boolean;
-      imageData?: {
-        id: number;
-        url: string;
-        preview_url: string;
-        width?: number;
-        height?: number;
-      } | null;
-      pluginVersion: string;
-      wordpressVersion: string;
-      pluginUrl: string;
-    };
-  }
-}
+// Init Mixpanel before React mount
+initEntry('llmagnetDashboardData', 'Dashboard');
 
-function DashboardApp() {
-  const [isLoading, setIsLoading] = React.useState(true);
-  const [error, setError] = React.useState<string | null>(null);
-  const [data, setData] = React.useState<typeof window.llmagnetDashboardData | null>(null);
-
-  React.useEffect(() => {
-    try {
-      if (window.llmagnetDashboardData) {
-        setData(window.llmagnetDashboardData);
-      } else {
-        setError('Dashboard data not found.');
-      }
-    } catch (err) {
-      console.error('Error loading dashboard data:', err);
-      setError('Error loading dashboard data.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+export function DashboardApp() {
+  const { data, setData } = useBootstrap('llmagnetDashboardData');
+  const initOb = data?.onboarding;
+  const [showOnboarding, setShowOnboarding] = React.useState(
+    () => !!(initOb && !initOb.completed && (!initOb.dismissed || Object.values(initOb.steps).some(Boolean))),
+  );
+  const [onboardingDismissed, setOnboardingDismissed] = React.useState(() => initOb?.dismissed ?? false);
+  const [onboardingCompleted, setOnboardingCompleted] = React.useState(() => initOb?.completed ?? false);
 
   const handleGenerateNow = async () => {
-    if (!data) return { success: false, message: 'No data available' };
+    if (!data) return { success: false, message: __('No data available', 'llmagnet-llm-txt-generator') };
 
     try {
       const formData = new FormData();
@@ -83,125 +33,77 @@ function DashboardApp() {
       });
 
       const result = await response.json();
+      trackLlmsTxtGenerated(result.success, 'dashboard', result.data?.message);
 
       return {
         success: result.success,
-        message: result.data?.message || 'Unknown error',
+        message: result.data?.message || __('Unknown error', 'llmagnet-llm-txt-generator'),
         timestamp: result.data?.timestamp,
       };
     } catch (error) {
       console.error('Error generating LLMS.txt:', error);
+      trackLlmsTxtGenerated(false, 'dashboard', 'Network error');
       return {
         success: false,
-        message: 'Error generating LLMS.txt. Please check server permissions.',
+        message: __('Error generating LLMS.txt. Please check server permissions.', 'llmagnet-llm-txt-generator'),
       };
     }
   };
 
-  const handleImagesChange = async (images: Array<{ id: number; position: 'before' | 'after' }>) => {
-    if (!data) return;
-
-    // Update local state immediately
-    setData(prev => prev ? {
-      ...prev,
-      settings: {
-        ...prev.settings,
-        llm_response_images: images
-      }
-    } : null);
-
-    // Save to server
+  const handleReopenOnboarding = async () => {
+    trackOnboardingReopened();
     try {
-      const newSettings = {
-        ...data.settings,
-        llm_response_images: images
-      };
-
-      const formData = new FormData();
-      formData.append('action', 'llmagnet_ai_seo_save_settings');
-      formData.append('nonce', data.nonce);
-      formData.append('settings', JSON.stringify(newSettings));
-
-      const response = await fetch(data.ajaxUrl, {
-        method: 'POST',
-        body: formData,
+      const apiRoot = window.wpApiSettings?.root || '/wp-json/';
+      const nonce = window.wpApiSettings?.nonce || '';
+      const res = await fetch(`${apiRoot}llm-analytics/v1/onboarding/status`, {
+        headers: { 'X-WP-Nonce': nonce },
         credentials: 'same-origin',
       });
-
-      const result = await response.json();
-      
-      if (!result.success) {
-        console.error('Failed to save images setting:', result.data?.message);
+      const json = await res.json();
+      if (json.steps && data?.onboarding) {
+        setData(prev => {
+          if (!prev?.onboarding) return prev;
+          return { ...prev, onboarding: { ...prev.onboarding, steps: json.steps } };
+        });
       }
-    } catch (error) {
-      console.error('Error saving images setting:', error);
+    } catch (e) {
+      console.error('Error fetching onboarding status:', e);
     }
+    setShowOnboarding(true);
   };
 
-  const handleSettingsChange = async (settings: any) => {
-    if (!data) return;
-
-    // Update local state immediately
-    setData(prev => prev ? {
-      ...prev,
-      settings: {
-        ...prev.settings,
-        ...settings
-      }
-    } : null);
-
-    // Save to server
-    try {
-      const newSettings = {
-        ...data.settings,
-        ...settings
-      };
-
-      const formData = new FormData();
-      formData.append('action', 'llmagnet_ai_seo_save_settings');
-      formData.append('nonce', data.nonce);
-      formData.append('settings', JSON.stringify(newSettings));
-
-      const response = await fetch(data.ajaxUrl, {
-        method: 'POST',
-        body: formData,
-        credentials: 'same-origin',
-      });
-
-      const result = await response.json();
-      
-      if (!result.success) {
-        console.error('Failed to save settings:', result.data?.message);
-      }
-    } catch (error) {
-      console.error('Error saving settings:', error);
-    }
-  };
-
-  if (isLoading) {
-    return <div className="p-4">Loading dashboard...</div>;
-  }
-
-  if (error || !data) {
-    return <div className="p-4 text-red-600">{error || 'Unknown error'}</div>;
+  if (!data) {
+    return <div className="p-4 text-red-600">{__('Dashboard data not found.', 'llmagnet-llm-txt-generator')}</div>;
   }
 
   return (
     <div className="llms-txt-react-app">
       <div className="wrap">
-        <Dashboard 
+        <Overview 
           data={data}
           onGenerateNow={handleGenerateNow}
-          onImagesChange={handleImagesChange}
-          onSettingsChange={handleSettingsChange}
+          onboardingDismissed={onboardingDismissed && !onboardingCompleted}
+          onboardingSteps={data.onboarding?.steps}
+          onReopenOnboarding={handleReopenOnboarding}
         />
       </div>
+      {showOnboarding && data.onboarding && (
+        <OnboardingWizard
+          data={data.onboarding}
+          userDisplayName={data.onboardingUserDisplayName ?? ''}
+          onGenerateNow={handleGenerateNow}
+          onDismiss={() => {
+            setShowOnboarding(false);
+            setOnboardingDismissed(true);
+          }}
+          onComplete={() => {
+            setShowOnboarding(false);
+            setOnboardingCompleted(true);
+            setOnboardingDismissed(false);
+          }}
+        />
+      )}
     </div>
   );
 }
 
-const container = document.getElementById('llms-txt-dashboard-app');
-if (container) {
-  const root = ReactDOM.createRoot(container);
-  root.render(<DashboardApp />);
-}

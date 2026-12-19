@@ -121,9 +121,9 @@ class MCP {
 			// strict-client connections via {@see MCP_OAuth}). Opt-in by default.
 			'oauth_enabled'    => false,
 			// Public base URL override (scheme://host) for OAuth discovery. Used
-			// when the site is reached through a tunnel / reverse proxy whose
-			// host differs from home_url() (e.g. ngrok during local testing).
-			// Empty = derive from the request / home_url automatically.
+			// when the site is reached through a reverse proxy whose host
+			// differs from home_url(). Empty = derive from the request /
+			// home_url automatically.
 			'oauth_base_url'   => '',
 		];
 		$stored = get_option( self::SETTINGS_OPTION, [] );
@@ -156,6 +156,7 @@ class MCP {
 		register_rest_route( 'llmagnet/mcp', '/v1', [
 			'methods'             => [ 'POST', 'GET', 'DELETE' ],
 			'callback'            => [ $this, 'handle_request' ],
+			// Public so clients can probe GET/DELETE (405) and so anonymous modes reach the handler. Bearer tokens, application passwords, and the per-IP rate limit are enforced in handle_request().
 			'permission_callback' => '__return_true',
 		] );
 	}
@@ -514,8 +515,14 @@ class MCP {
 	 * @return string
 	 */
 	private function client_ip() {
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		return is_string( $ip ) ? $ip : '';
+		$ip = '';
+		if ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
+			$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+		}
+		if ( ! is_string( $ip ) || false === filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return '';
+		}
+		return $ip;
 	}
 
 	// ── Protocol version negotiation (A1) ─────────────────────────────────────
@@ -610,7 +617,7 @@ class MCP {
 						'websiteUrl' => 'https://llmagnet.com',
 						'icons'      => [
 							[
-								'src'      => 'https://llmagnet.com/wp-content/uploads/2026/01/log.png',
+								'src'      => LLMAGNET_AISEO_PLUGIN_URL . 'assets/react-build/assets/llmmagnetlogo.svg',
 								'mimeType' => 'image/png',
 								'sizes'    => [ 'any' ],
 							],

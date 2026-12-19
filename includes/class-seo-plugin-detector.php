@@ -8,7 +8,7 @@
  * (agent-readiness-spec Phase 0.4).
  *
  * Capabilities: titles, meta_description, canonical, open_graph, sitemap,
- * robots_txt, breadcrumb_schema, indexnow.
+ * robots_txt, breadcrumb_schema, indexnow, llms_txt.
  *
  * Consumed by:
  * - Agent-Ready audit (F1): mark checks "handled by {plugin}" instead of fail.
@@ -54,6 +54,7 @@ class Seo_Plugin_Detector {
         'breadcrumb_schema',
         'json_ld',
         'indexnow',
+        'llms_txt',
     ];
 
     /**
@@ -176,6 +177,7 @@ class Seo_Plugin_Detector {
                 'breadcrumb_schema' => true,
                 'json_ld'           => true,
                 'indexnow'          => defined( 'WPSEO_PREMIUM_VERSION' ),
+                'llms_txt'          => self::yoast_llms_txt_enabled(),
             ],
             'rankmath' => [
                 'titles'            => true,
@@ -187,6 +189,7 @@ class Seo_Plugin_Detector {
                 'breadcrumb_schema' => true,
                 'json_ld'           => true,
                 'indexnow'          => self::rankmath_instant_indexing_active(),
+                'llms_txt'          => self::rankmath_llms_txt_enabled(),
             ],
             'aioseo' => [
                 'titles'            => true,
@@ -198,6 +201,7 @@ class Seo_Plugin_Detector {
                 'breadcrumb_schema' => true,
                 'json_ld'           => true,
                 'indexnow'          => class_exists( '\AIOSEO\Plugin\Addons\IndexNow\IndexNow' ) || function_exists( 'aioseo_index_now' ),
+                'llms_txt'          => self::aioseo_llms_txt_enabled(),
             ],
             'seopress' => [
                 'titles'            => true,
@@ -209,6 +213,7 @@ class Seo_Plugin_Detector {
                 'breadcrumb_schema' => defined( 'SEOPRESS_PRO_VERSION' ),
                 'json_ld'           => true,
                 'indexnow'          => false,
+                'llms_txt'          => self::seopress_llms_txt_enabled(),
             ],
             'tsf' => [
                 'titles'            => true,
@@ -220,6 +225,7 @@ class Seo_Plugin_Detector {
                 'breadcrumb_schema' => false,
                 'json_ld'           => true,
                 'indexnow'          => false,
+                'llms_txt'          => false,
             ],
         ];
 
@@ -360,6 +366,277 @@ class Seo_Plugin_Detector {
     }
 
     /**
+     * Whether another plugin owns /llms.txt output
+     *
+     * True when a detected SEO plugin has its own llms.txt feature ENABLED
+     * (not merely available): SEOPress PRO (virtual, rewrite-based), Yoast
+     * (physical file, opt-in toggle), Rank Math (virtual, module), or AIOSEO
+     * (physical file, on by default). When owned, LLMagnet must neither write
+     * physical llms.txt / llms-full.txt files (they shadow virtual
+     * implementations at the web-server level) nor serve its own virtual
+     * fallback (it would intercept the request before the owner can).
+     *
+     * @return bool
+     */
+    public static function owns_llms_txt(): bool {
+        return false !== self::owns( 'llms_txt' );
+    }
+
+    /**
+     * Human-readable label of the plugin owning llms.txt output
+     *
+     * @return string|null
+     */
+    public static function get_llms_txt_owner_label(): ?string {
+        return self::get_owner_label( 'llms_txt' );
+    }
+
+    /**
+     * Whether a post should be excluded from LLMagnet exports because an
+     * active SEO plugin marks it noindex (Yoast, Rank Math, AIOSEO, SEOPress,
+     * The SEO Framework). Mirrors each plugin's per-post robots setting and,
+     * when unset, the post-type default for that plugin.
+     *
+     * Filterable via `llmagnet_is_post_noindex`.
+     *
+     * @param int          $post_id Post ID.
+     * @param \WP_Post|null $post    Optional post object (avoids a lookup).
+     * @return bool True when the post must not appear in llms.txt / llms-full /
+     *              llms-docs or MCP markdown tools.
+     */
+    public static function is_post_noindex( int $post_id, $post = null ): bool {
+        if ( $post_id <= 0 ) {
+            return true;
+        }
+
+        if ( ! $post instanceof \WP_Post ) {
+            $post = get_post( $post_id );
+        }
+        if ( ! $post instanceof \WP_Post ) {
+            return true;
+        }
+
+        // Site-wide "discourage search engines" — treat as noindex for exports.
+        if ( '0' === (string) get_option( 'blog_public' ) ) {
+            return true;
+        }
+
+        $noindex = false;
+
+        foreach ( array_keys( self::get_active() ) as $slug ) {
+            if ( self::plugin_marks_post_noindex( $slug, $post_id, $post ) ) {
+                $noindex = true;
+                break;
+            }
+        }
+
+        /**
+         * Filter whether a post is treated as noindex for LLMagnet exports.
+         *
+         * @param bool     $noindex Whether the post is noindex.
+         * @param int      $post_id Post ID.
+         * @param \WP_Post $post    Post object.
+         */
+        return (bool) apply_filters( 'llmagnet_is_post_noindex', $noindex, $post_id, $post );
+    }
+
+    /**
+     * Per-plugin noindex check for one post.
+     *
+     * @param string   $slug    Plugin slug from self::$plugins.
+     * @param int      $post_id Post ID.
+     * @param \WP_Post $post    Post object.
+     * @return bool
+     */
+    private static function plugin_marks_post_noindex( string $slug, int $post_id, \WP_Post $post ): bool {
+        switch ( $slug ) {
+            case 'yoast':
+                return self::yoast_post_is_noindex( $post_id, $post );
+            case 'rankmath':
+                return self::rankmath_post_is_noindex( $post_id, $post );
+            case 'aioseo':
+                return self::aioseo_post_is_noindex( $post_id, $post );
+            case 'seopress':
+                return self::seopress_post_is_noindex( $post_id, $post );
+            case 'tsf':
+                return self::tsf_post_is_noindex( $post_id, $post );
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * Yoast SEO noindex for a post (explicit meta, then post-type default).
+     *
+     * @param int      $post_id Post ID.
+     * @param \WP_Post $post    Post object.
+     * @return bool
+     */
+    private static function yoast_post_is_noindex( int $post_id, \WP_Post $post ): bool {
+        if ( ! self::detect( 'yoast' ) ) {
+            return false;
+        }
+
+        if ( class_exists( 'WPSEO_Meta' ) && method_exists( 'WPSEO_Meta', 'get_value' ) ) {
+            $explicit = \WPSEO_Meta::get_value( 'meta-robots-noindex', $post_id );
+            if ( '1' === (string) $explicit ) {
+                return true;
+            }
+            if ( '2' === (string) $explicit ) {
+                return false;
+            }
+        } else {
+            $explicit = get_post_meta( $post_id, '_yoast_wpseo_meta-robots-noindex', true );
+            if ( '1' === (string) $explicit ) {
+                return true;
+            }
+            if ( '2' === (string) $explicit ) {
+                return false;
+            }
+        }
+
+        if ( class_exists( 'WPSEO_Options' ) && method_exists( 'WPSEO_Options', 'get' ) ) {
+            return (bool) \WPSEO_Options::get( 'noindex-' . $post->post_type, false );
+        }
+
+        return false;
+    }
+
+    /**
+     * Rank Math noindex for a post.
+     *
+     * @param int      $post_id Post ID.
+     * @param \WP_Post $post    Post object.
+     * @return bool
+     */
+    private static function rankmath_post_is_noindex( int $post_id, \WP_Post $post ): bool {
+        if ( ! self::detect( 'rankmath' ) ) {
+            return false;
+        }
+
+        $robots = get_post_meta( $post_id, 'rank_math_robots', true );
+        if ( is_array( $robots ) && in_array( 'noindex', $robots, true ) ) {
+            return true;
+        }
+        if ( is_string( $robots ) && false !== stripos( $robots, 'noindex' ) ) {
+            return true;
+        }
+
+        if ( class_exists( '\RankMath\Helper' ) && method_exists( '\RankMath\Helper', 'get_post_meta' ) ) {
+            $robots = \RankMath\Helper::get_post_meta( 'robots', $post_id );
+            if ( is_array( $robots ) && in_array( 'noindex', $robots, true ) ) {
+                return true;
+            }
+        }
+
+        if ( class_exists( '\RankMath\Helper' ) && method_exists( '\RankMath\Helper', 'get_settings' ) ) {
+            $key = 'titles.pt_' . $post->post_type . '_robots';
+            $default = \RankMath\Helper::get_settings( $key );
+            if ( is_array( $default ) && in_array( 'noindex', $default, true ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * All in One SEO noindex for a post.
+     *
+     * @param int      $post_id Post ID.
+     * @param \WP_Post $post    Post object.
+     * @return bool
+     */
+    private static function aioseo_post_is_noindex( int $post_id, \WP_Post $post ): bool {
+        if ( ! self::detect( 'aioseo' ) ) {
+            return false;
+        }
+
+        if ( function_exists( 'aioseo' ) ) {
+            try {
+                $meta = aioseo()->meta->metaData->getMetaData( $post_id );
+                if ( is_object( $meta ) ) {
+                    if ( ! empty( $meta->robots_noindex ) ) {
+                        return true;
+                    }
+                    if ( isset( $meta->robots_noindex ) && false === $meta->robots_noindex ) {
+                        return false;
+                    }
+                }
+            } catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- fall through to meta/default.
+                // Options/meta API shape changed.
+            }
+        }
+
+        $explicit = get_post_meta( $post_id, '_aioseo_robots_noindex', true );
+        if ( '' !== $explicit && null !== $explicit ) {
+            return (bool) $explicit;
+        }
+
+        return false;
+    }
+
+    /**
+     * SEOPress noindex for a post (`_seopress_robots_index` = yes means noindex).
+     *
+     * @param int      $post_id Post ID.
+     * @param \WP_Post $post    Post object.
+     * @return bool
+     */
+    private static function seopress_post_is_noindex( int $post_id, \WP_Post $post ): bool {
+        if ( ! self::detect( 'seopress' ) ) {
+            return false;
+        }
+
+        $index = get_post_meta( $post_id, '_seopress_robots_index', true );
+        if ( 'yes' === $index ) {
+            return true;
+        }
+        if ( 'no' === $index ) {
+            return false;
+        }
+
+        $global = get_option( 'seopress_titles_option_name', [] );
+        if ( is_array( $global ) ) {
+            $key = 'seopress_robots_index_' . $post->post_type;
+            if ( ! empty( $global[ $key ] ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The SEO Framework noindex for a post.
+     *
+     * @param int      $post_id Post ID.
+     * @param \WP_Post $post    Post object.
+     * @return bool
+     */
+    private static function tsf_post_is_noindex( int $post_id, \WP_Post $post ): bool {
+        if ( ! self::detect( 'tsf' ) ) {
+            return false;
+        }
+
+        if ( function_exists( 'the_seo_framework' ) ) {
+            $tsf = the_seo_framework();
+            if ( is_object( $tsf ) && method_exists( $tsf, 'is_post_noindex' ) ) {
+                return (bool) $tsf->is_post_noindex( $post_id );
+            }
+        }
+
+        if ( function_exists( 'tsf' ) ) {
+            $tsf = tsf();
+            if ( is_object( $tsf ) && method_exists( $tsf, 'is_post_noindex' ) ) {
+                return (bool) $tsf->is_post_noindex( $post_id );
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Clear the cached detection result
      *
      * @return void
@@ -385,6 +662,97 @@ class Seo_Plugin_Detector {
             return (bool) \RankMath\Helper::is_module_active( 'instant-indexing' );
         }
 
+        return true;
+    }
+
+    /**
+     * Whether Yoast SEO's llms.txt feature is enabled
+     *
+     * Site Features → LLMS.txt toggle, stored as `enable_llms_txt` in the
+     * `wpseo` option. Off by default, so absence of the helper means off.
+     *
+     * @return bool
+     */
+    private static function yoast_llms_txt_enabled(): bool {
+        if ( ! self::detect( 'yoast' ) ) {
+            return false;
+        }
+
+        if ( class_exists( 'WPSEO_Options' ) && method_exists( 'WPSEO_Options', 'get' ) ) {
+            return (bool) \WPSEO_Options::get( 'enable_llms_txt', false );
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether Rank Math's "LLMS Txt" module is enabled
+     *
+     * Module slug `llms-txt` (Rank Math ≥ 1.0.245); serves /llms.txt
+     * virtually. Off by default, so absence of the helper means off.
+     *
+     * @return bool
+     */
+    private static function rankmath_llms_txt_enabled(): bool {
+        if ( ! self::detect( 'rankmath' ) ) {
+            return false;
+        }
+
+        if ( class_exists( '\RankMath\Helper' ) && method_exists( '\RankMath\Helper', 'is_module_active' ) ) {
+            return (bool) \RankMath\Helper::is_module_active( 'llms-txt' );
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether AIOSEO's llms.txt feature is enabled
+     *
+     * `aioseo()->options->sitemap->llms->enable` — ON by default, and AIOSEO
+     * writes a physical llms.txt into the web root. Falls back to true when
+     * the options object is unavailable (matches the plugin's default).
+     *
+     * @return bool
+     */
+    private static function aioseo_llms_txt_enabled(): bool {
+        if ( ! self::detect( 'aioseo' ) ) {
+            return false;
+        }
+
+        if ( function_exists( 'aioseo' ) ) {
+            try {
+                $options = aioseo()->options;
+                if ( is_object( $options ) && isset( $options->sitemap->llms->enable ) ) {
+                    return (bool) $options->sitemap->llms->enable;
+                }
+            } catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- fall through to the default.
+                // Options API shape changed — fall back to the plugin default.
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether SEOPress serves /llms.txt on this install
+     *
+     * Serving is a PRO feature (Agent Readiness, SEOPress ≥ 9.8), gated by
+     * the `toggle-llms` key of the `seopress_toggle` option — which SEOPress
+     * defaults to '1' (enabled). Free-only installs never serve llms.txt.
+     *
+     * @return bool
+     */
+    private static function seopress_llms_txt_enabled(): bool {
+        if ( ! defined( 'SEOPRESS_PRO_VERSION' ) ) {
+            return false;
+        }
+
+        $toggles = get_option( 'seopress_toggle', [] );
+        if ( is_array( $toggles ) && array_key_exists( 'toggle-llms', $toggles ) ) {
+            return ! empty( $toggles['toggle-llms'] );
+        }
+
+        // Key absent: SEOPress treats the toggle as enabled by default.
         return true;
     }
 }

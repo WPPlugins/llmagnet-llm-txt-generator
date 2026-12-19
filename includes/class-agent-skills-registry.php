@@ -3,11 +3,15 @@
  * Public agent-skills registry (agent-readiness-spec §4.2)
  *
  * Single source of truth for the site's PUBLIC, no-auth agent skills,
- * consumed by three surfaces so they can never disagree:
+ * consumed by several surfaces so they can never disagree:
  *
  * 1. WebMCP tools (`navigator.modelContext`, Feature 4 — Phase E)
  * 2. `/.well-known/agent-card.json` skills (Feature 3.1)
- * 3. `/.well-known/agent-skills` index (Feature 3.2)
+ * 3. `/.well-known/agent-skills/index.json` — the Agent Skills discovery
+ *    index (Cloudflare RFC draft v0.2.0), plus the `skill-md` artifact it
+ *    points at. The index carries a SHA-256 digest of the artifact, which
+ *    clients are required to verify; both are computed from
+ *    {@see Agent_Skills_Registry::get_skill_md_content()} so they cannot drift.
  *
  * This registry is intentionally SEPARATE from MCP_Tools (dependency D7):
  * MCP_Tools is the authed JSON-RPC server surface; this registry describes
@@ -54,6 +58,33 @@ class Agent_Skills_Registry {
      * REST namespace + prefix for the public, no-auth routes (Phase E3-5).
      */
     const PUBLIC_REST_BASE = 'llm-analytics/v1/public';
+
+    /**
+     * Index schema URI for Agent Skills discovery v0.2.0.
+     *
+     * Clients match this as an opaque identifier to decide how to parse the
+     * index, and are told to refuse indexes whose `$schema` they do not
+     * recognise — so it must be exact.
+     *
+     * @see https://github.com/cloudflare/agent-skills-discovery-rfc
+     */
+    const DISCOVERY_SCHEMA = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
+
+    /**
+     * Name of the bundled skill-md artifact.
+     */
+    const SKILL_MD_NAME = 'fetch-content-as-markdown';
+
+    /**
+     * Root-relative path of the discovery index.
+     */
+    const DISCOVERY_INDEX_PATH = '.well-known/agent-skills/index.json';
+
+    /**
+     * Root-relative path the bare directory is also served at, so a client (or
+     * a human) hitting the directory rather than the index still gets it.
+     */
+    const DISCOVERY_ALIAS_PATH = '.well-known/agent-skills';
 
     /**
      * Cached, filtered skills.
@@ -189,36 +220,183 @@ class Agent_Skills_Registry {
             'auth'         => 'none',
         ];
 
-        // Commerce skill — WooCommerce active + Plus/Enterprise plan only
-        // (spec §4.3 / Freemius gating table).
-        if ( self::is_woo_active() && self::has_commerce_plan() ) {
-            $skills['search_products'] = [
-                'id'           => 'search_products',
-                'title'        => __( 'Search Products', 'llmagnet-llm-txt-generator' ),
-                'description'  => 'Search this store\'s published products by keyword. Pass the search terms in "q". Returns title, price, stock status, and URL for each match. Only published, publicly visible products are searched.',
-                'input_schema' => [
-                    'type'                 => 'object',
-                    'properties'           => [
-                        'q' => [
-                            'type'        => 'string',
-                            'description' => 'Product search keywords.',
-                        ],
-                    ],
-                    'required'             => [ 'q' ],
-                    'additionalProperties' => false,
-                ],
-                'surfaces'     => [ 'webmcp' => true, 'card' => true ],
-                'endpoint'     => $this->endpoint( 'GET', 'products' ),
-                'auth'         => 'none',
+        return $skills;
+    }
+
+    // ── Agent Skills discovery (skill-md artifacts) ────────────────────────────
+
+    /**
+     * Root-relative path of the bundled SKILL.md artifact
+     *
+     * The RFC's convention for a `skill-md` entry is
+     * `/.well-known/agent-skills/{name}/SKILL.md`.
+     *
+     * @return string
+     */
+    public static function get_skill_md_path(): string {
+        return '.well-known/agent-skills/' . self::SKILL_MD_NAME . '/SKILL.md';
+    }
+
+    /**
+     * Absolute URL of the bundled SKILL.md artifact
+     *
+     * @return string
+     */
+    public static function get_skill_md_url(): string {
+        return home_url( '/' . self::get_skill_md_path() );
+    }
+
+    /**
+     * The markdown-access endpoints this site currently serves
+     *
+     * Each entry is only listed when the endpoint behind it actually resolves.
+     * A skill that documents an endpoint the agent then gets a 404 from is
+     * worse than a skill that stays quiet about it.
+     *
+     * @return array<int, array{label: string, line: string}>
+     */
+    private function get_documented_endpoints(): array {
+        $home     = trailingslashit( home_url( '/' ) );
+        $sections = [];
+
+        if ( class_exists( __NAMESPACE__ . '\\Llms_Txt_Endpoints' ) && Llms_Txt_Endpoints::llms_txt_available() ) {
+            $sections[] = [
+                'label' => 'llms.txt',
+                'line'  => "- `{$home}llms.txt` — a curated index of this site's most important pages, one line per entry with a short description. Start here to see what exists.",
             ];
         }
 
-        // NOTE: `add_to_cart` (spec §4.3, write action, default OFF) is a
-        // client-side WebMCP tool calling Woo's own Store API — it ships with
-        // the WebMCP loader in Phase E (E3-7), not from this registry's
-        // public-read defaults.
+        if ( class_exists( __NAMESPACE__ . '\\Llms_Txt_Endpoints' ) && Llms_Txt_Endpoints::llms_full_txt_available() ) {
+            $sections[] = [
+                'label' => 'llms-full.txt',
+                'line'  => "- `{$home}llms-full.txt` — every published post and page concatenated into one plain-text file, entries separated by `---`. Use this when you want the whole corpus in a single fetch.",
+            ];
+        }
 
-        return $skills;
+        if ( class_exists( __NAMESPACE__ . '\\Markdown_Endpoints' ) && Markdown_Endpoints::is_enabled() ) {
+            $sections[] = [
+                'label' => 'per-page .md URLs',
+                'line'  => "- `<page-url>.md` — the Markdown source of any single published page, at its normal URL with `.md` appended (e.g. `{$home}about.md`). Prefer this over fetching and stripping the HTML version of a specific page.",
+            ];
+        }
+
+        return $sections;
+    }
+
+    /**
+     * The bundled SKILL.md body
+     *
+     * Single source of truth: the digest published in the index is the hash of
+     * this exact string, so the served artifact and its advertised digest can
+     * never drift apart.
+     *
+     * @return string
+     */
+    public function get_skill_md_content(): string {
+        $site_name  = html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+        $skill_name = self::SKILL_MD_NAME;
+        $endpoints  = $this->get_documented_endpoints();
+
+        if ( [] === $endpoints ) {
+            return '';
+        }
+
+        $bullets = implode( "\n", array_column( $endpoints, 'line' ) );
+
+        $body  = "---\n";
+        $body .= "name: {$skill_name}\n";
+        $body .= 'description: Use this when you need content from ' . $site_name
+            . " as clean Markdown instead of parsing HTML — to summarise a page, answer a question about the site, or index it. Documents the machine-readable content endpoints this site exposes. No authentication required.\n";
+        $body .= "---\n\n";
+        $body .= "# Reading {$site_name} as Markdown\n\n";
+        $body .= "This site publishes its content as Markdown alongside every normal HTML page. The Markdown is generated from the same source and refreshed when a page is saved, so it is never staler than the page itself.\n\n";
+        $body .= "## Endpoints\n\n";
+        $body .= $bullets . "\n\n";
+        $body .= "## Notes\n\n";
+        $body .= "- All of these are plain unauthenticated `GET` requests, served as `text/plain` or `text/markdown`.\n";
+        $body .= "- Only published, public content appears. Drafts, private posts and password-protected pages are never exposed, and individual pages can be excluded by the site owner.\n";
+        $body .= "- Start from the index rather than guessing URLs: it tells you what exists before you fetch anything.\n";
+
+        return $body;
+    }
+
+    /**
+     * SHA-256 digest of the bundled SKILL.md, in the RFC's `sha256:{hex}` form
+     *
+     * Clients are required to verify a downloaded artifact against this, and
+     * may use it to skip re-downloading unchanged skills.
+     *
+     * @return string
+     */
+    public function get_skill_md_digest(): string {
+        return 'sha256:' . hash( 'sha256', $this->get_skill_md_content() );
+    }
+
+    /**
+     * The Agent Skills discovery index (RFC draft v0.2.0)
+     *
+     * Returns null when there is nothing to advertise — no content endpoint is
+     * live, so an index would describe a skill that cannot be used.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function get_discovery_index(): ?array {
+        $skill_md = $this->get_skill_md_content();
+        if ( '' === $skill_md ) {
+            return null;
+        }
+
+        $labels      = array_column( $this->get_documented_endpoints(), 'label' );
+        $description = 'Fetch this site\'s content as Markdown via ' . $this->human_join( $labels ) . '.';
+
+        $index = [
+            '$schema' => self::DISCOVERY_SCHEMA,
+            'skills'  => [
+                [
+                    'name'        => self::SKILL_MD_NAME,
+                    'description' => $description,
+                    'type'        => 'skill-md',
+                    'url'         => self::get_skill_md_url(),
+                    'digest'      => $this->get_skill_md_digest(),
+                ],
+            ],
+        ];
+
+        /**
+         * Filter the Agent Skills discovery index before it is served.
+         *
+         * Added entries must follow the v0.2.0 entry shape (name, description,
+         * type, url, digest) — clients reject artifacts whose digest does not
+         * match the bytes they downloaded.
+         *
+         * @param array                 $index    Discovery index.
+         * @param Agent_Skills_Registry $registry Registry instance.
+         */
+        $index = apply_filters( 'llmagnet_agent_skills_discovery_index', $index, $this );
+
+        return is_array( $index ) ? $index : null;
+    }
+
+    /**
+     * Join a list as "a", "a and b", or "a, b, and c"
+     *
+     * @param array<int, string> $items Items.
+     * @return string
+     */
+    private function human_join( array $items ): string {
+        $items = array_values( array_filter( $items ) );
+        $count = count( $items );
+
+        if ( $count < 2 ) {
+            return implode( '', $items );
+        }
+        if ( 2 === $count ) {
+            return $items[0] . ' and ' . $items[1];
+        }
+
+        $last = array_pop( $items );
+
+        return implode( ', ', $items ) . ', and ' . $last;
     }
 
     /**
@@ -236,25 +414,5 @@ class Agent_Skills_Registry {
             'route'  => $route,
             'url'    => rest_url( $route ),
         ];
-    }
-
-    /**
-     * Whether WooCommerce is active
-     *
-     * @return bool
-     */
-    private static function is_woo_active(): bool {
-        return class_exists( 'WooCommerce', false ) || function_exists( 'wc_get_product' );
-    }
-
-    /**
-     * Whether the install is on a commerce-capable plan (Plus / Enterprise)
-     *
-     * Server-side gate, mirroring the pattern used by Schema_Jsonld.
-     *
-     * @return bool
-     */
-    private static function has_commerce_plan(): bool {
-        return Admin_WP_Helper::has_commerce_access();
     }
 }

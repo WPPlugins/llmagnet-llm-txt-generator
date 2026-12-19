@@ -1,7 +1,335 @@
+@import './styles/tooltip.css';
+@import './styles/overview-layout.css';
+@import './styles/llms-uiverse-switch.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
- 
+
+/* Scoped “preflight” for React roots only — global preflight is disabled in tailwind.config.js
+   so WordPress admin menus and layout are not stripped by our stylesheet. */
+#llms-admin-shell-root,
+#llms-dashboard-app,
+#llms-pages-app,
+#llms-products-app,
+#llms-bot-analytics-app,
+#llms-reports-app,
+#llms-content-settings-app,
+#llms-system-information-app,
+#llms-overview-app,
+#llms-analytics-app,
+.llms-txt-react-app,
+.llms-bot-analytics-react-app {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+#llms-admin-shell-root *,
+#llms-dashboard-app *,
+#llms-pages-app *,
+#llms-products-app *,
+#llms-bot-analytics-app *,
+#llms-reports-app *,
+#llms-content-settings-app *,
+#llms-system-information-app *,
+#llms-overview-app *,
+#llms-analytics-app *,
+.llms-txt-react-app *,
+.llms-bot-analytics-react-app * {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: #e5e7eb;
+}
+
+/* Bot Analytics summary table: row borders (Tailwind border-* is overridden by scoped preflight `* { border-width:0 }` above) */
+#llms-admin-shell-root table.llm-bot-summary-table thead tr,
+#llms-dashboard-app table.llm-bot-summary-table thead tr,
+#llms-overview-app table.llm-bot-summary-table thead tr,
+#llms-analytics-app table.llm-bot-summary-table thead tr,
+.llms-txt-react-app table.llm-bot-summary-table thead tr,
+.llms-bot-analytics-react-app table.llm-bot-summary-table thead tr {
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: #e5e7eb;
+}
+
+#llms-admin-shell-root table.llm-bot-summary-table tbody tr:not(:last-child),
+#llms-dashboard-app table.llm-bot-summary-table tbody tr:not(:last-child),
+#llms-overview-app table.llm-bot-summary-table tbody tr:not(:last-child),
+#llms-analytics-app table.llm-bot-summary-table tbody tr:not(:last-child),
+.llms-txt-react-app table.llm-bot-summary-table tbody tr:not(:last-child),
+.llms-bot-analytics-react-app table.llm-bot-summary-table tbody tr:not(:last-child) {
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: #e5e7eb;
+}
+
+/*
+ * Restore form control borders stripped by scoped preflight (* { border-width: 0 }).
+ * Unlayered preflight beats Tailwind utilities, so border-* classes on inputs alone
+ * do not show unless border-width is set here (or with !important in each component).
+ */
+#llms-admin-shell-root input[type="text"],
+#llms-admin-shell-root input[type="email"],
+#llms-admin-shell-root input[type="url"],
+#llms-admin-shell-root input[type="password"],
+#llms-admin-shell-root input[type="number"],
+#llms-admin-shell-root input[type="search"],
+#llms-admin-shell-root input[type="tel"],
+#llms-admin-shell-root input[type="date"],
+#llms-admin-shell-root input[type="datetime-local"],
+#llms-admin-shell-root input[type="time"],
+#llms-admin-shell-root input[type="month"],
+#llms-admin-shell-root input[type="week"],
+#llms-admin-shell-root input[type="checkbox"],
+#llms-admin-shell-root input[type="radio"],
+#llms-admin-shell-root textarea,
+#llms-admin-shell-root select,
+#llms-dashboard-app input[type="text"],
+#llms-dashboard-app input[type="email"],
+#llms-dashboard-app input[type="url"],
+#llms-dashboard-app input[type="password"],
+#llms-dashboard-app input[type="number"],
+#llms-dashboard-app input[type="search"],
+#llms-dashboard-app input[type="tel"],
+#llms-dashboard-app input[type="date"],
+#llms-dashboard-app input[type="datetime-local"],
+#llms-dashboard-app input[type="time"],
+#llms-dashboard-app input[type="month"],
+#llms-dashboard-app input[type="week"],
+#llms-dashboard-app input[type="checkbox"],
+#llms-dashboard-app input[type="radio"],
+#llms-dashboard-app textarea,
+#llms-dashboard-app select,
+#llms-pages-app input[type="text"],
+#llms-pages-app input[type="email"],
+#llms-pages-app input[type="url"],
+#llms-pages-app input[type="password"],
+#llms-pages-app input[type="number"],
+#llms-pages-app input[type="search"],
+#llms-pages-app input[type="tel"],
+#llms-pages-app input[type="date"],
+#llms-pages-app input[type="datetime-local"],
+#llms-pages-app input[type="time"],
+#llms-pages-app input[type="month"],
+#llms-pages-app input[type="week"],
+#llms-pages-app input[type="checkbox"],
+#llms-pages-app input[type="radio"],
+#llms-pages-app textarea,
+#llms-pages-app select,
+#llms-products-app input[type="text"],
+#llms-products-app input[type="email"],
+#llms-products-app input[type="url"],
+#llms-products-app input[type="password"],
+#llms-products-app input[type="number"],
+#llms-products-app input[type="search"],
+#llms-products-app input[type="tel"],
+#llms-products-app input[type="date"],
+#llms-products-app input[type="datetime-local"],
+#llms-products-app input[type="time"],
+#llms-products-app input[type="month"],
+#llms-products-app input[type="week"],
+#llms-products-app input[type="checkbox"],
+#llms-products-app input[type="radio"],
+#llms-products-app textarea,
+#llms-products-app select,
+#llms-bot-analytics-app input[type="text"],
+#llms-bot-analytics-app input[type="email"],
+#llms-bot-analytics-app input[type="url"],
+#llms-bot-analytics-app input[type="password"],
+#llms-bot-analytics-app input[type="number"],
+#llms-bot-analytics-app input[type="search"],
+#llms-bot-analytics-app input[type="tel"],
+#llms-bot-analytics-app input[type="date"],
+#llms-bot-analytics-app input[type="datetime-local"],
+#llms-bot-analytics-app input[type="time"],
+#llms-bot-analytics-app input[type="month"],
+#llms-bot-analytics-app input[type="week"],
+#llms-bot-analytics-app input[type="checkbox"],
+#llms-bot-analytics-app input[type="radio"],
+#llms-bot-analytics-app textarea,
+#llms-bot-analytics-app select,
+#llms-reports-app input[type="text"],
+#llms-reports-app input[type="email"],
+#llms-reports-app input[type="url"],
+#llms-reports-app input[type="password"],
+#llms-reports-app input[type="number"],
+#llms-reports-app input[type="search"],
+#llms-reports-app input[type="tel"],
+#llms-reports-app input[type="date"],
+#llms-reports-app input[type="datetime-local"],
+#llms-reports-app input[type="time"],
+#llms-reports-app input[type="month"],
+#llms-reports-app input[type="week"],
+#llms-reports-app input[type="checkbox"],
+#llms-reports-app input[type="radio"],
+#llms-reports-app textarea,
+#llms-reports-app select,
+#llms-content-settings-app input[type="text"],
+#llms-content-settings-app input[type="email"],
+#llms-content-settings-app input[type="url"],
+#llms-content-settings-app input[type="password"],
+#llms-content-settings-app input[type="number"],
+#llms-content-settings-app input[type="search"],
+#llms-content-settings-app input[type="tel"],
+#llms-content-settings-app input[type="date"],
+#llms-content-settings-app input[type="datetime-local"],
+#llms-content-settings-app input[type="time"],
+#llms-content-settings-app input[type="month"],
+#llms-content-settings-app input[type="week"],
+#llms-content-settings-app input[type="checkbox"],
+#llms-content-settings-app input[type="radio"],
+#llms-content-settings-app textarea,
+#llms-content-settings-app select,
+#llms-system-information-app input[type="text"],
+#llms-system-information-app input[type="email"],
+#llms-system-information-app input[type="url"],
+#llms-system-information-app input[type="password"],
+#llms-system-information-app input[type="number"],
+#llms-system-information-app input[type="search"],
+#llms-system-information-app input[type="tel"],
+#llms-system-information-app input[type="date"],
+#llms-system-information-app input[type="datetime-local"],
+#llms-system-information-app input[type="time"],
+#llms-system-information-app input[type="month"],
+#llms-system-information-app input[type="week"],
+#llms-system-information-app input[type="checkbox"],
+#llms-system-information-app input[type="radio"],
+#llms-system-information-app textarea,
+#llms-system-information-app select,
+#llms-overview-app input[type="text"],
+#llms-overview-app input[type="email"],
+#llms-overview-app input[type="url"],
+#llms-overview-app input[type="password"],
+#llms-overview-app input[type="number"],
+#llms-overview-app input[type="search"],
+#llms-overview-app input[type="tel"],
+#llms-overview-app input[type="date"],
+#llms-overview-app input[type="datetime-local"],
+#llms-overview-app input[type="time"],
+#llms-overview-app input[type="month"],
+#llms-overview-app input[type="week"],
+#llms-overview-app input[type="checkbox"],
+#llms-overview-app input[type="radio"],
+#llms-overview-app textarea,
+#llms-overview-app select,
+#llms-analytics-app input[type="text"],
+#llms-analytics-app input[type="email"],
+#llms-analytics-app input[type="url"],
+#llms-analytics-app input[type="password"],
+#llms-analytics-app input[type="number"],
+#llms-analytics-app input[type="search"],
+#llms-analytics-app input[type="tel"],
+#llms-analytics-app input[type="date"],
+#llms-analytics-app input[type="datetime-local"],
+#llms-analytics-app input[type="time"],
+#llms-analytics-app input[type="month"],
+#llms-analytics-app input[type="week"],
+#llms-analytics-app input[type="checkbox"],
+#llms-analytics-app input[type="radio"],
+#llms-analytics-app textarea,
+#llms-analytics-app select,
+.llms-txt-react-app input[type="text"],
+.llms-txt-react-app input[type="email"],
+.llms-txt-react-app input[type="url"],
+.llms-txt-react-app input[type="password"],
+.llms-txt-react-app input[type="number"],
+.llms-txt-react-app input[type="search"],
+.llms-txt-react-app input[type="tel"],
+.llms-txt-react-app input[type="date"],
+.llms-txt-react-app input[type="datetime-local"],
+.llms-txt-react-app input[type="time"],
+.llms-txt-react-app input[type="month"],
+.llms-txt-react-app input[type="week"],
+.llms-txt-react-app input[type="checkbox"],
+.llms-txt-react-app input[type="radio"],
+.llms-txt-react-app textarea,
+.llms-txt-react-app select,
+.llms-bot-analytics-react-app input[type="text"],
+.llms-bot-analytics-react-app input[type="email"],
+.llms-bot-analytics-react-app input[type="url"],
+.llms-bot-analytics-react-app input[type="password"],
+.llms-bot-analytics-react-app input[type="number"],
+.llms-bot-analytics-react-app input[type="search"],
+.llms-bot-analytics-react-app input[type="tel"],
+.llms-bot-analytics-react-app input[type="date"],
+.llms-bot-analytics-react-app input[type="datetime-local"],
+.llms-bot-analytics-react-app input[type="time"],
+.llms-bot-analytics-react-app input[type="month"],
+.llms-bot-analytics-react-app input[type="week"],
+.llms-bot-analytics-react-app input[type="checkbox"],
+.llms-bot-analytics-react-app input[type="radio"],
+.llms-bot-analytics-react-app textarea,
+.llms-bot-analytics-react-app select {
+  border-width: 1px;
+  border-style: solid;
+  border-color: #d1d5db;
+  background-color: #fff;
+}
+
+/* Native radios/checkboxes — text-field border reset above breaks appearance and clicks. */
+#llms-admin-shell-root input[type="radio"],
+#llms-dashboard-app input[type="radio"],
+#llms-pages-app input[type="radio"],
+#llms-products-app input[type="radio"],
+#llms-bot-analytics-app input[type="radio"],
+#llms-reports-app input[type="radio"],
+#llms-content-settings-app input[type="radio"],
+#llms-system-information-app input[type="radio"],
+#llms-overview-app input[type="radio"],
+#llms-analytics-app input[type="radio"],
+.llms-txt-react-app input[type="radio"],
+.llms-bot-analytics-react-app input[type="radio"],
+.llms-mcp-react-app input[type="radio"],
+.llms-schema-jsonld-react-app input[type="radio"],
+.llms-agent-ready-react-app input[type="radio"],
+#llms-admin-shell-root input[type="checkbox"],
+#llms-dashboard-app input[type="checkbox"],
+#llms-pages-app input[type="checkbox"],
+#llms-products-app input[type="checkbox"],
+#llms-bot-analytics-app input[type="checkbox"],
+#llms-reports-app input[type="checkbox"],
+#llms-content-settings-app input[type="checkbox"],
+#llms-system-information-app input[type="checkbox"],
+#llms-overview-app input[type="checkbox"],
+#llms-analytics-app input[type="checkbox"],
+.llms-txt-react-app input[type="checkbox"],
+.llms-bot-analytics-react-app input[type="checkbox"],
+.llms-mcp-react-app input[type="checkbox"],
+.llms-schema-jsonld-react-app input[type="checkbox"],
+.llms-agent-ready-react-app input[type="checkbox"] {
+  appearance: auto;
+  -webkit-appearance: auto;
+  accent-color: #9333ea;
+  background-color: transparent;
+  border: none;
+  border-width: 0;
+  cursor: pointer;
+}
+
+#llms-admin-shell-root .llm-uiverse-switch input[type="checkbox"],
+#llms-dashboard-app .llm-uiverse-switch input[type="checkbox"],
+#llms-pages-app .llm-uiverse-switch input[type="checkbox"],
+#llms-products-app .llm-uiverse-switch input[type="checkbox"],
+#llms-bot-analytics-app .llm-uiverse-switch input[type="checkbox"],
+#llms-reports-app .llm-uiverse-switch input[type="checkbox"],
+#llms-content-settings-app .llm-uiverse-switch input[type="checkbox"],
+#llms-system-information-app .llm-uiverse-switch input[type="checkbox"],
+#llms-overview-app .llm-uiverse-switch input[type="checkbox"],
+#llms-analytics-app .llm-uiverse-switch input[type="checkbox"],
+.llms-txt-react-app .llm-uiverse-switch input[type="checkbox"],
+.llms-bot-analytics-react-app .llm-uiverse-switch input[type="checkbox"],
+.llms-mcp-react-app .llm-uiverse-switch input[type="checkbox"] {
+  border-width: 0;
+  background-color: transparent;
+}
+
+/* Keep sidebar/drawer scroll from chaining to the page behind */
+.llms-nav-sidebar-scroll,
+.llms-admin-shell-outlet {
+  overscroll-behavior: contain;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -13,8 +341,17 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
  
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
+    --brand-primary: #1B0C27;
+    --brand-primary-hover: #2D1245;
+    --brand-gradient-from: #9333ea;
+    --brand-gradient-to: #db2777;
+    --brand-gradient-from-hover: #7e22ce;
+    --brand-gradient-to-hover: #be185d;
+    --brand-ring: #9333ea;
+    --brand-accent: #7C3AED;
+
+    --primary: 277 53% 10%;
+    --primary-foreground: 0 0% 100%;
  
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -30,7 +367,7 @@
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --ring: 271 91% 65%;
  
     --radius: 0.5rem;
   }
@@ -67,23 +404,43 @@
 }
  
 @layer base {
-  * {
+  html:has(#llms-admin-shell-root) * {
     @apply border-border;
   }
-  body {
+  html:has(#llms-admin-shell-root) body {
     @apply bg-background text-foreground;
   }
 }
 
-/* WordPress Admin Specific Styles */
-.llms-txt-react-app {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-  color: #1d2327;
+/* WordPress Admin Specific Styles — scoped to LLMagnet admin shell pages only */
+html:has(#llms-admin-shell-root) #wpcontent {
+  padding-left: 0 !important;
+}
+html:has(#llms-admin-shell-root) #wpbody-content {
+  background-color: #f0f0f1 !important;
+  padding-bottom: 0 !important;
 }
 
-.llms-txt-react-app .wrap {
-  margin: 10px 20px 0 2px;
+/* Apply background color to WordPress admin content area when our plugin is active */
+.llms-txt-react-app,
+.llms-bot-analytics-react-app {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  color: #1d2327;
+  background-color: #F0F0F1;
+  min-height: 100vh;
+  padding: 20px;
 }
+
+/* Admin shell is 100vh-contained — page bundles scroll inside the outlet, not via WP */
+html:has(#llms-admin-shell-root) .llms-admin-shell-outlet .llms-txt-react-app,
+html:has(#llms-admin-shell-root) .llms-admin-shell-outlet .llms-bot-analytics-react-app,
+html:has(#llms-admin-shell-root) .llms-admin-shell-outlet [class*="llms-"][class*="-react-app"],
+html:has(#llms-admin-shell-root) .llms-admin-shell-outlet [class*="llms-"][class*="-app"] {
+  min-height: 0;
+  height: auto;
+  max-height: none;
+}
+
 
 /* Match WordPress admin styling */
 .llms-txt-react-app h1 {
@@ -93,4 +450,151 @@
   margin: 0;
   padding: 9px 0 4px;
   line-height: 1.3;
+}
+
+/* Side drawers — anchor to inline-end (right in LTR, left in RTL) */
+.llmagnet-side-drawer {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  animation: llmagnet-drawer-slide-in 0.3s ease-out;
+}
+
+/* Portaled drawers sit outside scoped preflight — strip WP admin button borders */
+.llmagnet-side-drawer button {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-color: transparent !important;
+  border-image: none !important;
+}
+
+@keyframes llmagnet-drawer-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+[dir="rtl"] .llmagnet-side-drawer {
+  animation-name: llmagnet-drawer-slide-in-rtl;
+}
+
+@keyframes llmagnet-drawer-slide-in-rtl {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Toast viewport — bottom-inline-end corner (mirrors in RTL) */
+.llmagnet-toast-viewport {
+  position: fixed;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  max-height: 100vh;
+  width: 100%;
+  flex-direction: column-reverse;
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .llmagnet-toast-viewport {
+    inset-block-end: 0;
+    inset-block-start: auto;
+    inset-inline-end: 0;
+    top: auto;
+    flex-direction: column;
+    max-width: 420px;
+  }
+}
+
+/* Toast slide animations — mirror direction in RTL */
+.llmagnet-toast-root[data-state="open"] {
+  animation: llmagnet-toast-slide-in 0.3s ease-out;
+}
+
+.llmagnet-toast-root[data-state="closed"] {
+  animation: llmagnet-toast-slide-out 0.3s ease-in;
+}
+
+@media (min-width: 640px) {
+  .llmagnet-toast-root[data-state="open"] {
+    animation: llmagnet-toast-slide-in-bottom 0.3s ease-out;
+  }
+
+  .llmagnet-toast-root[data-state="closed"] {
+    animation: llmagnet-toast-slide-out-end 0.3s ease-in;
+  }
+}
+
+@keyframes llmagnet-toast-slide-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes llmagnet-toast-slide-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes llmagnet-toast-slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes llmagnet-toast-slide-out-end {
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+[dir="rtl"] .llmagnet-toast-root[data-state="closed"] {
+  animation-name: llmagnet-toast-slide-out-rtl;
+}
+
+@media (min-width: 640px) {
+  [dir="rtl"] .llmagnet-toast-root[data-state="closed"] {
+    animation-name: llmagnet-toast-slide-out-end-rtl;
+  }
+}
+
+@keyframes llmagnet-toast-slide-out-rtl {
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes llmagnet-toast-slide-out-end-rtl {
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+/* Inline save/status notifications */
+.llmagnet-save-notice {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 50;
 } 

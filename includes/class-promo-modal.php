@@ -7,16 +7,15 @@
  * Modals may include `conditions`: outer array is OR (any group matches); each inner
  * array is AND (all conditions in the group). Types:
  *   - `plugin` — WP plugin active / not active.
- *   - `plan`   — current plan slug (trial | free | pro | plus | enterprise).
  *   - `date`   — current date within an (inclusive) start/end range.
  *
  * Each modal may also set `expiresAt` — after that date/time the modal is never returned
  * (inclusive through end of day when given as YYYY-MM-DD).
  *
  * Source resolution (same pattern as the news feed):
- *   1. `LLMAGNET_PROMO_MODAL_JSON_URL` constant or `llmagnet_promo_modal_json_url` filter.
- *   2. Default: llmagnet-wp-news on Vercel (`data/promo-modals.json`).
- *   3. Filter returning `''` falls back to the bundled sample: includes/data/promo-modals.sample.json.
+ *   1. `LLMAGNET_PROMO_MODAL_JSON_URL` constant in wp-config.php.
+ *   2. Default: llmagnet-wp-news (`data/promo-modals.json`).
+ *   3. Filter `llmagnet_promo_modal_json_url` returning `''` falls back to the bundled sample.
  *
  *   define( 'LLMAGNET_PROMO_MODAL_JSON_URL', 'https://example.com/promo-modals.json' ); // optional override
  *   define( 'LLMAGNET_PROMO_MODAL_JSON_AUTH_HEADER', 'Bearer …' ); // optional
@@ -25,6 +24,10 @@
  */
 
 namespace LLMagnet_AI_SEO_Optimizer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 /**
  * Promo modal REST handler
@@ -67,6 +70,19 @@ class Promo_Modal {
      * @return \WP_REST_Response
      */
     public function rest_get_modals() {
+        if ( ! Privacy::is_news_feed_consent_enabled() ) {
+            return new \WP_REST_Response(
+                [
+                    'success'          => false,
+                    'consent_required' => true,
+                    'configured'       => true,
+                    'items'            => [],
+                    'error'            => __( 'News and notifications load from an external source only after you approve.', 'llmagnet-llm-txt-generator' ),
+                ],
+                200
+            );
+        }
+
         $url = $this->get_feed_url();
 
         // Feed URL explicitly disabled → bundled sample (local dev).
@@ -84,14 +100,15 @@ class Promo_Modal {
             return $this->build_response( $stored, false );
         }
 
-        $cached = \get_transient( self::CACHE_KEY );
+        $cached = \get_transient( $this->cache_key_for_url( $url ) );
         if ( false !== $cached && is_array( $cached ) && isset( $cached['items'] ) && is_array( $cached['items'] ) ) {
             return $this->build_response( $cached, true );
         }
 
         $args = [
-            'timeout' => 20,
-            'headers' => [
+            'timeout'     => 20,
+            'user-agent'  => 'LLMagnet/' . ( defined( 'LLMAGNET_AISEO_VERSION' ) ? LLMAGNET_AISEO_VERSION : '1.0' ),
+            'headers'     => [
                 'Accept' => 'application/json',
             ],
         ];
@@ -148,7 +165,7 @@ class Promo_Modal {
             );
         }
 
-        \set_transient( self::CACHE_KEY, $stored, self::CACHE_TTL );
+        \set_transient( $this->cache_key_for_url( $url ), $stored, self::CACHE_TTL );
 
         return $this->build_response( $stored, false );
     }
@@ -229,37 +246,9 @@ class Promo_Modal {
             'feedVersion' => isset( $stored['feedVersion'] ) ? (string) $stored['feedVersion'] : '',
             'lastUpdated' => isset( $stored['lastUpdated'] ) ? (string) $stored['lastUpdated'] : '',
             'items'       => array_values( $for_client ),
-            'planContext' => $this->get_plan_context_for_client(),
         ];
 
         return new \WP_REST_Response( $payload, 200 );
-    }
-
-    /**
-     * Current plan slug for JSON `plan` conditions: trial | free | pro | plus | enterprise.
-     *
-     * @return string
-     */
-    private function get_current_plan_slug() {
-        $plan_data = Admin_WP_Helper::get_plan_data();
-        if ( ! empty( $plan_data['is_trial'] ) ) {
-            return 'trial';
-        }
-        $name = isset( $plan_data['plan_name'] ) ? (string) $plan_data['plan_name'] : 'free';
-        return in_array( $name, [ 'free', 'pro', 'plus', 'enterprise' ], true ) ? $name : 'free';
-    }
-
-    /**
-     * Optional debug for UI (same values used for condition evaluation).
-     *
-     * @return array{plan: string, is_trial: bool}
-     */
-    private function get_plan_context_for_client() {
-        $plan_data = Admin_WP_Helper::get_plan_data();
-        return [
-            'plan'     => $this->get_current_plan_slug(),
-            'is_trial' => ! empty( $plan_data['is_trial'] ),
-        ];
     }
 
     /**
@@ -363,13 +352,6 @@ class Promo_Modal {
             $operator = isset( $cond['operator'] ) ? (string) $cond['operator'] : '==';
             $active   = $this->is_plugin_active_path( $plugin );
             return '!=' === $operator ? ! $active : $active;
-        }
-
-        if ( 'plan' === $type ) {
-            $expected = isset( $cond['plan'] ) ? strtolower( (string) $cond['plan'] ) : '';
-            $operator = isset( $cond['operator'] ) ? (string) $cond['operator'] : '==';
-            $current  = strtolower( $this->get_current_plan_slug() );
-            return '!=' === $operator ? ( $current !== $expected ) : ( $current === $expected );
         }
 
         if ( 'date' === $type ) {
@@ -488,7 +470,9 @@ class Promo_Modal {
             foreach ( [ 'imageSrc', 'imageLink' ] as $field ) {
                 if ( isset( $item[ $field ] ) ) {
                     list( $val ) = $resolve( $item[ $field ] );
-                    $item[ $field ] = $val;
+                    $item[ $field ] = ( 'imageSrc' === $field )
+                        ? llmagnet_allowed_image_url( $val )
+                        : llmagnet_http_url( $val );
                 }
             }
 
@@ -496,7 +480,7 @@ class Promo_Modal {
             foreach ( [ 'primaryCta' => 'primaryCtaInternal', 'secondaryCta' => 'secondaryCtaInternal' ] as $cta_key => $flag ) {
                 if ( isset( $item[ $cta_key ] ) && is_array( $item[ $cta_key ] ) && isset( $item[ $cta_key ]['url'] ) ) {
                     list( $val, $internal ) = $resolve( $item[ $cta_key ]['url'] );
-                    $item[ $cta_key ]['url'] = $val;
+                    $item[ $cta_key ]['url'] = llmagnet_http_url( $val );
                     if ( $internal ) {
                         $item[ $flag ] = true;
                     }
@@ -527,7 +511,7 @@ class Promo_Modal {
     }
 
     /**
-     * Resolve JSON URL from constant, default remote feed, or filter.
+     * Resolve JSON URL from constant, the default remote feed, or filter.
      * Filter returning '' uses the bundled sample file.
      *
      * @return string
@@ -545,5 +529,13 @@ class Promo_Modal {
          */
         $url = \apply_filters( 'llmagnet_promo_modal_json_url', $url );
         return is_string( $url ) ? trim( $url ) : '';
+    }
+
+    /**
+     * @param string $url Resolved feed URL.
+     * @return string
+     */
+    private function cache_key_for_url( $url ) {
+        return self::CACHE_KEY . '_' . md5( (string) $url );
     }
 }

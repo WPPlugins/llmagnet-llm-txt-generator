@@ -8,7 +8,7 @@
  *
  * | Option                          | Type   | Purpose                                              |
  * |---------------------------------|--------|------------------------------------------------------|
- * | llmagnet_agent_readiness        | array  | Master feature toggles (webmcp, well_known, …)       |
+ * | llmagnet_agent_readiness        | array  | Master feature toggles (well_known, markdown, …)     |
  * | llmagnet_agent_card             | array  | Editable agent-card fields (name, description, …)    |
  * | llmagnet_agent_headers          | array  | Header entries consumed by Http_Headers              |
  * | llmagnet_agent_audit_last       | array  | Last audit result (internal storage, not a setting)  |
@@ -76,7 +76,7 @@ class Agent_Readiness_Options {
     /**
      * Bump when defaults/shape change to re-run seeding.
      */
-    const SCHEMA_VERSION = '1';
+    const SCHEMA_VERSION = '2';
 
     /**
      * Feature toggle keys inside OPTION_READINESS.
@@ -84,7 +84,6 @@ class Agent_Readiness_Options {
      * @var string[]
      */
     const FEATURE_TOGGLES = [
-        'webmcp',
         'well_known',
         'markdown_endpoints',
         'link_headers',
@@ -93,6 +92,37 @@ class Agent_Readiness_Options {
         'og_fill',
         'robots_ai_rules',
     ];
+
+    /**
+     * Feature toggle keys, including any added by a companion plugin.
+     *
+     * @return string[]
+     */
+    public static function feature_toggles(): array {
+        $toggles = self::FEATURE_TOGGLES;
+        $filtered = apply_filters( 'llmagnet_agent_ready_feature_toggles', $toggles );
+        if ( ! is_array( $filtered ) ) {
+            return $toggles;
+        }
+
+        $clean = [];
+        foreach ( $filtered as $toggle ) {
+            if ( is_string( $toggle ) && '' !== $toggle ) {
+                $clean[] = $toggle;
+            }
+        }
+
+        return array_values( array_unique( $clean ) );
+    }
+
+    /**
+     * Whether llms.txt generation/serving is enabled.
+     *
+     * @return bool
+     */
+    private static function llms_txt_generation_enabled(): bool {
+        return (bool) apply_filters( 'llmagnet_virtual_llms_txt_enabled', true );
+    }
 
     /**
      * Register settings and seed defaults
@@ -156,7 +186,8 @@ class Agent_Readiness_Options {
      * @return void
      */
     public function maybe_seed_defaults(): void {
-        if ( get_option( self::SCHEMA_VERSION_OPTION ) === self::SCHEMA_VERSION ) {
+        $stored = get_option( self::SCHEMA_VERSION_OPTION );
+        if ( $stored === self::SCHEMA_VERSION ) {
             return;
         }
 
@@ -173,6 +204,15 @@ class Agent_Readiness_Options {
             add_option( $option, self::get_defaults( $option ), '', false );
         }
 
+        if ( self::SCHEMA_VERSION !== (string) $stored && self::llms_txt_generation_enabled() ) {
+            $readiness = get_option( self::OPTION_READINESS, [] );
+            if ( ! is_array( $readiness ) ) {
+                $readiness = [];
+            }
+            $readiness['markdown_endpoints'] = true;
+            update_option( self::OPTION_READINESS, $readiness, false );
+        }
+
         update_option( self::SCHEMA_VERSION_OPTION, self::SCHEMA_VERSION, false );
     }
 
@@ -185,9 +225,11 @@ class Agent_Readiness_Options {
     public static function get_defaults( string $option ) {
         switch ( $option ) {
             case self::OPTION_READINESS:
-                // Every feature ships OFF — they are enabled per-feature as
-                // Phases D–F land (and per plan gating).
-                return array_fill_keys( self::FEATURE_TOGGLES, false );
+                $defaults = array_fill_keys( self::feature_toggles(), false );
+                if ( self::llms_txt_generation_enabled() && array_key_exists( 'markdown_endpoints', $defaults ) ) {
+                    $defaults['markdown_endpoints'] = true;
+                }
+                return $defaults;
 
             case self::OPTION_AGENT_CARD:
                 return [
@@ -271,12 +313,12 @@ class Agent_Readiness_Options {
      * @return array<string, bool>
      */
     public static function sanitize_readiness( $value ): array {
-        $clean = array_fill_keys( self::FEATURE_TOGGLES, false );
+        $clean = array_fill_keys( self::feature_toggles(), false );
 
         if ( is_array( $value ) ) {
-            foreach ( self::FEATURE_TOGGLES as $toggle ) {
+            foreach ( self::feature_toggles() as $toggle ) {
                 if ( array_key_exists( $toggle, $value ) ) {
-                    $clean[ $toggle ] = (bool) $value[ $toggle ];
+                    $clean[ $toggle ] = rest_sanitize_boolean( $value[ $toggle ] );
                 }
             }
         }
@@ -345,7 +387,7 @@ class Agent_Readiness_Options {
             $clean[] = [
                 'name'    => $name,
                 'value'   => $header,
-                'enabled' => ! empty( $entry['enabled'] ),
+                'enabled' => rest_sanitize_boolean( $entry['enabled'] ?? false ),
             ];
         }
 

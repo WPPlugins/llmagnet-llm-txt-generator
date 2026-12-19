@@ -8,6 +8,8 @@
  *     Link: </llms.txt>; rel="llms-txt"; type="text/plain",
  *           </.well-known/agent-card.json>; rel="agent-card"; type="application/json",
  *           </schemamap.xml>; rel="schemamap"; type="application/xml",
+ *           </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json",
+ *           </.well-known/agent-skills/index.json>; rel="service-desc"; type="application/json",
  *           <{permalink}.md>; rel="alternate"; type="text/markdown"
  *
  * - Site-wide entries go through the Http_Headers manager (Phase 0.2) via
@@ -18,9 +20,11 @@
  *   parse_request → send_headers → query_posts). It is therefore emitted on
  *   the `wp` action (still pre-output) as an additional Link header, using
  *   Http_Headers' sanitizers. Multiple Link headers are valid per RFC 8288.
- * - agent-card / schemamap entries appear only while the `well_known`
- *   toggle is on; the markdown alternate only with `markdown_endpoints` on
- *   and the post exposable.
+ * - agent-card / schemamap / api-catalog / agent-skills entries appear only
+ *   while the `well_known` toggle is on (the same toggle their providers are
+ *   gated on, so a header never advertises a switched-off endpoint); the
+ *   markdown alternate only with `markdown_endpoints` on and the post
+ *   exposable.
  *
  * Also owns the F6.3 feed-link restoration toggle
  * (`llmagnet_restore_feed_links`, default OFF): when enabled it re-adds
@@ -115,6 +119,10 @@ class Link_Headers {
             && Agent_Readiness_Options::is_feature_enabled( 'well_known' ) ) {
             $parts[] = '<' . home_url( '/.well-known/agent-card.json' ) . '>; rel="agent-card"; type="application/json"';
             $parts[] = '<' . home_url( '/schemamap.xml' ) . '>; rel="schemamap"; type="application/xml"';
+            // Both of these are served by Well_Known_Providers under the same
+            // toggle, so an agent that only reads headers can reach them.
+            $parts[] = '<' . home_url( '/.well-known/api-catalog' ) . '>; rel="api-catalog"; type="application/linkset+json"';
+            $parts[] = '<' . home_url( '/' . Agent_Skills_Registry::DISCOVERY_INDEX_PATH ) . '>; rel="service-desc"; type="application/json"';
         }
 
         $headers[] = [

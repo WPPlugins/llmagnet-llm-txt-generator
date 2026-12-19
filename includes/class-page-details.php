@@ -11,6 +11,10 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * Page Details class
  */
@@ -432,9 +436,7 @@ class Page_Details {
      */
     public function calculate_visibility_score($post_id, $range_days = 30) {
         // Check cache first
-        $plan_data = $this->get_current_plan_data();
-        $plan_name = $plan_data['plan_name'];
-        $cache_key = "llmagnet_page_score_{$post_id}_{$range_days}_{$plan_name}";
+        $cache_key = self::score_cache_key($post_id, $range_days);
         $cached_score = get_transient($cache_key);
 
         if ($cached_score !== false) {
@@ -447,7 +449,7 @@ class Page_Details {
         }
 
         // === BOT VISIBILITY (70%) ===
-        $bot_visibility = $this->calculate_bot_visibility($post_id, $range_days, $plan_data);
+        $bot_visibility = $this->calculate_bot_visibility($post_id, $range_days);
 
         // === CONTENT QUALITY (30%) ===
         $content_quality = $this->calculate_content_quality($post_id, $post);
@@ -486,10 +488,9 @@ class Page_Details {
      *
      * @param int $post_id Post ID
      * @param int $range_days Date range
-     * @param array $plan_data Plan data
      * @return array Bot visibility score and components
      */
-    private function calculate_bot_visibility($post_id, $range_days, $plan_data) {
+    private function calculate_bot_visibility($post_id, $range_days) {
         global $wpdb;
 
         $post_path = str_replace(home_url(), '', get_permalink($post_id));
@@ -505,15 +506,8 @@ class Page_Details {
             $start_date
         );
 
+        // Page scores count every bot LLMagnet detects.
         $bot_visits = $wpdb->get_results($query, ARRAY_A);
-
-        // Filter by allowed bots for Pro plan
-        if ($plan_data['plan_name'] === 'pro' && !$plan_data['is_trial']) {
-            $allowed_bots = ['ChatGPT', 'Claude', 'Perplexity'];
-            $bot_visits = array_filter($bot_visits, function($visit) use ($allowed_bots) {
-                return in_array($visit['bot_name'], $allowed_bots);
-            });
-        }
 
         $total_visits = count($bot_visits);
 
@@ -878,10 +872,8 @@ class Page_Details {
     private function generate_recommendations($post_id, $post, $bot_visibility, $content_quality) {
         $recommendations = [];
         $edit_url        = get_edit_post_link( $post_id, 'raw' );
-        $schema_url      = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-schema-jsonld' );
         $content_url     = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-content-settings' );
         $agent_ready_url = Readiness_Recommendations::admin_page_url( 'llmagnet-ai-seo-agent-ready' );
-        $permalink       = get_permalink( $post_id );
         $word_count      = str_word_count( wp_strip_all_tags( $post->post_content ) );
         $visit_stats     = $this->get_page_bot_visit_stats( $post_id, 30 );
 
@@ -891,16 +883,6 @@ class Page_Details {
                 __( 'This page is not included in llms.txt exports — AI crawlers may miss it.', 'llmagnet-llm-txt-generator' ),
                 __( 'Review content settings', 'llmagnet-llm-txt-generator' ),
                 $content_url
-            );
-        }
-
-        $schema_types = $permalink ? Readiness_Recommendations::schema_types_for_url( $permalink ) : [];
-        if ( empty( $schema_types ) ) {
-            $recommendations[] = Readiness_Recommendations::item(
-                'schema_missing',
-                __( 'No structured data (schema.org) detected for this page.', 'llmagnet-llm-txt-generator' ),
-                __( 'Add schema in JSON-LD', 'llmagnet-llm-txt-generator' ),
-                $schema_url
             );
         }
 
@@ -1029,7 +1011,7 @@ class Page_Details {
             );
         }
 
-        return $recommendations;
+        return Readiness_Recommendations::apply( $recommendations );
     }
 
     /**
@@ -1281,19 +1263,17 @@ class Page_Details {
     }
 
     /**
-     * Get current plan data
+     * Transient key for a cached page score.
      *
-     * @return array Plan data
+     * Plan-scoped keys were dropped with the tier bot allow-list: page scores
+     * are identical on every plan.
+     *
+     * @param int $post_id Post ID.
+     * @param int $range_days Date range.
+     * @return string
      */
-    private function get_current_plan_data() {
-        $plan_name = get_option('llmagnet_plan', 'free');
-        $is_trial = get_option('llmagnet_is_trial', false);
-
-        return [
-            'plan_name' => $plan_name,
-            'is_trial' => $is_trial,
-            'is_premium' => in_array($plan_name, ['pro', 'plus', 'enterprise']),
-        ];
+    public static function score_cache_key($post_id, $range_days) {
+        return 'llmagnet_page_score_' . (int) $post_id . '_' . (int) $range_days;
     }
 
     /**
@@ -1303,14 +1283,8 @@ class Page_Details {
      * @return void
      */
     private function clear_page_score_cache($post_id) {
-        $plans = ['free', 'pro', 'plus', 'enterprise'];
-        $ranges = [7, 30, 90];
-
-        foreach ($plans as $plan) {
-            foreach ($ranges as $range) {
-                $cache_key = "llmagnet_page_score_{$post_id}_{$range}_{$plan}";
-                delete_transient($cache_key);
-            }
+        foreach ([7, 30, 90] as $range) {
+            delete_transient(self::score_cache_key($post_id, $range));
         }
     }
 }

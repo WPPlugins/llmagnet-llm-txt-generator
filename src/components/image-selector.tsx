@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { __ } from '@/lib/i18n';
 
 interface ImageData {
   id: number;
@@ -17,7 +17,6 @@ interface ImageSelectorProps {
   position: 'before' | 'after';
   onImageSelect: (imageData: ImageData | null) => void;
   onPositionChange: (position: 'before' | 'after') => void;
-  isPremium: boolean;
 }
 
 export function ImageSelector({ 
@@ -25,7 +24,6 @@ export function ImageSelector({
   position, 
   onImageSelect, 
   onPositionChange,
-  isPremium 
 }: ImageSelectorProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -37,13 +35,13 @@ export function ImageSelector({
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      setUploadError('Please select an image file.');
+      setUploadError(__('Please select an image file.', 'llmagnet-llm-txt-generator'));
       return;
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setUploadError('Image size must be less than 5MB.');
+      setUploadError(__('Image size must be less than 5MB.', 'llmagnet-llm-txt-generator'));
       return;
     }
 
@@ -73,11 +71,11 @@ export function ImageSelector({
           height: result.data.height,
         });
       } else {
-        setUploadError(result.data?.message || 'Upload failed. Please try again.');
+        setUploadError(result.data?.message || __('Upload failed. Please try again.', 'llmagnet-llm-txt-generator'));
       }
     } catch (error) {
       console.error('Upload error:', error);
-      setUploadError('Upload failed. Please check your connection and try again.');
+      setUploadError(__('Upload failed. Please check your connection and try again.', 'llmagnet-llm-txt-generator'));
     } finally {
       setIsUploading(false);
       // Reset file input
@@ -90,9 +88,9 @@ export function ImageSelector({
   const openMediaLibrary = () => {
     if (typeof wp !== 'undefined' && wp.media) {
       const mediaUploader = wp.media({
-        title: 'Select LLM Response Image',
+        title: __('Select LLM Response Image', 'llmagnet-llm-txt-generator'),
         button: {
-          text: 'Use this image'
+          text: __('Use this image', 'llmagnet-llm-txt-generator')
         },
         multiple: false,
         library: {
@@ -123,26 +121,11 @@ export function ImageSelector({
     onImageSelect(null);
   };
 
-  if (!isPremium) {
-    return (
-      <div className="bg-gray-50 border border-gray-200 rounded-md p-4">
-        <h4 className="font-medium mb-2 text-gray-700">LLM Response Image (Premium Feature)</h4>
-        <p className="text-sm text-gray-600 mb-3">
-          Attach an image that will be displayed with responses from all Large Language Models (ChatGPT, Claude, Gemini, GPT-4, etc.) and included in the llms.txt file.
-        </p>
-        <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 p-3 rounded-md text-sm">
-          <strong>Premium Feature:</strong> This feature is available for premium users only. 
-          Upgrade to attach images to your LLM responses.
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="bg-white border border-gray-200 rounded-md p-4">
-      <h4 className="font-medium mb-2">LLM Response Image</h4>
+      <h4 className="font-medium mb-2">{__('LLM Response Image', 'llmagnet-llm-txt-generator')}</h4>
       <p className="text-sm text-gray-600 mb-4">
-        Select an image to display with responses from all Large Language Models. This image will be included in the llms.txt file and will work with ChatGPT, Claude, Gemini, GPT-4, and other LLMs.
+        {__('Select an image to display with responses from all Large Language Models. This image will be included in the llms.txt file and will work with ChatGPT, Claude, Gemini, GPT-4, and other LLMs.', 'llmagnet-llm-txt-generator')}
       </p>
 
       {currentImage ? (
@@ -151,16 +134,16 @@ export function ImageSelector({
             <div className="flex-shrink-0">
               <img 
                 src={currentImage.preview_url} 
-                alt="Selected image" 
+                alt={__('Selected image', 'llmagnet-llm-txt-generator')} 
                 className="w-24 h-24 object-cover rounded-md border border-gray-200"
               />
             </div>
             <div className="flex-grow">
-              <p className="text-sm font-medium mb-1">Current Image</p>
+              <p className="text-sm font-medium mb-1">{__('Current Image', 'llmagnet-llm-txt-generator')}</p>
               <p className="text-xs text-gray-500 mb-2">
                 {currentImage.width && currentImage.height 
                   ? `${currentImage.width} × ${currentImage.height}px` 
-                  : 'Image selected'}
+                  : __('Image selected', 'llmagnet-llm-txt-generator')}
               </p>
               <div className="flex space-x-2">
                 <Button 
@@ -169,7 +152,7 @@ export function ImageSelector({
                   size="sm"
                   onClick={openMediaLibrary}
                 >
-                  Change Image
+                  {__('Change Image', 'llmagnet-llm-txt-generator')}
                 </Button>
                 <Button 
                   type="button" 
@@ -177,7 +160,7 @@ export function ImageSelector({
                   size="sm"
                   onClick={removeImage}
                 >
-                  Remove
+                  {__('Remove', 'llmagnet-llm-txt-generator')}
                 </Button>
               </div>
             </div>
@@ -193,7 +176,7 @@ export function ImageSelector({
                 </svg>
               </div>
               <div>
-                <p className="text-sm text-gray-600 mb-2">No image selected</p>
+                <p className="text-sm text-gray-600 mb-2">{__('No image selected', 'llmagnet-llm-txt-generator')}</p>
                 <div className="flex justify-center space-x-2">
                   <Button 
                     type="button" 
@@ -202,7 +185,7 @@ export function ImageSelector({
                     onClick={openMediaLibrary}
                     disabled={isUploading}
                   >
-                    Select from Media Library
+                    {__('Select from Media Library', 'llmagnet-llm-txt-generator')}
                   </Button>
                   <Button 
                     type="button" 
@@ -211,7 +194,7 @@ export function ImageSelector({
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
                   >
-                    {isUploading ? 'Uploading...' : 'Upload New'}
+                    {isUploading ? __('Uploading...', 'llmagnet-llm-txt-generator') : __('Upload New', 'llmagnet-llm-txt-generator')}
                   </Button>
                 </div>
               </div>
@@ -222,7 +205,7 @@ export function ImageSelector({
 
       {/* Position Setting */}
       <div className="mb-4">
-        <Label className="text-sm font-medium mb-2 block">Image Position</Label>
+        <Label className="text-sm font-medium mb-2 block">{__('Image Position', 'llmagnet-llm-txt-generator')}</Label>
         <div className="space-y-2">
           <div className="flex items-center space-x-2">
             <Checkbox 
@@ -230,7 +213,7 @@ export function ImageSelector({
               checked={position === 'before'}
               onCheckedChange={(checked) => checked && onPositionChange('before')}
             />
-            <Label htmlFor="position-before" className="text-sm">Before text response</Label>
+            <Label htmlFor="position-before" className="text-sm">{__('Before text response', 'llmagnet-llm-txt-generator')}</Label>
           </div>
           <div className="flex items-center space-x-2">
             <Checkbox 
@@ -238,7 +221,7 @@ export function ImageSelector({
               checked={position === 'after'}
               onCheckedChange={(checked) => checked && onPositionChange('after')}
             />
-            <Label htmlFor="position-after" className="text-sm">After text response</Label>
+            <Label htmlFor="position-after" className="text-sm">{__('After text response', 'llmagnet-llm-txt-generator')}</Label>
           </div>
         </div>
       </div>

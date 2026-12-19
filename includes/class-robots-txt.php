@@ -2,34 +2,30 @@
 /**
  * Robots.txt integration class
  *
- * Two independent mechanisms:
+ * Virtual robots.txt only. The plugin never writes a physical robots.txt.
  *
- * 1. Legacy llms.txt reference (`llms-txt:` directive) — injected via the
- *    `robots_txt` filter or appended once to a physical robots.txt file.
- *    Behavior unchanged (agent-readiness-spec F2: "leave the legacy
- *    llms-txt line logic untouched").
+ * 1. Legacy llms.txt reference (`llms-txt:` directive) — appended via the
+ *    `robots_txt` filter when the site is public and no other plugin owns
+ *    robots.txt output.
  *
- * 2. Agent Rules managed block (agent-readiness-spec Feature 2) — named
- *    AI-crawler allow/deny groups + Content-Signal + Sitemap line, all
- *    contained between sentinel comments:
+ * 2. Agent Rules managed block — named AI-crawler allow/deny groups +
+ *    Content-Signal + Sitemap line, contained between sentinel comments:
  *
  *        # BEGIN LLMagnet Agent Rules
  *        ...
  *        # END LLMagnet Agent Rules
  *
- *    Replace-not-append: every render/write first strips any existing
- *    sentinel block, so re-runs can never duplicate. Applies to BOTH the
- *    `robots_txt` filter path and physical-file writes.
+ *    Replace-not-append on the virtual file: every render strips any
+ *    existing sentinel block, then appends a fresh one when the feature is
+ *    enabled. A physical robots.txt is read for status only. get_status()
+ *    returns `manual_block` so an admin can paste the same text in.
  *
  *    Gated by Agent_Readiness_Options::is_feature_enabled('robots_ai_rules')
  *    (default OFF). When Seo_Plugin_Detector::owns_robots() reports another
- *    plugin owns robots.txt output, the filter path is disabled and only the
- *    explicit physical sentinel-block injection (REST, behind a UI confirm)
- *    is offered (F2 coexistence).
+ *    plugin owns robots.txt output, the filter path stays out of the file.
  *
- *    Bot list is sourced from Bot_Registry (dependency D5) — registry bot
- *    names map to their published robots.txt User-agent tokens. The
- *    final directives list is filterable via `llmagnet_ai_bot_directives`.
+ *    Bot list is sourced from Bot_Registry. The final directives list is
+ *    filterable via `llmagnet_ai_bot_directives`.
  *
  * @package LLMagnet_AI_SEO_Optimizer
  */
@@ -139,29 +135,40 @@ class Robots_Txt {
 
         register_rest_route( 'llm-analytics/v1', '/robots-inject', [
             'methods'             => 'POST',
-            'callback'            => [ $this, 'rest_inject' ],
+            'callback'            => [ $this, 'rest_enable_virtual_inject' ],
             'permission_callback' => function () {
                 return current_user_can( 'manage_options' );
             },
         ] );
+    }
 
-        // Agent Rules physical-file management (F2). This is the explicit,
-        // confirmed path offered when an SEO plugin owns robots.txt output
-        // and the filter path is disabled — and also works standalone.
-        register_rest_route( 'llm-analytics/v1', '/robots-agent-rules', [
-            'methods'             => 'POST',
-            'callback'            => [ $this, 'rest_agent_rules' ],
-            'permission_callback' => function () {
-                return current_user_can( 'manage_options' );
-            },
-            'args'                => [
-                'action' => [
-                    'type'     => 'string',
-                    'enum'     => [ 'apply', 'remove' ],
-                    'required' => true,
-                ],
+    /**
+     * Turn on the virtual llms.txt line in robots.txt.
+     *
+     * Does not write a file. A physical robots.txt is left untouched and the
+     * response carries manual_block for the admin to paste.
+     *
+     * @return \WP_REST_Response
+     */
+    public function rest_enable_virtual_inject(): \WP_REST_Response {
+        if ( ! get_option( 'llmagnet_robots_txt_inject', true ) ) {
+            update_option( 'llmagnet_robots_txt_inject', true );
+        }
+
+        if ( ! has_filter( 'robots_txt', [ $this, 'inject_via_filter' ] ) ) {
+            add_filter( 'robots_txt', [ $this, 'inject_via_filter' ], 10, 2 );
+        }
+
+        $status  = $this->get_status();
+        $virtual = empty( $status['has_physical_file'] );
+
+        return new \WP_REST_Response(
+            [
+                'success' => $virtual && ! empty( $status['has_llms_reference'] ),
+                'status'  => $status,
             ],
-        ] );
+            200
+        );
     }
 
     /**
@@ -171,85 +178,6 @@ class Robots_Txt {
      */
     public function rest_get_status(): \WP_REST_Response {
         return new \WP_REST_Response( $this->get_status(), 200 );
-    }
-
-    /**
-     * REST callback: inject llms.txt reference into physical robots.txt
-     *
-     * @return \WP_REST_Response
-     */
-    public function rest_inject(): \WP_REST_Response {
-        $status = $this->get_status();
-        
-        // If already has reference (via filter or file), mark as success
-        if ( $status['has_llms_reference'] ) {
-            return new \WP_REST_Response( [
-                'success' => true,
-                'method'  => $status['injection_method'],
-                'message' => 'llms.txt reference is already present in robots.txt',
-                'status'  => $status,
-            ], 200 );
-        }
-        
-        // Try to inject into physical file
-        $result = $this->inject_into_physical();
-
-        if ( $result ) {
-            return new \WP_REST_Response( [
-                'success' => true,
-                'method'  => 'file',
-                'status'  => $this->get_status(),
-            ], 200 );
-        }
-
-        // If physical write failed, check if filter method is enabled
-        if ( get_option( 'llmagnet_robots_txt_inject', true ) ) {
-            return new \WP_REST_Response( [
-                'success' => true,
-                'method'  => 'filter',
-                'message' => 'Using WordPress filter method (no physical file write needed)',
-                'status'  => $this->get_status(),
-            ], 200 );
-        }
-
-        return new \WP_REST_Response( [
-            'success' => false,
-            'message' => 'Could not write to robots.txt. File may not exist or is not writable.',
-        ], 400 );
-    }
-
-    /**
-     * REST callback: apply/remove the agent-rules sentinel block in the physical robots.txt
-     *
-     * @param \WP_REST_Request $request Request with an 'action' of apply|remove.
-     * @return \WP_REST_Response
-     */
-    public function rest_agent_rules( \WP_REST_Request $request ): \WP_REST_Response {
-        $action = $request->get_param( 'action' );
-
-        if ( 'apply' === $action && ! $this->agent_rules_enabled() ) {
-            return new \WP_REST_Response( [
-                'success' => false,
-                'message' => __( 'Enable the robots.txt AI rules feature before applying the block.', 'llmagnet-llm-txt-generator' ),
-            ], 400 );
-        }
-
-        $result = 'remove' === $action
-            ? $this->remove_agent_rules_from_physical()
-            : $this->apply_agent_rules_to_physical();
-
-        if ( ! $result ) {
-            return new \WP_REST_Response( [
-                'success' => false,
-                'message' => __( 'Could not write to robots.txt. File may not exist or is not writable.', 'llmagnet-llm-txt-generator' ),
-            ], 400 );
-        }
-
-        return new \WP_REST_Response( [
-            'success' => true,
-            'action'  => $action,
-            'status'  => $this->get_status(),
-        ], 200 );
     }
 
     /**
@@ -264,6 +192,15 @@ class Robots_Txt {
             return $output;
         }
 
+        // Coexistence (F2): when an SEO plugin owns robots.txt output (e.g.
+        // SEOPress PRO's robots.txt editor, which replaces the entire virtual
+        // file), appending our line either duplicates or contradicts theirs
+        // depending on filter order. Same rule as the agent-rules block:
+        // stay out of the filter and leave robots.txt to its owner.
+        if ( $this->robots_owned_externally() ) {
+            return $output;
+        }
+
         $llms_url = home_url( '/llms.txt' );
 
         if ( strpos( $output, 'llms.txt' ) === false ) {
@@ -273,35 +210,7 @@ class Robots_Txt {
         return $output;
     }
 
-    /**
-     * Append llms-txt directive to a physical robots.txt file
-     *
-     * Only called on explicit user action (REST endpoint).
-     *
-     * @return bool
-     */
-    public function inject_into_physical(): bool {
-        $path = ABSPATH . 'robots.txt';
-
-        if ( ! file_exists( $path ) || ! is_writable( $path ) ) {
-            return false;
-        }
-
-        $content = Filesystem_Helper::get_contents( $path );
-        if ( $content === false ) {
-            return false;
-        }
-
-        if ( strpos( $content, 'llms.txt' ) !== false ) {
-            return true;
-        }
-
-        $addition = "\n# LLMagnet AI Visibility\nllms-txt: " . home_url( '/llms.txt' ) . "\n";
-
-        return Filesystem_Helper::put_contents( $path, $content . $addition );
-    }
-
-    // ── Agent Rules managed block (agent-readiness-spec Feature 2) ─────────────
+    // ── Agent Rules managed block ──────────────────────────────────────────────
 
     /**
      * Whether the robots.txt AI rules feature is enabled
@@ -346,67 +255,14 @@ class Robots_Txt {
             return $output;
         }
 
-        // Coexistence (F2): when an SEO plugin owns robots.txt output we stay
-        // out of the filter; only the explicit physical injection is offered.
+        // When another plugin owns robots.txt output, leave the virtual file
+        // alone. A physical robots.txt is never written; get_status() returns
+        // manual_block for the admin to paste.
         if ( $this->robots_owned_externally() ) {
             return $output;
         }
 
         return rtrim( $output ) . "\n\n" . $this->build_agent_rules_block( $output ) . "\n";
-    }
-
-    /**
-     * Write the agent-rules sentinel block into the physical robots.txt
-     *
-     * Strips any previous block before appending the fresh one
-     * (replace-not-append, unlike the legacy llms-txt appender above).
-     * Only called on explicit user action (REST endpoint).
-     *
-     * @return bool
-     */
-    public function apply_agent_rules_to_physical(): bool {
-        $path = ABSPATH . 'robots.txt';
-
-        if ( ! file_exists( $path ) || ! is_writable( $path ) ) {
-            return false;
-        }
-
-        $content = Filesystem_Helper::get_contents( $path );
-        if ( false === $content ) {
-            return false;
-        }
-
-        $content = rtrim( $this->strip_agent_block( $content ) );
-        $content .= "\n\n" . $this->build_agent_rules_block( $content ) . "\n";
-
-        return Filesystem_Helper::put_contents( $path, $content );
-    }
-
-    /**
-     * Remove the agent-rules sentinel block from the physical robots.txt
-     *
-     * Removes exactly the managed block; everything else is preserved.
-     *
-     * @return bool
-     */
-    public function remove_agent_rules_from_physical(): bool {
-        $path = ABSPATH . 'robots.txt';
-
-        if ( ! file_exists( $path ) || ! is_writable( $path ) ) {
-            return false;
-        }
-
-        $content = Filesystem_Helper::get_contents( $path );
-        if ( false === $content ) {
-            return false;
-        }
-
-        $stripped = $this->strip_agent_block( $content );
-        if ( $stripped === $content ) {
-            return true; // Nothing to remove.
-        }
-
-        return Filesystem_Helper::put_contents( $path, rtrim( $stripped ) . "\n" );
     }
 
     /**
@@ -421,6 +277,17 @@ class Robots_Txt {
     public function build_agent_rules_block( string $context_output = '' ): string {
         $lines = [ self::AGENT_BLOCK_BEGIN ];
 
+        // Content-Signal (D3-3) — entire block defaults OFF per OD-1 resolution.
+        //
+        // The directive is emitted INSIDE each user-agent group, not once
+        // after them: a blank line terminates a record in robots.txt, so a
+        // Content-Signal line sitting on its own belongs to no group and
+        // parsers are free to ignore it. It is deliberately not put under
+        // `User-agent: *` either — that group belongs to WordPress core and
+        // whichever SEO plugin is installed, and adding a second `*` group
+        // would be fighting them for it.
+        $content_signal = $this->get_content_signal_line();
+
         // Per-bot allow/deny groups (D3-2, sourced from Bot_Registry — D5).
         foreach ( $this->get_agent_directives() as $directive ) {
             if ( empty( $directive['tokens'] ) || ! is_array( $directive['tokens'] ) ) {
@@ -430,18 +297,9 @@ class Robots_Txt {
                 $lines[] = 'User-agent: ' . $token;
             }
             $lines[] = ( isset( $directive['policy'] ) && 'deny' === $directive['policy'] ) ? 'Disallow: /' : 'Allow: /';
-            $lines[] = '';
-        }
-
-        // Content-Signal (D3-3) — entire block defaults OFF per OD-1 resolution.
-        $signal = $this->get_content_signal_settings();
-        if ( $signal['enabled'] ) {
-            $lines[] = sprintf(
-                'Content-Signal: search=%s, ai-input=%s, ai-train=%s',
-                $signal['search'] ? 'yes' : 'no',
-                $signal['ai_input'] ? 'yes' : 'no',
-                $signal['ai_train'] ? 'yes' : 'no'
-            );
+            if ( '' !== $content_signal ) {
+                $lines[] = $content_signal;
+            }
             $lines[] = '';
         }
 
@@ -542,29 +400,85 @@ class Robots_Txt {
     }
 
     /**
-     * Sitemap URL to reference from the managed block
+     * The Content-Signal directive line, or '' when none should be emitted
      *
-     * Respects SEO-plugin sitemap ownership (D3-5): points at the owning
-     * plugin's sitemap index when one is detected, otherwise at core's
-     * wp-sitemap.xml.
+     * Proposed spec: https://contentsignals.org/ —
+     * `Content-Signal: search=yes, ai-input=yes, ai-train=no`
+     *
+     * @return string
+     */
+    public function get_content_signal_line(): string {
+        $signal = $this->get_content_signal_settings();
+        if ( empty( $signal['enabled'] ) ) {
+            return '';
+        }
+
+        return sprintf(
+            'Content-Signal: search=%s, ai-input=%s, ai-train=%s',
+            $signal['search'] ? 'yes' : 'no',
+            $signal['ai_input'] ? 'yes' : 'no',
+            $signal['ai_train'] ? 'yes' : 'no'
+        );
+    }
+
+    /**
+     * Sitemap URL to reference from the managed block.
+     *
+     * Prefers Yoast, Rank Math, or All in One SEO when their helpers exist.
+     * Otherwise uses core get_sitemap_url( 'index' ), then /wp-sitemap.xml.
      *
      * @return string
      */
     public function get_sitemap_url(): string {
-        if ( class_exists( __NAMESPACE__ . '\\Seo_Plugin_Detector' ) ) {
-            switch ( Seo_Plugin_Detector::owns( 'sitemap' ) ) {
-                case 'yoast':
-                case 'rankmath':
-                    return home_url( '/sitemap_index.xml' );
-                case 'aioseo':
-                case 'tsf':
-                    return home_url( '/sitemap.xml' );
-                case 'seopress':
-                    return home_url( '/sitemaps.xml' );
+        $seo = $this->seo_plugin_sitemap_url();
+        if ( '' !== $seo ) {
+            return $seo;
+        }
+
+        if ( function_exists( 'get_sitemap_url' ) ) {
+            $core = get_sitemap_url( 'index' );
+            if ( is_string( $core ) && '' !== $core ) {
+                return $core;
             }
         }
 
         return home_url( '/wp-sitemap.xml' );
+    }
+
+    /**
+     * Sitemap index URL from an active SEO plugin, or ''.
+     *
+     * @return string
+     */
+    private function seo_plugin_sitemap_url(): string {
+        if ( function_exists( 'wpseo_xml_sitemaps_enabled' ) && class_exists( 'WPSEO_Sitemaps_Router' ) ) {
+            $url = \WPSEO_Sitemaps_Router::get_base_url( 'sitemap_index.xml' );
+            if ( is_string( $url ) && '' !== $url ) {
+                return $url;
+            }
+        }
+
+        if ( function_exists( 'rank_math' ) && class_exists( '\RankMath\Sitemap\Router' ) ) {
+            $url = \RankMath\Sitemap\Router::get_base_url( 'sitemap_index.xml' );
+            if ( is_string( $url ) && '' !== $url ) {
+                return $url;
+            }
+        }
+
+        if ( function_exists( 'aioseo' ) ) {
+            $plugin = aioseo();
+            if ( is_object( $plugin )
+                && isset( $plugin->sitemap->helpers )
+                && is_object( $plugin->sitemap->helpers )
+                && method_exists( $plugin->sitemap->helpers, 'getUrl' ) ) {
+                $url = $plugin->sitemap->helpers->getUrl( 'general' );
+                if ( is_string( $url ) && '' !== $url ) {
+                    return $url;
+                }
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -593,9 +507,28 @@ class Robots_Txt {
     }
 
     /**
-     * Get current robots.txt status
+     * Copy-paste robots.txt snippet for a physical file this plugin will not write.
      *
-     * @return array{has_physical_file: bool, has_llms_reference: bool, injection_method: string, robots_txt_url: string, agent_rules: array}
+     * @return string
+     */
+    private function manual_block_text(): string {
+        $lines   = [];
+        $lines[] = '# LLMagnet AI Visibility';
+        $lines[] = 'llms-txt: ' . esc_url_raw( home_url( '/llms.txt' ) );
+        if ( $this->agent_rules_enabled() ) {
+            $lines[] = '';
+            $lines[] = $this->build_agent_rules_block( '' );
+        }
+        return implode( "\n", $lines ) . "\n";
+    }
+
+    /**
+     * Get current robots.txt status.
+     *
+     * Reads a physical robots.txt when one exists and returns manual_block
+     * for the admin to paste. Does not write the file.
+     *
+     * @return array{has_physical_file: bool, has_llms_reference: bool, injection_method: string, robots_txt_url: string, manual_block: string, agent_rules: array}
      */
     public function get_status(): array {
         $physical_path      = ABSPATH . 'robots.txt';
@@ -604,8 +537,9 @@ class Robots_Txt {
         $physical_has_block = false;
 
         if ( $has_physical ) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- read-only status check of an existing robots.txt.
             $content = file_get_contents( $physical_path );
-            if ( $content !== false ) {
+            if ( is_string( $content ) ) {
                 $has_reference      = strpos( $content, 'llms.txt' ) !== false;
                 $physical_has_block = strpos( $content, self::AGENT_BLOCK_BEGIN ) !== false;
             }
@@ -622,11 +556,20 @@ class Robots_Txt {
             $owner_label = Seo_Plugin_Detector::get_owner_label( 'robots_txt' );
         }
 
+        if ( $has_physical ) {
+            $injection_method = 'manual';
+        } elseif ( $inject_enabled ) {
+            $injection_method = 'filter';
+        } else {
+            $injection_method = 'none';
+        }
+
         return [
             'has_physical_file'  => $has_physical,
             'has_llms_reference' => $has_reference,
-            'injection_method'   => $inject_enabled ? ( $has_physical ? 'file' : 'filter' ) : 'none',
+            'injection_method'   => $injection_method,
             'robots_txt_url'     => home_url( '/robots.txt' ),
+            'manual_block'       => $has_physical ? $this->manual_block_text() : '',
             'agent_rules'        => [
                 'enabled'            => $this->agent_rules_enabled(),
                 'seo_robots_owner'   => $owner_label,

@@ -7,6 +7,10 @@
 
 namespace LLMagnet_AI_SEO_Optimizer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 // Canonical bot/crawler definitions shared with Visibility_Score
 if (!class_exists('LLMagnet_AI_SEO_Optimizer\\Bot_Registry')) {
     require_once LLMAGNET_AISEO_PLUGIN_DIR . 'includes/class-bot-registry.php';
@@ -318,7 +322,8 @@ class Analytics {
         }
 
         // Check if user agent exists
-        if (!isset($_SERVER['HTTP_USER_AGENT'])) {
+        $user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+        if ( '' === $user_agent ) {
             return;
         }
 
@@ -326,12 +331,11 @@ class Analytics {
 
         // Fast-fail pre-check: single stripos pass over the compiled needle list.
         // Bails immediately for regular (non-bot) traffic before any further work.
-        if (!Bot_Registry::matches_ua($_SERVER['HTTP_USER_AGENT'])) {
+        if ( ! Bot_Registry::matches_ua( $user_agent ) ) {
             return;
         }
 
-        $user_agent = sanitize_text_field($_SERVER['HTTP_USER_AGENT']);
-        $bot_name = $this->identify_llm_bot($user_agent);
+        $bot_name = $this->identify_llm_bot( $user_agent );
         
         // // Add direct output to page body
         // echo '<div id="llm-bot-debug" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); color: #fff; padding: 20px; z-index: 99999; font-family: monospace; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.5); max-width: 80%;">';
@@ -348,11 +352,9 @@ class Analytics {
         }
 
         if ($bot_name) {
-            // Get current page path - preserve Hebrew characters by URL decoding first
             $page_path = '';
-            if (isset($_SERVER['REQUEST_URI'])) {
-                $page_path = urldecode($_SERVER['REQUEST_URI']);
-                $page_path = wp_strip_all_tags($page_path);
+            if ( isset( $_SERVER['REQUEST_URI'] ) ) {
+                $page_path = sanitize_text_field( urldecode( wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
             }
             
             // Get page title if available
@@ -401,9 +403,12 @@ class Analytics {
             set_transient($rate_limit_key, 1, $rate_limit_window);
         }
 
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $is_first_bot_visit = ! (bool) $wpdb->get_var( "SELECT id FROM {$this->table_name} LIMIT 1" );
 
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $is_new_bot = (int) $wpdb->get_var(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $wpdb->prepare(
                 "SELECT COUNT(*) FROM {$this->table_name} WHERE bot_name = %s",
                 $bot_name
@@ -494,39 +499,12 @@ class Analytics {
             }
         ]);
         
-        // Add endpoint for sending immediate email report
-        register_rest_route('llm-analytics/v1', '/send-report', [
-            'methods' => 'POST',
-            'callback' => [$this, 'send_immediate_report'],
-            'permission_callback' => function () {
-                return current_user_can('manage_options');
-            }
-        ]);
-
         register_rest_route('llm-analytics/v1', '/pdf-report-email', [
             'methods' => 'POST',
             'callback' => [$this, 'send_pdf_report_email'],
             'permission_callback' => function () {
                 return current_user_can('manage_options');
             },
-        ]);
-        
-        // Add endpoint for getting report email
-        register_rest_route('llm-analytics/v1', '/report-email', [
-            'methods' => 'GET',
-            'callback' => [$this, 'get_report_email'],
-            'permission_callback' => function () {
-                return current_user_can('manage_options');
-            }
-        ]);
-        
-        // Add endpoint for updating report email
-        register_rest_route('llm-analytics/v1', '/report-email', [
-            'methods' => 'POST',
-            'callback' => [$this, 'update_report_email'],
-            'permission_callback' => function () {
-                return current_user_can('manage_options');
-            }
         ]);
         
         // Add endpoint for testing bot detection
@@ -570,6 +548,11 @@ class Analytics {
                     'default' => 500,
                     'sanitize_callback' => 'absint',
                 ],
+                'coverage' => [
+                    'type' => 'string',
+                    'default' => Crawl_Coverage::FILTER_ALL,
+                    'sanitize_callback' => [ Crawl_Coverage::class, 'sanitize_filter' ],
+                ],
             ],
         ]);
     }
@@ -591,38 +574,17 @@ class Analytics {
      * @return \WP_REST_Response
      */
     public function send_immediate_report($request) {
-        // Get the Email_Reports class instance
-        global $llmagnet_email_reports;
-        
-        if (!isset($llmagnet_email_reports) || !is_object($llmagnet_email_reports)) {
-            // Try to get the instance from the main plugin
-            global $llmagnet_plugin;
-            if (isset($llmagnet_plugin) && is_object($llmagnet_plugin) && isset($llmagnet_plugin->email_reports)) {
-                $llmagnet_email_reports = $llmagnet_plugin->email_reports;
-            } else {
-                // Create a new instance if not available
-                $llmagnet_email_reports = new \LLMagnet_AI_SEO_Optimizer\Email_Reports($this);
-            }
-        }
-        
-        // Check if the method exists
-        if (!method_exists($llmagnet_email_reports, 'send_weekly_report')) {
-            return rest_ensure_response([
-                'success' => false,
-                'message' => 'Email report functionality is not available.'
-            ]);
-        }
-        
-        // Send the report
-        $result = $llmagnet_email_reports->send_weekly_report();
-        
+        unset( $request );
+
+        $result = (bool) apply_filters( 'llmagnet_send_weekly_report', false );
+
         if ($result === false) {
             return rest_ensure_response([
                 'success' => false,
                 'message' => 'Failed to send email report. Please check your email settings.'
             ]);
         }
-        
+
         return rest_ensure_response([
             'success' => true,
             'message' => 'Analytics report has been sent successfully.'
@@ -831,8 +793,10 @@ class Analytics {
             <table width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td style="font-size:12px;color:#9ca3af;line-height:1.5;">
-                  This email was sent to <strong>' . esc_html($to) . '</strong> because you are an administrator of <a href="' . esc_url($site_url) . '" style="color:#9333ea;text-decoration:none;">' . esc_html($site_name) . '</a>.<br>
-                  Powered by <strong style="color:#7c3aed;">LLMagnet AI SEO Optimizer</strong>
+                  This email was sent to <strong>' . esc_html($to) . '</strong> because you are an administrator of <a href="' . esc_url($site_url) . '" style="color:#9333ea;text-decoration:none;">' . esc_html($site_name) . '</a>.'
+                  . ( get_option( 'llmagnet_email_show_powered_by', false )
+                      ? '<br>Powered by <strong style="color:#7c3aed;">LLMagnet AI SEO Optimizer</strong>'
+                      : '' ) . '
                 </td>
               </tr>
             </table>
@@ -919,6 +883,7 @@ class Analytics {
             ORDER BY 
                 date DESC, visits DESC";
         } else {
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $query = $wpdb->prepare(
                 "SELECT 
                     bot_name, 
@@ -935,9 +900,10 @@ class Analytics {
             );
         }
         
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $stats = $wpdb->get_results($query, ARRAY_A);
 
-        return rest_ensure_response($stats);
+        return rest_ensure_response(is_array($stats) ? $stats : []);
     }
 
     /**
@@ -948,6 +914,7 @@ class Analytics {
     public function get_total_bot_visits() {
         global $wpdb;
         
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $stats = $wpdb->get_results(
             "SELECT 
                 bot_name, 
@@ -971,19 +938,11 @@ class Analytics {
      * @return \WP_REST_Response
      */
     public function get_report_email($request) {
+        unset( $request );
         $email = get_option('llmagnet_report_email', get_bloginfo('admin_email'));
-        $template = get_option('llmagnet_report_template', 'classic');
-        $frequency = get_option('llmagnet_report_frequency', 'weekly');
-        $send_time = get_option('llmagnet_report_send_time', '09:00');
-        $company_logo = get_option('llmagnet_report_company_logo', null);
-        
+
         return rest_ensure_response([
             'email' => $email,
-            'template' => $template,
-            'frequency' => $frequency,
-            'send_time' => $send_time,
-            'company_logo' => $company_logo,
-            'event_alerts' => Event_Alerts::get_settings(),
         ]);
     }
     
@@ -1023,66 +982,8 @@ class Analytics {
         }
         
         // Store emails as comma-separated string (read by cron/REST only — no autoload)
-        $result = update_option('llmagnet_report_email', implode(', ', $valid_emails), false);
-        
-        // Save template if provided
-        if (isset($params['template'])) {
-            $template = sanitize_text_field($params['template']);
-            $allowed_templates = ['classic', 'minimal', 'gradient', 'professional'];
-            if (in_array($template, $allowed_templates)) {
-                update_option('llmagnet_report_template', $template, false);
-            }
-        }
-        
-        // Save frequency if provided
-        if (isset($params['frequency'])) {
-            $frequency = sanitize_text_field($params['frequency']);
-            $allowed_frequencies = ['daily', 'weekly', 'monthly', 'quarterly'];
-            if (in_array($frequency, $allowed_frequencies)) {
-                update_option('llmagnet_report_frequency', $frequency, false);
-            }
-        }
-        
-        // Save send time if provided
-        if (isset($params['send_time'])) {
-            $send_time = sanitize_text_field($params['send_time']);
-            // Validate time format (HH:MM)
-            if (preg_match('/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/', $send_time)) {
-                update_option('llmagnet_report_send_time', $send_time, false);
-            }
-        }
-        
-        // Save company logo if provided (Enterprise only)
-        if (isset($params['company_logo'])) {
-            if ($params['company_logo'] === null) {
-                delete_option('llmagnet_report_company_logo');
-            } else {
-                $logo_data = [
-                    'id' => absint($params['company_logo']['id'] ?? 0),
-                    'url' => esc_url_raw($params['company_logo']['url'] ?? '')
-                ];
-                if ($logo_data['id'] > 0 && !empty($logo_data['url'])) {
-                    update_option('llmagnet_report_company_logo', $logo_data, false);
-                }
-            }
-        }
-        
-        // Event-driven alert toggles (P3-3).
-        if ( isset( $params['event_alerts'] ) && is_array( $params['event_alerts'] ) ) {
-            update_option(
-                Event_Alerts::OPTION,
-                Event_Alerts::sanitize_settings( $params['event_alerts'] ),
-                false
-            );
-        }
+        update_option('llmagnet_report_email', implode(', ', $valid_emails), false);
 
-        // Reschedule email reports if frequency or time changed
-        if (isset($params['frequency']) || isset($params['send_time'])) {
-            if (class_exists('\\LLMagnet_AI_SEO_Optimizer\\Cron')) {
-                \LLMagnet_AI_SEO_Optimizer\Cron::reschedule_email_reports();
-            }
-        }
-        
         return rest_ensure_response([
             'success' => true,
             'message' => 'Settings updated successfully.'
@@ -1142,7 +1043,9 @@ class Analytics {
     public function get_recent_bot_visits($days = 30) {
         global $wpdb;
         
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $stats = $wpdb->get_results(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $wpdb->prepare(
                 "SELECT 
                     bot_name, 
@@ -1173,7 +1076,9 @@ class Analytics {
     public function get_total_bot_visits_last_days($days = 30) {
         global $wpdb;
         
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $result = $wpdb->get_var(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $wpdb->prepare(
                 "SELECT COUNT(*) 
                 FROM {$this->table_name} 
@@ -1207,7 +1112,7 @@ class Analytics {
         }
 
         // Get UTM parameters
-        $utm_source = isset($_GET['utm_source']) ? sanitize_text_field($_GET['utm_source']) : '';
+        $utm_source = llmagnet_query_arg( 'utm_source' );
         
         // If no utm_source, don't log
         if (empty($utm_source)) {
@@ -1215,9 +1120,9 @@ class Analytics {
         }
 
         // Get other UTM parameters
-        $utm_medium = isset($_GET['utm_medium']) ? sanitize_text_field($_GET['utm_medium']) : '';
-        $utm_campaign = isset($_GET['utm_campaign']) ? sanitize_text_field($_GET['utm_campaign']) : '';
-        $utm_content = isset($_GET['utm_content']) ? sanitize_text_field($_GET['utm_content']) : '';
+        $utm_medium = llmagnet_query_arg( 'utm_medium' );
+        $utm_campaign = llmagnet_query_arg( 'utm_campaign' );
+        $utm_content = llmagnet_query_arg( 'utm_content' );
 
         // Check if this utm_source matches any of our known LLM bot sources
         $llm_bot_patterns = $this->get_llm_bot_patterns();
@@ -1233,9 +1138,8 @@ class Analytics {
         // If matched, log the click
         if ($matched_bot) {
             $page_path = '';
-            if (isset($_SERVER['REQUEST_URI'])) {
-                $page_path = urldecode($_SERVER['REQUEST_URI']);
-                $page_path = wp_strip_all_tags($page_path);
+            if ( isset( $_SERVER['REQUEST_URI'] ) ) {
+                $page_path = sanitize_text_field( urldecode( wp_unslash( $_SERVER['REQUEST_URI'] ) ) );
             }
             $this->log_bot_click($matched_bot, $utm_source, $utm_medium, $utm_campaign, $utm_content, $page_path);
         }
@@ -1256,7 +1160,9 @@ class Analytics {
         global $wpdb;
 
         // Summary table: lifetime total_clicks; clicks_30_days kept for legacy (synced via rolling counts in reads)
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $result = $wpdb->query(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $wpdb->prepare(
                 "UPDATE {$this->clicks_table_name} 
                 SET clicks_30_days = clicks_30_days + 1, 
@@ -1271,7 +1177,9 @@ class Analytics {
             error_log('LLM Bot Click Database Update Failed: ' . $wpdb->last_error);
         } elseif ($result === 0) {
             self::populate_bot_names_table();
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $result = $wpdb->query(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
                 $wpdb->prepare(
                     "UPDATE {$this->clicks_table_name} 
                     SET clicks_30_days = clicks_30_days + 1, 
@@ -1341,7 +1249,9 @@ class Analytics {
             return 0;
         }
 
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $result = $wpdb->get_var(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $wpdb->prepare(
                 "SELECT COUNT(*) FROM {$this->page_clicks_table_name}
                 WHERE click_time >= DATE_SUB(NOW(), INTERVAL %d DAY)",
@@ -1362,6 +1272,7 @@ class Analytics {
 
         $bot_stats = [];
 
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $click_rows = $wpdb->get_results(
             "SELECT bot_name, COUNT(*) AS c FROM {$this->page_clicks_table_name}
             WHERE click_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)
@@ -1373,6 +1284,7 @@ class Analytics {
             $clicks_last_30[ $row['bot_name'] ] = (int) $row['c'];
         }
 
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $from_visits = $wpdb->get_col(
             "SELECT DISTINCT bot_name FROM {$this->table_name}
             WHERE visit_time >= DATE_SUB(NOW(), INTERVAL 90 DAY)"
@@ -1381,6 +1293,7 @@ class Analytics {
         // This previously read the legacy wp_llm_bot_clicks summary table, which is
         // absent on installs where activation-time dbDelta never created it, logging
         // a DB error on every call (flagged by Lane D2 at the Phase D gate).
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $from_summary = $wpdb->get_col(
             "SELECT DISTINCT bot_name FROM {$this->page_clicks_table_name}"
         );
@@ -1390,8 +1303,12 @@ class Analytics {
             array_keys($clicks_last_30)
         ));
 
+        $buckets = [];
+
         foreach ($bot_names as $bot_name) {
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $visits_30 = (int) $wpdb->get_var(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
                 $wpdb->prepare(
                     "SELECT COUNT(*) FROM {$this->table_name}
                     WHERE bot_name = %s AND visit_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
@@ -1399,7 +1316,9 @@ class Analytics {
                 )
             );
 
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $visits_previous = (int) $wpdb->get_var(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
                 $wpdb->prepare(
                     "SELECT COUNT(*) FROM {$this->table_name}
                     WHERE bot_name = %s AND visit_time >= DATE_SUB(NOW(), INTERVAL 60 DAY)
@@ -1408,6 +1327,28 @@ class Analytics {
                 )
             );
 
+            $bucket = $bot_name;
+
+            if (!isset($buckets[$bucket])) {
+                $buckets[$bucket] = [
+                    'visits_30'       => 0,
+                    'visits_previous' => 0,
+                    'clicks'          => 0,
+                ];
+            }
+
+            $buckets[$bucket]['visits_30']       += $visits_30;
+            $buckets[$bucket]['visits_previous'] += $visits_previous;
+            $buckets[$bucket]['clicks']          += isset($clicks_last_30[ $bot_name ])
+                ? $clicks_last_30[ $bot_name ]
+                : 0;
+        }
+
+        foreach ($buckets as $bucket => $totals) {
+            $visits_30       = $totals['visits_30'];
+            $visits_previous = $totals['visits_previous'];
+            $clicks          = $totals['clicks'];
+
             $trend = 0;
             if ($visits_previous > 0) {
                 $trend = (($visits_30 - $visits_previous) / $visits_previous) * 100;
@@ -1415,11 +1356,10 @@ class Analytics {
                 $trend = 100;
             }
 
-            $clicks = isset($clicks_last_30[ $bot_name ]) ? $clicks_last_30[ $bot_name ] : 0;
             $ctr = $visits_30 > 0 ? ( $clicks / $visits_30 ) * 100 : 0;
 
             $bot_stats[] = [
-                'bot_name' => $bot_name,
+                'bot_name' => $bucket,
                 'impressions' => $visits_30,
                 'clicks' => $clicks,
                 'ctr' => round($ctr, 2),
@@ -1438,6 +1378,26 @@ class Analytics {
     }
     
     /**
+     * Wrap page rows in the reporting envelope.
+     *
+     * @param array<int, array<string, mixed>> $rows   Page rows.
+     * @param int                              $offset Request offset.
+     * @param int                              $limit  Request limit (query ceiling).
+     * @return array<string, mixed>
+     */
+    private static function page_rows_envelope(array $rows, int $offset, int $limit): array {
+        $total = count($rows);
+
+        return [
+            'pages'          => $rows,
+            'total'          => $total,
+            'total_is_exact' => $total < $limit,
+            'offset'         => $offset,
+            'limit'          => $limit,
+        ];
+    }
+
+    /**
      * REST endpoint response for page stats
      *
      * @return \WP_REST_Response
@@ -1448,19 +1408,29 @@ class Analytics {
                 $days = $request->get_param('days');
                 $offset = $request->get_param('offset');
                 $limit = $request->get_param('limit');
+                $coverage = $request->get_param( 'coverage' );
             } else {
-                $days = isset($_GET['days']) ? intval($_GET['days']) : 30;
-                $offset = isset($_GET['offset']) ? intval($_GET['offset']) : 0;
-                $limit = isset($_GET['limit']) ? intval($_GET['limit']) : 500;
+                $days = isset($_GET['days']) && is_scalar($_GET['days']) ? intval($_GET['days']) : 30;
+                $offset = isset($_GET['offset']) && is_scalar($_GET['offset']) ? intval($_GET['offset']) : 0;
+                $limit = isset($_GET['limit']) && is_scalar($_GET['limit']) ? intval($_GET['limit']) : 500;
+                $coverage = isset( $_GET['coverage'] ) && is_scalar( $_GET['coverage'] )
+                    ? Crawl_Coverage::sanitize_filter( wp_unslash( (string) $_GET['coverage'] ) )
+                    : Crawl_Coverage::FILTER_ALL;
             }
             if ($days < 1) {
                 $days = 30;
             }
             $offset = max(0, absint($offset));
             $limit = max(1, min(2000, absint($limit) ?: 500));
+            $coverage = Crawl_Coverage::sanitize_filter( $coverage ?? Crawl_Coverage::FILTER_ALL );
+
+            if ( Crawl_Coverage::FILTER_NEVER_VISITED === $coverage ) {
+                return rest_ensure_response( $this->get_never_visited_page_stats( $days, $offset, $limit ) );
+            }
 
             $page_stats = $this->get_page_stats($days, $offset, $limit);
-            return rest_ensure_response($page_stats);
+
+            return rest_ensure_response(self::page_rows_envelope($page_stats, $offset, $limit));
         } catch (\Exception $e) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
                 error_log('Error in get_page_stats_response: ' . $e->getMessage());
@@ -1520,7 +1490,9 @@ class Analytics {
         $limit = max(1, min(2000, absint($limit) ?: 500));
 
         // Grouped pages (paginated) — avoids loading unbounded rows into PHP
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
         $pages = $wpdb->get_results(
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $wpdb->prepare(
                 "SELECT 
                     TRIM(SUBSTRING_INDEX(page_path, '?', 1)) as normalized_path,
@@ -1546,10 +1518,11 @@ class Analytics {
         
         $page_stats = [];
         $site_url = home_url();
-        
-        // Get product paths to exclude when WooCommerce is active
+
         $product_paths = [];
-        if (class_exists('LLMagnet_AI_SEO_Optimizer\\WooCommerce') && WooCommerce::is_active()) {
+        if ( apply_filters( 'llmagnet_commerce_runtime_available', false )
+            && class_exists( __NAMESPACE__ . '\\WooCommerce' )
+            && WooCommerce::is_active() ) {
             $product_paths = WooCommerce::get_product_paths();
         }
         
@@ -1559,7 +1532,7 @@ class Analytics {
             $page_title = $page['page_title'] ?: basename($normalized_path);
             $bot_visits = intval($page['bot_visits']);
             
-            // Skip product pages when WooCommerce is active
+            // Skip product pages when commerce runtime owns that data.
             if (!empty($product_paths) && in_array($normalized_path, $product_paths)) {
                 continue;
             }
@@ -1567,14 +1540,16 @@ class Analytics {
             // Get full URL using normalized path
             $page_url = $site_url . $normalized_path;
             
-            // Parse bots list
+            // Parse bots list.
             $bots_list = !empty($page['bots']) ? explode(',', $page['bots']) : [];
-            $bots_list = array_unique($bots_list);
+            $bots_list = array_values(array_unique($bots_list));
             
             // Get clicks for this specific normalized page path only
             // Match both normalized paths (new format) and paths with query params (old format)
             // This ensures backward compatibility with existing data
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
             $clicks = $wpdb->get_var(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
                 $wpdb->prepare(
                     "SELECT COUNT(*) FROM {$this->page_clicks_table_name} 
                     WHERE page_path = %s 
@@ -1658,5 +1633,128 @@ class Analytics {
         }
         
         return $page_stats;
+    }
+
+    /**
+     * Paginated pages/posts with zero LLM bot visits in the selected window.
+     *
+     * @param int $range_days Window length in days.
+     * @param int $offset     Pagination offset.
+     * @param int $limit      Page size.
+     * @return array{pages: array, total: int, offset: int, limit: int, coverage: string, days: int, scan_capped: bool}
+     */
+    public function get_never_visited_page_stats( $range_days = 30, $offset = 0, $limit = 30 ) {
+        global $wpdb;
+
+        $range_days = max( 1, absint( $range_days ) );
+        $offset     = max( 0, absint( $offset ) );
+        $limit      = max( 1, min( 200, absint( $limit ) ?: 30 ) );
+
+        $visited_paths = Crawl_Coverage::get_visited_paths_set( $wpdb, $this->table_name, $range_days );
+        $product_paths = Crawl_Coverage::get_product_path_exclusions();
+        $generator     = new Generator();
+
+        $results           = [];
+        $never_visited_seen = 0;
+        $query_offset      = 0;
+        $batch_size        = Crawl_Coverage::scan_batch_size( $limit );
+        $max_scan          = Crawl_Coverage::max_scan_posts();
+        $scan_capped       = false;
+
+        while ( $query_offset < $max_scan ) {
+            $posts = get_posts(
+                [
+                    'post_type'      => Crawl_Coverage::page_list_post_types(),
+                    'post_status'    => 'publish',
+                    'posts_per_page' => $batch_size,
+                    'offset'         => $query_offset,
+                    'orderby'        => 'modified',
+                    'order'          => 'DESC',
+                    'has_password'   => false,
+                ]
+            );
+
+            if ( empty( $posts ) ) {
+                break;
+            }
+
+            foreach ( $posts as $post ) {
+                if ( ! Crawl_Coverage::is_never_visited_page_candidate( $post, $visited_paths, $product_paths, $generator ) ) {
+                    continue;
+                }
+
+                if ( $never_visited_seen >= $offset && count( $results ) < $limit ) {
+                    $results[] = $this->format_never_visited_page_stat( $post, $range_days );
+                }
+                ++$never_visited_seen;
+            }
+
+            $query_offset += $batch_size;
+        }
+
+        if ( $query_offset >= $max_scan ) {
+            $remaining = get_posts(
+                [
+                    'post_type'      => Crawl_Coverage::page_list_post_types(),
+                    'post_status'    => 'publish',
+                    'posts_per_page' => 1,
+                    'offset'         => $max_scan,
+                    'fields'         => 'ids',
+                    'has_password'   => false,
+                ]
+            );
+            if ( ! empty( $remaining ) ) {
+                $scan_capped = true;
+            }
+        }
+
+        return [
+            'pages'       => $results,
+            'total'       => $never_visited_seen,
+            'offset'      => $offset,
+            'limit'       => $limit,
+            'coverage'    => Crawl_Coverage::FILTER_NEVER_VISITED,
+            'days'        => $range_days,
+            'scan_capped' => $scan_capped,
+        ];
+    }
+
+    /**
+     * Build a page-stats row for a never-visited post.
+     *
+     * @param \WP_Post $post       Post object.
+     * @param int      $range_days Score window.
+     * @return array
+     */
+    private function format_never_visited_page_stat( \WP_Post $post, $range_days ) {
+        $post_id   = (int) $post->ID;
+        $permalink = get_permalink( $post_id );
+        $path      = Crawl_Coverage::path_from_post( $post );
+        $page_url  = $permalink ? $permalink : home_url( $path );
+
+        $inline_score = null;
+        try {
+            $page_details = new Page_Details();
+            $score_data   = $page_details->calculate_visibility_score( $post_id, $range_days );
+            if ( ! is_wp_error( $score_data ) && isset( $score_data['score'] ) ) {
+                $inline_score = [ 'score' => $score_data['score'] ];
+            }
+        } catch ( \Exception $e ) {
+            // Score calculation failed silently.
+        }
+
+        return [
+            'page_path'          => $path,
+            'page_title'         => $post->post_title,
+            'page_url'           => $page_url,
+            'bot_visits'         => 0,
+            'clicks'             => 0,
+            'ctr'                => 0,
+            'bots'               => [],
+            'post_id'            => $post_id,
+            'visibility_score'   => $inline_score,
+            'never_visited'      => true,
+            'coverage_window_days' => (int) $range_days,
+        ];
     }
 }

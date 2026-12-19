@@ -56,7 +56,7 @@ class Readiness_Recommendations {
 	 * @return string[]
 	 */
 	public static function schema_types_for_url( string $url ): array {
-		$scan = get_option( Schema_Jsonld::OPTION_LAST_SCAN, [] );
+		$scan = get_option( 'llmagnet_schema_last_scan', [] );
 		if ( ! is_array( $scan ) || empty( $scan['pages'] ) ) {
 			return [];
 		}
@@ -96,5 +96,16 @@ class Readiness_Recommendations {
 		$post_types  = isset( $settings['post_types'] ) && is_array( $settings['post_types'] ) ? $settings['post_types'] : [ 'post', 'page' ];
 
 		return in_array( $post->post_type, $post_types, true );
+	}
+
+	/**
+	 * Filter recommendation rows.
+	 *
+	 * @param array<int, array<string, mixed>> $recommendations Recommendation rows.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function apply( array $recommendations ): array {
+		$filtered = apply_filters( 'llmagnet_readiness_recommendations', $recommendations );
+		return is_array( $filtered ) ? $filtered : [];
 	}
 }

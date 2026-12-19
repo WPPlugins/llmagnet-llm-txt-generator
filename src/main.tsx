@@ -2,6 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { initEntry } from './hooks/use-bootstrap';
+
+initEntry('llmagnetLlmsTxtAdmin', 'LLMs.txt Settings');
 
 // Add debugging
 console.log('LLMagnet AI SEO Optimizer React app initializing...');

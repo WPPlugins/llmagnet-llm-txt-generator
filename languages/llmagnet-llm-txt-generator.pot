@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: LLMagnet AI SEO Optimizer 3.4.1\n"
+"Project-Id-Version: LLMagnet AI SEO Optimizer 3.7.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/llmagnet\n"
 "POT-Creation-Date: 2026-06-12T19:34:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -917,10 +917,6 @@ msgstr ""
 msgid "You do not have permission to upload files."
 msgstr ""
 
-#: includes/class-alt-text-manager.php:87
-msgid "This feature is available for premium users only."
-msgstr ""
-
 #: includes/class-alt-text-manager.php:92
 msgid "No image file uploaded."
 msgstr ""
@@ -1030,15 +1026,6 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-email-reports.php:202
-#, php-format
-msgid "[%s] %s LLM Bot Analytics Report - %s"
-msgstr ""
-
-#: includes/class-email-reports.php:452
-msgid "Top Pages for AI Bots"
-msgstr ""
-
 #: includes/class-email-reports.php:455
 msgid "Page"
 msgstr ""
@@ -1049,15 +1036,6 @@ msgstr ""
 
 #: includes/class-email-reports.php:457
 msgid "Score"
-msgstr ""
-
-#: includes/class-email-reports.php:469
-msgid "View details"
-msgstr ""
-
-#: includes/class-email-reports.php:486
-msgid ""
-"Links open the page details drawer in your WordPress admin (login required)."
 msgstr ""
 
 #: includes/class-list-table-columns.php:103
@@ -1358,148 +1336,6 @@ msgstr ""
 
 #: includes/class-robots-txt.php:244
 msgid "Could not write to robots.txt. File may not exist or is not writable."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:262
-msgid "Schema generation is available on Pro, Plus, and Enterprise."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:294
-msgid "Publishing schema is available on Pro, Plus, and Enterprise."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:316
-msgid "Schema saved and will appear in your site HTML."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:358
-msgid "Homepage"
-msgstr ""
-
-#. translators: %s page slug
-#: includes/class-schema-jsonld.php:363
-#, php-format
-msgid "Page: %s"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:378
-msgid "Recent post"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:393 includes/class-schema-jsonld.php:590
-msgid "Product"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:427
-msgid "Could not load this page to read structured data."
-msgstr ""
-
-#. translators: %d HTTP status
-#: includes/class-schema-jsonld.php:441
-#, php-format
-msgid "Unexpected response (%d)"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:461
-msgid "A JSON-LD block contains invalid JSON."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:484
-msgid ""
-"No JSON-LD was found on this page. AI and search engines rely on structured "
-"data to understand your content."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:496
-msgid ""
-"Multiple JSON-LD blocks detected. If you use another SEO plugin, avoid "
-"duplicating the same business or product entities."
-msgstr ""
-
-#. translators: 1: schema type, 2: field name
-#: includes/class-schema-jsonld.php:574
-#, php-format
-msgid ""
-"Consider adding \"%2$s\" to your %1$s schema so machines can read key facts "
-"reliably."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:584
-msgid "Organization"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:587
-msgid "LocalBusiness"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:593
-msgid "Article"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:600
-msgid ""
-"FAQ schema should list question/answer pairs so assistants can reuse them."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:620
-msgid "Add business identity to your site"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:621
-msgid ""
-"Organization or LocalBusiness schema helps AI and search engines understand "
-"who you are and how to cite you."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:622
-msgid "Use Fix & Publish"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:630
-msgid "Product pages may be missing Product schema"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:631
-msgid ""
-"For stores, Product and Offer schema improves how prices and availability "
-"appear. This pack is included on Plus and Enterprise."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:632
-msgid "Learn about store schema"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:640
-msgid "Clarify site-wide context"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:641
-msgid ""
-"WebSite or WebPage JSON-LD connects your brand, search box, and key pages "
-"into one machine-readable graph."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:656
-msgid "Fix invalid JSON-LD"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:657
-msgid ""
-"Broken JSON-LD blocks are ignored by crawlers. Use the preview in Fix & "
-"Publish to validate before going live."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:736
-msgid "Store/Product schema templates are available on Plus and Enterprise."
-msgstr ""
-
-#: includes/class-schema-jsonld.php:832
-msgid "Example product"
-msgstr ""
-
-#: includes/class-schema-jsonld.php:833
-msgid ""
-"Publish a WooCommerce product to replace this placeholder in your graph."
 msgstr ""
 
 #: includes/class-score-store.php:359
@@ -1876,10 +1712,6 @@ msgstr ""
 msgid "Bot Traffic"
 msgstr ""
 
-#: src/components/dashboard-analytics/time-range-filter.tsx:127
-msgid "Available in Plus & Enterprise plans"
-msgstr ""
-
 #: src/components/dashboard-analytics/time-range-filter.tsx:157
 msgid "Upgrade"
 msgstr ""
@@ -2116,10 +1948,6 @@ msgstr ""
 msgid "Remove tag"
 msgstr ""
 
-#: src/components/product-drawer.tsx:230
-msgid "Product details"
-msgstr ""
-
 #: src/components/score-badge.tsx:33
 msgid "Score not calculated yet"
 msgstr ""
@@ -2254,30 +2082,8 @@ msgstr ""
 msgid "Pages data not found."
 msgstr ""
 
-#: src/products-main.tsx:11
-msgid "Products data not found."
-msgstr ""
-
-#: src/products-main.tsx:15
-msgid "WooCommerce Required"
-msgstr ""
-
-#: src/products-main.tsx:16
-msgid "Products analytics requires WooCommerce to be installed and activated."
-msgstr ""
-
-#: src/products-main.tsx:17
-msgid ""
-"Once WooCommerce is active, you'll be able to track product views, add-to-"
-"cart events, and revenue from LLM traffic."
-msgstr ""
-
 #: src/reports-main.tsx:10
 msgid "Reports data not found."
-msgstr ""
-
-#: src/schema-jsonld-main.tsx:10
-msgid "Schema data not loaded."
 msgstr ""
 
 #: src/system-information-main.tsx:10
@@ -2306,10 +2112,6 @@ msgstr ""
 
 #: src/components/reports.tsx
 msgid "Failed to send analytics report. Please try again later."
-msgstr ""
-
-#: src/components/reports.tsx
-msgid "Analytics Reports is a premium feature. Please"
 msgstr ""
 
 #: src/components/reports.tsx
@@ -2363,15 +2165,6 @@ msgid "Company Logo"
 msgstr ""
 
 #: src/components/reports.tsx
-msgid "Enterprise"
-msgstr ""
-
-#: src/components/reports.tsx
-msgid ""
-"Add your company logo to email reports. Available for Enterprise users only."
-msgstr ""
-
-#: src/components/reports.tsx
 msgid "Change Logo"
 msgstr ""
 
@@ -2381,10 +2174,6 @@ msgstr ""
 
 #: src/components/reports.tsx
 msgid "Select Logo"
-msgstr ""
-
-#: src/components/reports.tsx
-msgid "Upgrade to Enterprise to add your company logo"
 msgstr ""
 
 #: src/components/reports.tsx
@@ -2461,18 +2250,8 @@ msgstr ""
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/class-event-alerts.php
-msgid ""
-"%1$s crawled your product \"%2$s\" within an hour of publish — a strong "
-"signal that AI systems are discovering new catalog items quickly."
-msgstr ""
-
 #: includes/class-mcp-oauth.php
 msgid "%1$s wants to connect to %2$s"
-msgstr ""
-
-#: includes/class-event-alerts.php
-msgid "%1$s was detected for the first time on your site, visiting %2$s."
 msgstr ""
 
 #: src/components/products-analytics.tsx
@@ -2485,16 +2264,8 @@ msgid ""
 "accessibility and can help LLMs better understand your images."
 msgstr ""
 
-#: src/components/products-analytics.tsx
-msgid "%d loaded"
-msgstr ""
-
 #: src/components/dashboard.tsx
 msgid "%d missing"
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "%d order"
 msgstr ""
 
 #: src/components/content-settings.tsx
@@ -2509,16 +2280,8 @@ msgstr ""
 msgid "%d%% weight"
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid "%s already outputs JSON-LD"
-msgstr ""
-
 #: src/components/content-settings.tsx
 msgid "%s in llms.txt"
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "%s%% rate"
 msgstr ""
 
 #: src/components/overview.tsx
@@ -2571,24 +2334,8 @@ msgstr ""
 msgid "AI Visit Trends"
 msgstr ""
 
-#: includes/class-event-alerts.php
-msgid "AI bot traffic dropped sharply"
-msgstr ""
-
 #: src/components/readiness-recommendations-list.tsx
 msgid "AI readiness fixes"
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "ATC Rate"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "About pages should use AboutPage schema."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "AboutPage"
 msgstr ""
 
 #: src/components/pages-analytics.tsx
@@ -2599,23 +2346,9 @@ msgstr ""
 msgid "Add ALT text to %d image to improve accessibility and AI context."
 msgstr ""
 
-#: includes/class-product-details.php
-msgid "Add ALT text to %d product image."
-msgstr ""
-
 #: includes/class-page-details.php
 msgid ""
 "Add H2 and H3 headings to structure your content for better readability."
-msgstr ""
-
-#: includes/class-product-details.php
-msgid "Add Product schema"
-msgstr ""
-
-#: includes/class-product-details.php
-msgid ""
-"Add a short description (150–300 characters) to improve product visibility "
-"in AI answers."
 msgstr ""
 
 #: includes/class-page-details.php
@@ -2628,10 +2361,6 @@ msgstr ""
 msgid "Add llms.txt to robots.txt"
 msgstr ""
 
-#: includes/class-product-details.php
-msgid "Add more product tags (recommended: 3–8) to help AI categorization."
-msgstr ""
-
 #: includes/class-page-details.php
 msgid ""
 "Add more tags (recommended: 3–8) to improve categorization for AI systems."
@@ -2639,10 +2368,6 @@ msgstr ""
 
 #: includes/class-page-details.php
 msgid "Add schema in JSON-LD"
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "Add to Cart"
 msgstr ""
 
 #: src/components/onboarding-wizard.tsx
@@ -2669,10 +2394,6 @@ msgstr ""
 msgid "Alt Text"
 msgstr ""
 
-#: includes/class-event-alerts.php
-msgid "An AI bot"
-msgstr ""
-
 #: src/components/dashboard.tsx src/components/overview.tsx
 msgid "An error occurred while generating files."
 msgstr ""
@@ -2683,32 +2404,12 @@ msgid ""
 "anything from your site visitors."
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid "Article / BlogPosting"
-msgstr ""
-
-#: includes/class-product-details.php
-msgid ""
-"Assign at least one category to organize your product catalog for AI "
-"discovery."
-msgstr ""
-
 #: src/components/page-drawer.tsx
 msgid "Avg words/sentence"
 msgstr ""
 
 #: src/components/overview.tsx
 msgid "Based on %1$d visits across %2$d pages in the last %3$d days"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid ""
-"Blog posts should include Article or BlogPosting schema with title, author, "
-"and dates."
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "Bot Impressions"
 msgstr ""
 
 #: src/components/overview.tsx
@@ -2735,22 +2436,9 @@ msgstr ""
 msgid "Bot Visits (30 Days)"
 msgstr ""
 
-#: includes/class-event-alerts.php
-msgid ""
-"Bot visits fell %1$d%% week-over-week (%2$d visits in the last 7 days vs "
-"%3$d the week before). Review your llms.txt, robots.txt, and recent content "
-"changes."
-msgstr ""
-
 #: src/components/pages-analytics.tsx
 msgid ""
 "Bot visits will be automatically logged when LLM crawlers access your pages."
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid ""
-"Bot visits will be automatically logged when LLM crawlers access your "
-"product pages."
 msgstr ""
 
 #: src/components/analytics.tsx
@@ -2758,26 +2446,8 @@ msgid ""
 "Bot visits will be automatically logged when LLM crawlers access your site."
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid "Breadcrumb navigation detected — add BreadcrumbList schema."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Breadcrumbs"
-msgstr ""
-
 #: src/components/dashboard.tsx
 msgid "Breakdown by Post Type:"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid ""
-"Business contact details detected — add Organization or LocalBusiness "
-"schema."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Business information"
 msgstr ""
 
 #: src/components/content-settings.tsx
@@ -2802,12 +2472,6 @@ msgstr ""
 
 #: src/components/content-settings.tsx
 msgid "Cleanup on uninstall"
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid ""
-"Click on any product to view detailed analytics and optimize content to "
-"improve its visibility score."
 msgstr ""
 
 #: src/components/dashboard.tsx
@@ -2880,12 +2544,6 @@ msgid ""
 "body for better AI answers."
 msgstr ""
 
-#: includes/class-product-details.php
-msgid ""
-"Crawled by %d AI bot(s) but the description is thin. Expand product details "
-"for richer AI answers."
-msgstr ""
-
 #: src/components/dashboard.tsx
 msgid "Crawler activity"
 msgstr ""
@@ -2926,16 +2584,8 @@ msgstr ""
 msgid "Edit page"
 msgstr ""
 
-#: includes/class-product-details.php
-msgid "Edit product"
-msgstr ""
-
 #: src/components/overview.tsx
 msgid "Email reports"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Embedded video detected — add VideoObject schema."
 msgstr ""
 
 #: src/components/overview.tsx
@@ -2958,26 +2608,6 @@ msgstr ""
 msgid "Error Loading Page"
 msgstr ""
 
-#: src/components/product-drawer.tsx
-msgid "Error Loading Product"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Event"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Event content detected — add Event schema with schedule and location."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Event pages should include Event schema with dates and location."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Event widget"
-msgstr ""
-
 #: src/components/overview.tsx
 msgid "Excellent"
 msgstr ""
@@ -2990,33 +2620,9 @@ msgstr ""
 msgid "Expand content from %d to 800+ words for improved LLM visibility."
 msgstr ""
 
-#: includes/class-product-details.php
-msgid ""
-"Expand the long description to at least 500 characters with detailed product"
-" information."
-msgstr ""
-
 #: includes/class-page-details.php
 msgid ""
 "Extend your excerpt to 120–160 characters for optimal AI snippet appearance."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid ""
-"FAQ content detected on the page — add FAQPage schema with question/answer "
-"pairs."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "FAQ pages should list questions and answers in FAQPage schema."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "FAQ widget"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "FAQPage"
 msgstr ""
 
 #: src/components/content-settings.tsx
@@ -3031,20 +2637,12 @@ msgstr ""
 msgid "Failed to load page statistics: %s"
 msgstr ""
 
-#: src/components/products-analytics.tsx
-msgid "Failed to load product statistics: %s"
-msgstr ""
-
 #: src/components/onboarding-wizard.tsx
 msgid "Failed to save email"
 msgstr ""
 
 #: src/components/onboarding-wizard.tsx
 msgid "Failed to save email. Please try again."
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Featured Image"
 msgstr ""
 
 #: src/components/content-settings.tsx
@@ -3085,10 +2683,6 @@ msgstr ""
 
 #: src/components/content-settings.tsx
 msgid "GROUP BY CONTENT TYPE"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Gallery Images"
 msgstr ""
 
 #: src/components/first-week-empty-state.tsx
@@ -3145,16 +2739,6 @@ msgstr ""
 msgid "High priority"
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid ""
-"Homepages should declare WebSite schema so search engines understand site-"
-"wide context."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Homepages should include Organization schema describing your brand."
-msgstr ""
-
 #: src/components/overview.tsx
 msgid "How is the score calculated?"
 msgstr ""
@@ -3163,12 +2747,6 @@ msgstr ""
 msgid ""
 "How often AI bots visit this page. Based on crawl frequency, bot quality, "
 "and visit count."
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid ""
-"How often AI bots visit this product. Based on crawl frequency, bot quality,"
-" and visit count."
 msgstr ""
 
 #: src/components/overview.tsx
@@ -3234,13 +2812,6 @@ msgstr ""
 msgid "LLMagnet Dashboard"
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid ""
-"LLMagnet will not print a second schema block on the front end. Use Fix for "
-"copy-ready templates and extend schema inside your SEO plugin (or Elementor "
-"page settings) instead of duplicating entities."
-msgstr ""
-
 #: src/components/content-settings.tsx
 msgid "LLMs-full.txt (complete content)"
 msgstr ""
@@ -3275,16 +2846,6 @@ msgstr ""
 
 #: src/components/products-analytics.tsx src/components/pages-analytics.tsx
 msgid "Loading..."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid ""
-"Local business pages should include address and contact details in "
-"LocalBusiness schema."
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Long Description"
 msgstr ""
 
 #: src/components/content-settings.tsx
@@ -3335,29 +2896,12 @@ msgstr ""
 msgid "Monthly reports are sent to: %s"
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid ""
-"Multiple JSON-LD blocks detected. %s already outputs structured data — avoid"
-" duplicating Organization, WebSite, or Product entities. Use Fix for "
-"templates, or extend schema inside that plugin."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid ""
-"Multiple JSON-LD blocks from different sources were detected. Avoid "
-"duplicating the same business or product entities across blocks."
-msgstr ""
-
 #: src/components/overview.tsx
 msgid "Needs Attention"
 msgstr ""
 
 #: src/components/overview.tsx
 msgid "Needs Improvement"
-msgstr ""
-
-#: includes/class-event-alerts.php
-msgid "New AI bot detected: %s"
 msgstr ""
 
 #: src/components/onboarding-wizard.tsx
@@ -3392,24 +2936,8 @@ msgstr ""
 msgid "No Page Traffic Yet"
 msgstr ""
 
-#: src/components/products-analytics.tsx
-msgid "No Product Traffic Yet"
-msgstr ""
-
-#: includes/class-product-details.php
-msgid ""
-"No Product schema detected — add structured data so AI assistants can quote "
-"price, SKU, and availability."
-msgstr ""
-
 #: src/components/analytics.tsx
 msgid "No bot data available yet"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid ""
-"No images found for this product. Add images in the WooCommerce product "
-"editor."
 msgstr ""
 
 #: src/components/page-drawer.tsx
@@ -3418,16 +2946,6 @@ msgstr ""
 
 #: src/components/pages-analytics.tsx
 msgid "No pages have received bot traffic yet."
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "No products have received bot traffic in the selected period."
-msgstr ""
-
-#: includes/class-product-details.php
-msgid ""
-"No recent AI bot traffic on this product. Check llms.txt inclusion and "
-"robots.txt discovery."
 msgstr ""
 
 #: includes/class-page-details.php
@@ -3462,10 +2980,6 @@ msgstr ""
 
 #: includes/class-product-details.php includes/class-page-details.php
 msgid "Open Agent Ready"
-msgstr ""
-
-#: includes/class-event-alerts.php
-msgid "Open Bot Analytics →"
 msgstr ""
 
 #: src/components/overview.tsx
@@ -3509,12 +3023,6 @@ msgid "Page Visibility Score"
 msgstr ""
 
 #: src/components/page-drawer.tsx
-msgid ""
-"Page editing and visibility scores are available in Plus and Enterprise "
-"plans."
-msgstr ""
-
-#: src/components/page-drawer.tsx
 msgid "Paragraphs"
 msgstr ""
 
@@ -3527,53 +3035,8 @@ msgstr ""
 msgid "Plus Feature"
 msgstr ""
 
-#: src/components/content-settings.tsx
-msgid "Premium feature - Upgrade to enable"
-msgstr ""
-
 #: src/components/onboarding-wizard.tsx
 msgid "Privacy"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Product Descriptions"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Product Visibility Score"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid ""
-"Product content optimization. Based on descriptions, tags, categories, and "
-"image ALT texts."
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid ""
-"Product editing and visibility scores are available in Plus and Enterprise "
-"plans."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid ""
-"Product pages should include Product schema with name, image, and offers."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Product widget"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Product-like content detected in a widget — add Product schema."
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "Products sorted by bot impressions. %d products tracked."
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "Purchase Rate"
 msgstr ""
 
 #: src/components/overview.tsx
@@ -3616,20 +3079,6 @@ msgstr ""
 
 #: includes/class-product-details.php includes/class-page-details.php
 msgid "Review content settings"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid ""
-"Review or testimonial content detected — add Review schema (often nested "
-"under Product)."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Review scan results"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Reviews / Testimonials"
 msgstr ""
 
 #: src/components/content-settings.tsx
@@ -3684,22 +3133,6 @@ msgstr ""
 msgid "Select content for llms.txt and Markdown exports."
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid "Service"
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Service offering content detected — add Service schema."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Service pages should describe offerings with Service schema."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Service widget"
-msgstr ""
-
 #: includes/class-mcp-oauth.php
 msgid "Session expired"
 msgstr ""
@@ -3712,16 +3145,8 @@ msgstr ""
 msgid "Settings saved"
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid "Settings saved. Preview updated."
-msgstr ""
-
 #: src/components/overview.tsx
 msgid "Setup %1$d/4 complete"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Short Description"
 msgstr ""
 
 #: src/components/content-settings.tsx
@@ -3821,18 +3246,8 @@ msgid ""
 "This page is not included in llms.txt exports — AI crawlers may miss it."
 msgstr ""
 
-#: includes/class-product-details.php
-msgid ""
-"This product is not included in llms.txt exports — AI shopping agents may "
-"miss it."
-msgstr ""
-
 #: src/components/onboarding-wizard.tsx
 msgid "This step is complete. Let's continue."
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "Total Revenue"
 msgstr ""
 
 #: src/components/overview.tsx
@@ -3849,11 +3264,6 @@ msgstr ""
 
 #: src/components/dashboard.tsx
 msgid "Total:"
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid ""
-"Track LLM bot traffic to your WooCommerce products and measure conversions."
 msgstr ""
 
 #: src/components/analytics.tsx
@@ -3898,31 +3308,11 @@ msgstr ""
 msgid "Type: %s image"
 msgstr ""
 
-#: src/components/products-analytics.tsx
-msgid "UTM Clicks"
-msgstr ""
-
-#: src/components/overview.tsx
-msgid "Unlock Full AI"
-msgstr ""
-
-#: src/components/overview.tsx
-msgid "Upgrade to Pro"
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid "Upgrade to see this bot"
-msgstr ""
-
 #: includes/class-upgrade-notice.php
 msgid ""
 "Version %s is now active. If an admin page shows a blank screen or "
 "\"useState\" error, hard-refresh your browser (Ctrl+Shift+R or Cmd+Shift+R) "
 "or clear your site cache."
-msgstr ""
-
-#: includes/class-schema-jsonld.php
-msgid "Video"
 msgstr ""
 
 #: src/components/dashboard.tsx
@@ -3984,10 +3374,6 @@ msgid ""
 " up."
 msgstr ""
 
-#: includes/class-schema-jsonld.php
-msgid "WebSite"
-msgstr ""
-
 #: src/components/onboarding-wizard.tsx
 msgid ""
 "Weekly AI visibility reports show exactly how LLMs engage with your site. "
@@ -4010,11 +3396,6 @@ msgstr ""
 
 #: src/components/overview.tsx
 msgid "Whether crawled pages are still accessible and published."
-msgstr ""
-
-#: src/components/products-analytics.tsx
-msgid ""
-"WooCommerce product analytics is available in the Plus and Enterprise plans."
 msgstr ""
 
 #: src/components/content-settings.tsx
@@ -4071,14 +3452,6 @@ msgid ""
 "content."
 msgstr ""
 
-#: includes/class-event-alerts.php
-msgid "Your new product was crawled: %s"
-msgstr ""
-
-#: includes/class-event-alerts.php
-msgid "[%1$s] LLMagnet alert — %2$s"
-msgstr ""
-
 #: src/components/editor-panel.tsx
 msgid "llms.txt"
 msgstr ""
@@ -4089,10 +3462,6 @@ msgstr ""
 
 #: src/components/onboarding-wizard.tsx
 msgid "there"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid " (or use Elementor page settings for page-specific markup)"
 msgstr ""
 
 #: src/components/report-pdf-download-button.tsx
@@ -4115,24 +3484,12 @@ msgstr ""
 msgid "%1$d characters (recommended: 120-160)"
 msgstr ""
 
-#: src/components/product-drawer.tsx
-msgid "%1$d characters (recommended: 150-300)"
-msgstr ""
-
 #: src/components/page-drawer.tsx src/components/product-drawer.tsx
 msgid "%1$d characters (recommended: 50-125)"
 msgstr ""
 
-#: src/components/product-drawer.tsx
-msgid "%1$d characters (recommended: 500-2000)"
-msgstr ""
-
 #: src/components/page-drawer.tsx src/components/product-drawer.tsx
 msgid "%1$d characters — Optimal"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "%1$d characters ✓"
 msgstr ""
 
 #: src/components/page-drawer.tsx
@@ -4178,10 +3535,6 @@ msgstr ""
 msgid "%1$s — Click to show"
 msgstr ""
 
-#: src/components/schema-scan-results.tsx
-msgid "%d URL scanned — all published pages, recent posts, and products."
-msgstr ""
-
 #: src/components/page-drawer.tsx
 msgid "%d character"
 msgstr ""
@@ -4192,10 +3545,6 @@ msgstr ""
 
 #: src/components/page-drawer.tsx
 msgid "%d post"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "%d product"
 msgstr ""
 
 #: src/components/agent-ready/findings-accordion.tsx
@@ -4212,22 +3561,6 @@ msgstr ""
 
 #: src/components/bot-traffic-chart.tsx
 msgid "%s Visits"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "%s handles JSON-LD"
-msgstr ""
-
-#: src/components/product-readiness.tsx
-msgid "%s%% have image ALT"
-msgstr ""
-
-#: src/components/product-readiness.tsx
-msgid "%s%% have short descriptions"
-msgstr ""
-
-#: src/components/product-readiness.tsx
-msgid "%s%% missing tags"
 msgstr ""
 
 #: src/components/system-information.tsx
@@ -4274,10 +3607,6 @@ msgstr ""
 msgid "AI training"
 msgstr ""
 
-#: src/components/ai-revenue-funnel.tsx
-msgid "AI → Revenue Funnel"
-msgstr ""
-
 #: src/components/mcp/ecosystem-card.tsx
 msgid "Abilities API"
 msgstr ""
@@ -4288,10 +3617,6 @@ msgstr ""
 
 #: src/components/mcp/token-manager.tsx
 msgid "Access tokens"
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Action"
 msgstr ""
 
 #: src/components/mcp/token-manager.tsx
@@ -4329,10 +3654,6 @@ msgstr ""
 msgid "Add New Images"
 msgstr ""
 
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Add a product to the WooCommerce cart (write action, opted in)"
-msgstr ""
-
 #: src/components/page-drawer.tsx
 msgid "Add a short excerpt that describes this page..."
 msgstr ""
@@ -4345,14 +3666,6 @@ msgstr ""
 msgid "Add more tags (3-8 recommended)"
 msgstr ""
 
-#: src/components/product-readiness.tsx
-msgid "Add products to see readiness insights."
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Add social profile"
-msgstr ""
-
 #: src/components/page-drawer.tsx src/components/product-drawer.tsx
 msgid "Add tag..."
 msgstr ""
@@ -4361,22 +3674,12 @@ msgstr ""
 msgid "Add the snippet to"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid ""
-"Add your address to output LocalBusiness schema with a PostalAddress block. "
-"Available for all site types."
-msgstr ""
-
 #: src/components/multiple-image-selector.tsx
 msgid "After text"
 msgstr ""
 
 #: src/components/image-selector.tsx
 msgid "After text response"
-msgstr ""
-
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Agent response"
 msgstr ""
 
 #: src/components/agent-ready/score-hero.tsx
@@ -4389,10 +3692,6 @@ msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
 msgid "Agent-readiness features"
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "All (%d)"
 msgstr ""
 
 #: src/components/mcp/status-card.tsx
@@ -4436,10 +3735,6 @@ msgstr ""
 msgid "Analytics unavailable"
 msgstr ""
 
-#: src/components/schema-jsonld.tsx src/components/schema-scan-results.tsx
-msgid "Analyzing pages…"
-msgstr ""
-
 #: src/components/mcp/status-card.tsx
 msgid ""
 "Anyone can read your published content via MCP (search, markdown, site "
@@ -4478,10 +3773,6 @@ msgid ""
 "Attach multiple images that will be displayed with responses from all Large "
 "Language Models (ChatGPT, Claude, Gemini, GPT-4, etc.) and included in the "
 "llms.txt file."
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Attention"
 msgstr ""
 
 #: src/agent-ready-main.tsx
@@ -4523,16 +3814,8 @@ msgid ""
 "Available (WordPress %1$s) — %2$d LLMagnet abilities registered under the"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "Available on Plus and Enterprise (or trial)."
-msgstr ""
-
 #: src/components/system-information.tsx
 msgid "Available — %d abilities registered"
-msgstr ""
-
-#: src/components/product-readiness.tsx
-msgid "Avg Product Visibility"
 msgstr ""
 
 #: src/components/multiple-image-selector.tsx
@@ -4543,16 +3826,8 @@ msgstr ""
 msgid "Before text response"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "Blog / publisher"
-msgstr ""
-
 #: src/components/reports.tsx
 msgid "Bot Name"
-msgstr ""
-
-#: src/components/ai-revenue-funnel.tsx
-msgid "Bot Product Views"
 msgstr ""
 
 #: src/components/product-of-week.tsx
@@ -4563,32 +3838,12 @@ msgstr ""
 msgid "Bot Visits for the Week of %s"
 msgstr ""
 
-#: src/components/top-products.tsx
-msgid "Bot visits to products will appear here."
-msgstr ""
-
 #: src/components/pages-overview.tsx src/components/top-pages-products.tsx
 msgid "Bot visits will appear here once crawlers access your pages."
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "Brand or organization name"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Brief product summary shown in listings..."
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Business / organization"
-msgstr ""
-
 #: src/components/agent-ready/feature-toggles.tsx
 msgid "Canonical fill (only without an SEO plugin)"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Categories are managed in the WooCommerce product editor"
 msgstr ""
 
 #: src/components/page-drawer.tsx
@@ -4629,18 +3884,6 @@ msgstr ""
 
 #: src/components/bot-traffic-chart.tsx
 msgid "Choose bot models to show data"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "City"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Click"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "Click the"
 msgstr ""
 
 #: src/components/mcp/token-manager.tsx
@@ -4695,10 +3938,6 @@ msgstr ""
 msgid "Copy config"
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid "Copy for Elementor"
-msgstr ""
-
 #: src/components/mcp/connect-guides.tsx
 msgid "Copy prompt with token"
 msgstr ""
@@ -4707,18 +3946,10 @@ msgstr ""
 msgid "Copy setup prompt"
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid "Copy the schema below (use"
-msgstr ""
-
 #: src/components/mcp/connect-guides.tsx
 msgid ""
 "Copy this prompt and paste it into %1$s. The agent will create the config, "
 "connect to this site, and verify the tools — no manual editing needed."
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "Copy with script"
 msgstr ""
 
 #: src/components/mcp/connect-guides.tsx
@@ -4733,24 +3964,12 @@ msgstr ""
 msgid "Copy-paste configs pre-filled with this site's MCP endpoint."
 msgstr ""
 
-#: src/components/schema-jsonld.tsx
-msgid "Could not generate"
-msgstr ""
-
 #: src/components/report-pdf-download-button.tsx
 msgid "Could not generate PDF."
 msgstr ""
 
 #: src/components/system-information.tsx
 msgid "Could not load MCP status: %s"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Could not publish"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Country code"
 msgstr ""
 
 #: src/components/mcp/connect-guides.tsx
@@ -4805,11 +4024,6 @@ msgstr ""
 msgid "Detailed findings and one-click fixes are a Pro feature"
 msgstr ""
 
-#: src/components/product-drawer.tsx
-msgid ""
-"Detailed product description with features, benefits, specifications..."
-msgstr ""
-
 #: src/components/system-information.tsx
 msgid "Detected"
 msgstr ""
@@ -4842,10 +4056,6 @@ msgstr ""
 
 #: src/components/page-drawer.tsx
 msgid "Edit post in WordPress"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Edit product in WooCommerce →"
 msgstr ""
 
 #: src/components/reports.tsx
@@ -4900,20 +4110,8 @@ msgstr ""
 msgid "Endpoint:"
 msgstr ""
 
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Enter to send · public WebMCP route"
-msgstr ""
-
 #: src/components/mentions-overview.tsx
 msgid "Error fetching data"
-msgstr ""
-
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Error: %s"
-msgstr ""
-
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Error: network request failed."
 msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
@@ -4936,20 +4134,8 @@ msgstr ""
 msgid "Failed to load MCP status."
 msgstr ""
 
-#: src/components/product-readiness.tsx src/components/ai-revenue-funnel.tsx
-msgid "Failed to load data"
-msgstr ""
-
 #: src/components/page-drawer.tsx
 msgid "Failed to load page details"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Failed to load product details"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Failed to load recommendations"
 msgstr ""
 
 #: src/components/visibility-timeline.tsx
@@ -4968,16 +4154,8 @@ msgstr ""
 msgid "Failed to save page"
 msgstr ""
 
-#: src/components/product-drawer.tsx
-msgid "Failed to save product"
-msgstr ""
-
 #: src/components/page-drawer.tsx
 msgid "Failed to update page"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Failed to update product"
 msgstr ""
 
 #: src/components/multiple-image-selector.tsx
@@ -4996,18 +4174,6 @@ msgstr ""
 msgid "Fill OG/canonical tags only when no SEO plugin owns them."
 msgstr ""
 
-#: src/components/product-readiness.tsx
-msgid "Fix issues in Products →"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "Fix schema"
-msgstr ""
-
-#: src/components/plan-chip.tsx
-msgid "Free"
-msgstr ""
-
 #: src/components/reports.tsx
 msgid "Freq"
 msgstr ""
@@ -5020,26 +4186,8 @@ msgstr ""
 msgid "Generate your llms.txt →"
 msgstr ""
 
-#: src/components/schema-jsonld.tsx
-msgid "Generated JSON-LD (preview)"
-msgstr ""
-
 #: src/components/system-information.tsx
 msgid "Generated Markdown Files"
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Good (%d)"
-msgstr ""
-
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid ""
-"HTTP %1$d — enable WebMCP first; the public routes are off while the toggle "
-"is off"
-msgstr ""
-
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "HTTP %d"
 msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
@@ -5057,17 +4205,6 @@ msgstr ""
 
 #: src/components/reports.tsx
 msgid "Health"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid ""
-"Help search engines and AI understand your site with structured data. Scan "
-"what you already have, follow plain-language recommendations, then generate "
-"and publish JSON-LD without writing code."
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Home"
 msgstr ""
 
 #: src/components/mcp/token-manager.tsx
@@ -5114,10 +4251,6 @@ msgid ""
 "connector."
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "Include a Product example"
-msgstr ""
-
 #: src/components/agent-ready/feature-toggles.tsx
 msgid ""
 "IndexNow is already provided by %1$s — LLMagnet defers to avoid double "
@@ -5128,20 +4261,12 @@ msgstr ""
 msgid "Indexed Images"
 msgstr ""
 
-#: src/components/schema-preview.tsx
-msgid "Invalid JSON"
-msgstr ""
-
 #: src/components/page-drawer.tsx src/components/product-drawer.tsx
 msgid "Invalid JSON response from server"
 msgstr ""
 
 #: src/components/page-drawer.tsx
 msgid "Invalid post ID"
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Invalid product ID"
 msgstr ""
 
 #: src/components/mcp/token-manager.tsx
@@ -5183,14 +4308,6 @@ msgstr ""
 msgid "LLMS.txt Size"
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid ""
-"LLMagnet detected that %1$s already outputs structured data. We will not "
-"print a second schema block on the live site. Copy the templates below and "
-"add or extend schema inside %1$s%2$s — avoid duplicating Organization, "
-"WebSite, or Product entities."
-msgstr ""
-
 #: src/components/onboarding-wizard.tsx
 msgid "LLMagnet onboarding"
 msgstr ""
@@ -5217,10 +4334,6 @@ msgstr ""
 msgid "Learn more"
 msgstr ""
 
-#: src/components/schema-jsonld.tsx
-msgid "Learn more:"
-msgstr ""
-
 #: src/components/mcp/token-manager.tsx
 msgid "Legacy token (set via WP-CLI) is active"
 msgstr ""
@@ -5239,12 +4352,6 @@ msgstr ""
 msgid "Link discovery headers"
 msgstr ""
 
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid ""
-"Live status of the W3C Web Model Context API in your own browser, and the "
-"tools this site registers for agents."
-msgstr ""
-
 #: src/components/system-information.tsx src/components/mcp/mcp-page.tsx
 msgid "Loading MCP status…"
 msgstr ""
@@ -5257,24 +4364,8 @@ msgstr ""
 msgid "Loading table"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "Local business (address & phone)"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Location (optional)"
-msgstr ""
-
 #: src/components/reports.tsx
 msgid "Logo"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Logo image URL (optional)"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Logo preview"
 msgstr ""
 
 #: src/components/mcp/mcp-page.tsx
@@ -5330,10 +4421,6 @@ msgstr ""
 msgid "Markdown content negotiation"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "Media library"
-msgstr ""
-
 #: src/components/mentions-overview.tsx
 msgid "Mentions in the last 30 days"
 msgstr ""
@@ -5346,36 +4433,16 @@ msgstr ""
 msgid "Missing ALT text"
 msgstr ""
 
-#: src/components/schema-scan-results.tsx
-msgid "Missing schema (%d)"
-msgstr ""
-
 #: src/components/reports.tsx
 msgid "My Website"
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Needs attention (%d)"
 msgstr ""
 
 #: src/components/mcp/token-manager.tsx
 msgid "New token secret"
 msgstr ""
 
-#: src/components/ai-revenue-funnel.tsx
-msgid "No AI Commerce Activity"
-msgstr ""
-
-#: src/components/ai-revenue-funnel.tsx
-msgid "No AI-attributed commerce activity in the last 30 days."
-msgstr ""
-
 #: src/components/mcp/activity-log.tsx
 msgid "No MCP calls yet — connect a client above."
-msgstr ""
-
-#: src/components/product-readiness.tsx
-msgid "No Products Found"
 msgstr ""
 
 #: src/components/product-of-week.tsx
@@ -5394,12 +4461,6 @@ msgstr ""
 msgid "No image selected"
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid ""
-"No missing entities detected for this page. Run a fresh scan if you recently"
-" updated schema."
-msgstr ""
-
 #: src/components/pages-overview.tsx src/components/top-pages-products.tsx
 msgid "No page traffic yet."
 msgstr ""
@@ -5408,16 +4469,8 @@ msgstr ""
 msgid "No parameters."
 msgstr ""
 
-#: src/components/top-products.tsx
-msgid "No product traffic yet."
-msgstr ""
-
 #: src/components/product-of-week.tsx
 msgid "No products were viewed by bots in the last week."
-msgstr ""
-
-#: src/components/schema-recommendations.tsx
-msgid "No recommendations yet. Run a scan to see tailored suggestions."
 msgstr ""
 
 #: src/components/page-drawer.tsx src/components/product-drawer.tsx
@@ -5490,18 +4543,6 @@ msgstr ""
 msgid "Open LLMagnet →"
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid "Open in Elementor"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "Open the page in Elementor."
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "Open this page in"
-msgstr ""
-
 #: src/components/page-drawer.tsx
 msgid "Optimal tag count"
 msgstr ""
@@ -5522,12 +4563,6 @@ msgstr ""
 msgid "Page analytics is available in the premium version."
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid ""
-"Page schema from Elementor is merged into the single LLMagnet JSON-LD block "
-"(site graph + page entities) — not a separate script tag."
-msgstr ""
-
 #: src/components/mcp/tools-list.tsx
 msgid "Parameter"
 msgstr ""
@@ -5536,24 +4571,12 @@ msgstr ""
 msgid "Pass"
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid "Paste in Elementor"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "Paste into"
-msgstr ""
-
 #: src/components/mcp/connect-guides.tsx
 msgid "Paste the endpoint URL:"
 msgstr ""
 
 #: src/components/mcp/connect-guides.tsx
 msgid "Paste the snippet (it uses the mcp-remote shim for Bearer auth)."
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Phone"
 msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
@@ -5588,18 +4611,6 @@ msgstr ""
 msgid "Plus"
 msgstr ""
 
-#: src/components/schema-jsonld.tsx
-msgid "Poor"
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Post"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Postal code"
-msgstr ""
-
 #: src/components/system-information.tsx
 msgid "Posts Available to Export"
 msgstr ""
@@ -5617,18 +4628,6 @@ msgstr ""
 msgid "Premium Product Example"
 msgstr ""
 
-#: src/components/schema-preview.tsx
-msgid "Preview"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Preview unavailable for this URL."
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Previous"
-msgstr ""
-
 #: src/components/mcp/status-card.tsx
 msgid "Private (recommended)"
 msgstr ""
@@ -5643,18 +4642,6 @@ msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
 msgid "Pro feature"
-msgstr ""
-
-#: src/components/product-readiness.tsx
-msgid "Product Readiness for AI"
-msgstr ""
-
-#: src/components/top-products.tsx
-msgid "Product analytics is available in the Plus and Enterprise plans."
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "Product image"
 msgstr ""
 
 #: src/components/product-of-week.tsx
@@ -5678,18 +4665,10 @@ msgstr ""
 msgid "Public read"
 msgstr ""
 
-#: src/components/schema-jsonld.tsx
-msgid "Publish to website"
-msgstr ""
-
 #: src/components/mcp/status-card.tsx
 msgid ""
 "Published content also becomes readable anonymously. Write tools still "
 "require an authenticated read/write token."
-msgstr ""
-
-#: src/components/ai-revenue-funnel.tsx
-msgid "Purchases"
 msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
@@ -5720,10 +4699,6 @@ msgstr ""
 msgid "Recent activity"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "Recommended: at least 3 social profiles (e.g. LinkedIn, X, Facebook)."
-msgstr ""
-
 #: src/components/mcp/activity-log.tsx
 msgid "Refresh"
 msgstr ""
@@ -5732,16 +4707,8 @@ msgstr ""
 msgid "Refresh activity"
 msgstr ""
 
-#: src/components/schema-jsonld.tsx
-msgid "Refresh recommendations"
-msgstr ""
-
 #: src/components/visibility-timeline.tsx
 msgid "Refresh score data"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Region / state"
 msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
@@ -5750,16 +4717,8 @@ msgid ""
 "on every front-end page."
 msgstr ""
 
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Registered tools (%d)"
-msgstr ""
-
 #: src/components/mcp/connect-guides.tsx
 msgid "Reload Cursor; the server appears under MCP settings."
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Remove social profile"
 msgstr ""
 
 #: src/components/mcp/connect-guides.tsx
@@ -5794,16 +4753,6 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
-#: src/components/ai-revenue-funnel.tsx
-msgid "Revenue from AI"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid ""
-"Review the notes above. Run a fresh scan if you recently updated schema on "
-"this page."
-msgstr ""
-
 #: src/components/mcp/token-manager.tsx
 msgid "Revoke"
 msgstr ""
@@ -5820,24 +4769,8 @@ msgstr ""
 msgid "Root Path"
 msgstr ""
 
-#: src/components/schema-jsonld.tsx
-msgid "Run a scan to compute score."
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Run a scan to see structured data coverage."
-msgstr ""
-
 #: src/agent-ready-main.tsx
 msgid "Run audit"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Run fresh scan"
-msgstr ""
-
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Run search"
 msgstr ""
 
 #: src/components/mcp/connect-guides.tsx
@@ -5858,68 +4791,8 @@ msgid ""
 "discovery files, machine-readable content, security headers, and WebMCP."
 msgstr ""
 
-#: src/components/schema-jsonld.tsx src/components/schema-wizard.tsx
-msgid "Save & Generate preview"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Saved."
-msgstr ""
-
 #: src/components/llms-include-toggle.tsx
 msgid "Saving…"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid ""
-"Scale: Poor · Fair · Good · Excellent — from the scan (JSON-LD coverage, "
-"checks, and issues)."
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Scan"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Scan failed"
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Scan running in the background — results update as pages are analyzed."
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Scanning %1$d/%2$d pages (%3$d%%)"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid ""
-"Scans and recommendations are available for everyone. Generating and "
-"publishing JSON-LD requires Pro, Plus, or Enterprise (trials included)."
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Schema JSON-LD sections"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Schema builder"
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Schema found"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Schema health score %1$d out of 100"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Schema health score loading"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Schema validator"
 msgstr ""
 
 #: src/components/mcp/token-manager.tsx
@@ -5928,10 +4801,6 @@ msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
 msgid "Search"
-msgstr ""
-
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Search your site like an agent would…"
 msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
@@ -5964,10 +4833,6 @@ msgstr ""
 #: src/components/image-selector.tsx
 #: src/components/multiple-image-selector.tsx
 msgid "Select from Media Library"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Select logo"
 msgstr ""
 
 #: src/components/image-selector.tsx
@@ -6012,34 +4877,14 @@ msgstr ""
 msgid "Short"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "Short description"
-msgstr ""
-
 #: src/components/reports.tsx
 msgid ""
 "Should you require any additional information or have questions regarding "
 "this report, please do not hesitate to contact us."
 msgstr ""
 
-#: src/components/schema-scan-results.tsx
-msgid "Showing %1$d–%2$d of %3$d"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Site type"
-msgstr ""
-
 #: src/components/mcp/connect-guides.tsx
 msgid "Smoke test with curl:"
-msgstr ""
-
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Smoke-test"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Social profiles"
 msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
@@ -6048,20 +4893,8 @@ msgid ""
 "rules)."
 msgstr ""
 
-#: src/components/schema-scan-results.tsx
-msgid "Status"
-msgstr ""
-
 #: src/components/mcp/connect-guides.tsx
 msgid "Streamable HTTP (stateless)"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Street"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "Structure health"
 msgstr ""
 
 #: src/components/mcp/status-card.tsx
@@ -6082,18 +4915,6 @@ msgstr ""
 
 #: src/components/mcp/activity-log.tsx
 msgid "The last 50 MCP calls handled by this server."
-msgstr ""
-
-#: src/components/image-selector.tsx
-msgid ""
-"This feature is available for premium users only. Upgrade to attach images "
-"to your LLM responses."
-msgstr ""
-
-#: src/components/multiple-image-selector.tsx
-msgid ""
-"This feature is available for premium users only. Upgrade to attach multiple"
-" images to your LLM responses."
 msgstr ""
 
 #: src/components/reports.tsx
@@ -6150,10 +4971,6 @@ msgstr ""
 msgid "Transport:"
 msgstr ""
 
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "Try WebMCP"
-msgstr ""
-
 #: src/components/schema-scan-results.tsx src/components/mcp/tools-list.tsx
 msgid "Type"
 msgstr ""
@@ -6168,14 +4985,6 @@ msgstr ""
 
 #: src/components/reports.tsx
 msgid "URL Structure"
-msgstr ""
-
-#: src/components/schema-scan-results.tsx
-msgid "Unknown"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx src/components/schema-scan-results.tsx
-msgid "Untitled"
 msgstr ""
 
 #: src/components/multiple-image-selector.tsx
@@ -6211,34 +5020,8 @@ msgstr ""
 msgid "Use this logo"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid ""
-"Uses your WordPress site logo when set. You can also paste a URL or pick "
-"from the media library."
-msgstr ""
-
-#: src/components/schema-preview.tsx
-msgid "Valid JSON"
-msgstr ""
-
 #: src/components/schema-scan-results.tsx
 msgid "View"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "View plans"
-msgstr ""
-
-#: src/components/plan-chip.tsx
-msgid "View pricing plans"
-msgstr ""
-
-#: src/components/ai-revenue-funnel.tsx
-msgid "View products →"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "View-only on your plan."
 msgstr ""
 
 #: src/components/visibility-timeline.tsx
@@ -6273,12 +5056,6 @@ msgstr ""
 msgid "Warning"
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid ""
-"We analyzed this page and found structured data gaps. Copy the JSON-LD below"
-" into your theme, page builder, or SEO plugin."
-msgstr ""
-
 #: src/components/bot-traffic-chart.tsx
 msgid ""
 "We couldn't load your analytics (missing API configuration). Please reload "
@@ -6302,10 +5079,6 @@ msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
 msgid "WebMCP “Add to cart” tool"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "Website URL"
 msgstr ""
 
 #: src/components/reports.tsx
@@ -6336,18 +5109,10 @@ msgstr ""
 msgid "Well-known endpoints"
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid "What we found"
-msgstr ""
-
 #: src/components/llms-include-toggle.tsx
 msgid ""
 "When off, this content is left out of llms.txt, llms-full.txt and the "
 "markdown docs. Changes apply to the export files right away."
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "Widget"
 msgstr ""
 
 #: src/components/system-information.tsx
@@ -6404,24 +5169,8 @@ msgid ""
 "analytics stay private."
 msgstr ""
 
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid ""
-"Your browser doesn\\u2019t support WebMCP yet — tools are registered for "
-"browsers/agents that do."
-msgstr ""
-
 #: src/agent-ready-main.tsx
 msgid "Your score and domain breakdown are shown above."
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid ""
-"already outputs JSON-LD on your site. LLMagnet will not add a second block —"
-" use"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "and click"
 msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
@@ -6440,24 +5189,8 @@ msgstr ""
 msgid "e.g. Claude Desktop"
 msgstr ""
 
-#: src/components/schema-wizard.tsx
-msgid "e.g. IL, US"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "for templates and extend schema inside"
-msgstr ""
-
-#: src/components/schema-fix-modal.tsx
-msgid "gear (bottom-left) →"
-msgstr ""
-
 #: src/components/mcp/tools-list.tsx
 msgid "idempotent"
-msgstr ""
-
-#: src/components/schema-wizard.tsx
-msgid "in the graph (uses a sample product when available)."
 msgstr ""
 
 #: src/components/mcp/connect-guides.tsx
@@ -6470,10 +5203,6 @@ msgid ""
 " of them serve HTTPS before enabling."
 msgstr ""
 
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "is available in this browser."
-msgstr ""
-
 #: src/components/wp-dashboard-widget.tsx
 msgid "llms.txt updated %s"
 msgstr ""
@@ -6484,10 +5213,6 @@ msgstr ""
 
 #: src/components/agent-ready/feature-toggles.tsx
 msgid "nosniff, Referrer-Policy, Permissions-Policy, HSTS, CSP report-only."
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid "or Elementor page settings."
 msgstr ""
 
 #: src/components/visibility-timeline.tsx
@@ -6510,17 +5235,6 @@ msgstr ""
 msgid "scope · stored hashed on the server."
 msgstr ""
 
-#: src/components/schema-fix-modal.tsx
-msgid "tab →"
-msgstr ""
-
-#: src/components/schema-jsonld.tsx
-msgid ""
-"to save your details and refresh the JSON-LD below, then publish when ready."
-" This saves your graph and prints one JSON-LD script in the site HTML "
-"(wp_head). Other SEO plugins may also output schema—we don't remove theirs."
-msgstr ""
-
 #: src/agent-ready-main.tsx
 msgid "to see every finding with evidence and apply automated fixes."
 msgstr ""
@@ -6541,20 +5255,12 @@ msgstr ""
 msgid "your AI client"
 msgstr ""
 
-#: src/components/agent-ready/webmcp-try-it.tsx
-msgid "— WebMCP is currently off"
-msgstr ""
-
 #: src/components/mcp/token-manager.tsx
 msgid "— all tools, including future write actions."
 msgstr ""
 
 #: src/components/mcp/token-manager.tsx
 msgid "— read-only tools (recommended)."
-msgstr ""
-
-#: src/components/product-drawer.tsx
-msgid "✓ Optimal tag count"
 msgstr ""
 
 #: src/components/first-week-empty-state.tsx
@@ -6719,10 +5425,6 @@ msgstr ""
 msgid "Loving LLMagnet so far?"
 msgstr ""
 
-#: src/components/product-drawer.tsx
-msgid "Managed in the WooCommerce product editor."
-msgstr ""
-
 #: src/components/page-drawer.tsx
 msgid "Managed in the WordPress post editor."
 msgstr ""
@@ -6767,18 +5469,6 @@ msgstr ""
 msgid "Rating must be between 1 and 5."
 msgstr ""
 
-#: src/components/reports.tsx
-msgid ""
-"Saving email report settings is a premium feature. Upgrade to schedule "
-"automated reports."
-msgstr ""
-
-#: src/components/reports.tsx
-msgid ""
-"Scheduled email reports are a premium feature. Preview the settings below "
-"and"
-msgstr ""
-
 #: src/components/score-gauge.tsx
 msgid "Score %d out of 100"
 msgstr ""
@@ -6787,22 +5477,10 @@ msgstr ""
 msgid "Score scale"
 msgstr ""
 
-#: src/components/overview.tsx
-msgid ""
-"See exactly how ChatGPT, Claude and Gemini find your site — full bot "
-"analytics, impressions, clicks and CTR."
-msgstr ""
-
 #: src/components/system-information.tsx
 msgid ""
 "Send anonymous admin usage events (page views, settings changes, star "
 "ratings) to help improve LLMagnet. Off by default until you opt in."
-msgstr ""
-
-#: src/components/reports.tsx
-msgid ""
-"Sending analytics reports is a premium feature. Upgrade to send reports to "
-"your inbox."
 msgstr ""
 
 #: src/components/system-information.tsx
@@ -6841,10 +5519,6 @@ msgstr ""
 msgid "to enable them."
 msgstr ""
 
-#: src/components/trial-cta.tsx
-msgid "%d days free"
-msgstr ""
-
 #: src/components/overview.tsx
 msgid "50% off the first year. Annual plans only — don't miss out."
 msgstr ""
@@ -6853,28 +5527,8 @@ msgstr ""
 msgid "Enable the MCP server"
 msgstr ""
 
-#: src/components/trial-cta.tsx
-msgid "Every premium feature, unlocked. No credit card required."
-msgstr ""
-
-#: src/components/overview.tsx
-msgid "See exactly how ChatGPT, Claude and Gemini find your site."
-msgstr ""
-
-#: src/components/trial-cta.tsx
-msgid "See your full AI traffic picture"
-msgstr ""
-
 #: src/components/trial-cta.tsx includes/class-admin.php
 msgid "Start Free Trial"
-msgstr ""
-
-#: src/components/trial-cta.tsx
-msgid "Start free trial"
-msgstr ""
-
-#: src/components/trial-cta.tsx
-msgid "Start your %d-day free trial — no credit card needed"
 msgstr ""
 
 #: includes/class-agent-audit.php
@@ -6914,10 +5568,1086 @@ msgid ""
 "check)."
 msgstr ""
 
-#: src/components/plan-chip.tsx
-msgid "Free trial - %d day left"
+#: includes/class-admin.php
+msgid ""
+"%1$s is managing your llms.txt file, so LLMagnet is not generating llms.txt "
+"or llms-full.txt to avoid serving conflicting content at the same URL. To "
+"let LLMagnet manage llms.txt instead, disable the llms.txt feature in %2$s."
 msgstr ""
 
-#: src/components/plan-chip.tsx
-msgid "Free trial - %d days left"
+#: src/components/pages-analytics.tsx
+msgid "%d page never visited"
+msgstr ""
+
+#: src/components/visibility-score-radar.tsx
+msgid "%d/100"
+msgstr ""
+
+#: src/components/pages-analytics.tsx src/components/products-analytics.tsx
+msgid "All traffic"
+msgstr ""
+
+#: includes/class-admin.php
+msgid "Another SEO plugin"
+msgstr ""
+
+#: src/components/bot-traffic-chart.tsx
+#: src/components/dashboard-analytics/time-range-filter.tsx
+msgid "Available in Plus & Ultra plans"
+msgstr ""
+
+#: src/components/pages-analytics.tsx
+msgid "Count may be incomplete on very large sites."
+msgstr ""
+
+#: src/components/pages-analytics.tsx
+msgid ""
+"Every tracked page received at least one LLM bot visit in the last %d days."
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "Merge the snippet into"
+msgstr ""
+
+#: src/components/pages-analytics.tsx src/components/products-analytics.tsx
+msgid "Never visited"
+msgstr ""
+
+#: src/components/pages-analytics.tsx
+msgid "No bot visits"
+msgstr ""
+
+#: src/components/pages-analytics.tsx src/components/products-analytics.tsx
+msgid "No visits · %dd"
+msgstr ""
+
+#: src/components/page-drawer.tsx
+msgid ""
+"Page editing and visibility scores are available in Plus and Ultra plans."
+msgstr ""
+
+#: src/components/content-settings.tsx
+msgid ""
+"Pro feature: the free plan includes llms.txt and per-page markdown exports "
+"only — not llms-full.txt."
+msgstr ""
+
+#: src/components/content-settings.tsx
+msgid ""
+"Pro: export full post bodies in a single llms-full.txt file for AI crawlers."
+msgstr ""
+
+#: src/components/pages-analytics.tsx
+msgid "Published pages with no LLM bot visits in the last %d days."
+msgstr ""
+
+#: src/lib/visibility-score-criteria.ts
+msgid "Quality"
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "Restart the group:"
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "Run"
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "Run the command below, replacing"
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "Start Hermes with"
+msgstr ""
+
+#: src/components/nav-sidebar.tsx src/components/ucp/ucp-page-header.tsx
+#: includes/class-admin.php
+msgid "UCP"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Ultra"
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "Verify with"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "View breakdown chart"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "View score"
+msgstr ""
+
+#: src/components/visibility-score-radar.tsx
+msgid "Visibility score breakdown chart"
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "and copy the agent group ID."
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "if it is already running."
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "or type"
+msgstr ""
+
+#: includes/class-admin.php
+msgid "that plugin"
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid ""
+"under mcp.servers (OpenClaw supports remote HTTP MCP natively — no mcp-"
+"remote)."
+msgstr ""
+
+#: src/components/mcp/connect-guides.tsx
+msgid "under mcp_servers (Hermes supports remote HTTP MCP natively)."
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "%+d%% vs prior period"
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "%+s vs prior period"
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "%d%% of AI sessions"
+msgstr ""
+
+#: src/components/connections/traffic-chart.tsx
+msgid "%s AI referrals"
+msgstr ""
+
+#: src/components/connections/traffic-chart.tsx
+msgid "%s other referrals"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid ""
+"A separate add-on with llms-full.txt export, scheduled email reports, schema"
+" JSON-LD tools, AI alt text and more."
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "AI / referral traffic"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "AI / referral traffic (GA4)"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "AI REFERRALS (GA4)"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "AI chat & referral sessions"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "AI referrals"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "AVG POSITION"
+msgstr ""
+
+#: src/components/product-of-week.tsx src/components/top-products.tsx
+#: src/components/product-readiness.tsx src/components/ai-revenue-funnel.tsx
+msgid "Available with LLMagnet Plus, a separate add-on."
+msgstr ""
+
+#: src/components/agent-ready/feature-toggles.tsx
+msgid "Available with LLMagnet Plus."
+msgstr ""
+
+#: src/components/image-selector.tsx
+#: src/components/multiple-image-selector.tsx
+msgid "Available with LLMagnet Pro, a separate add-on."
+msgstr ""
+
+#: src/components/content-settings.tsx
+#: src/components/agent-ready/findings-accordion.tsx
+#: src/components/agent-ready/feature-toggles.tsx
+msgid "Available with LLMagnet Pro."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Change property"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Change site"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+#: src/components/connections/property-picker-modal.tsx
+msgid "Choose GA4 property"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+#: src/components/connections/property-picker-modal.tsx
+msgid "Choose Search Console site"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Choose property"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Clicks & impressions · generative signals when available"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Connect GA4"
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid ""
+"Connect GA4 or Search Console and choose a property to load live metrics. "
+"Mock dashboard mode is off."
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid ""
+"Connect Google Analytics 4 and Search Console to see AI referral traffic and"
+" generative search insights."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+#: src/components/connections/dashboard-panel.tsx
+msgid "Connect Search Console"
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Connect the source before choosing a property."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Connect the source before listing properties."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Connect your Google sources"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Connected"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Connection actions"
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "Connections bootstrap data missing."
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid ""
+"Connections could not be loaded. Check that WordPress REST is available."
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "Connections is taking too long to load. Try refreshing the page."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Could not exchange OAuth code for tokens."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Could not exchange OAuth ticket for tokens."
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "Could not load connections"
+msgstr ""
+
+#: src/components/connections/property-picker-modal.tsx
+msgid "Could not load properties"
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "Could not load the dashboard preview"
+msgstr ""
+
+#: includes/class-google-connections-tokens.php
+msgid "Could not refresh Google OAuth tokens."
+msgstr ""
+
+#: src/components/connections/property-picker-modal.tsx
+msgid "Could not save property"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Dashboard preview"
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "Design preview · sample metrics"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Disconnect"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Disconnect GA4"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Disconnect Search Console"
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "Disconnect failed"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid ""
+"Event alerts are loading from LLMagnet Pro. Refresh if toggles stay "
+"disabled."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Event alerts for notable AI traffic changes"
+msgstr ""
+
+#: includes/class-analytics.php
+msgid "Event alerts require LLMagnet Pro."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid ""
+"Event-driven alerts are included in LLMagnet Pro — install and activate the "
+"Pro plugin to enable these toggles."
+msgstr ""
+
+#: includes/class-admin-wp-helper.php
+msgid "Free Version"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "From AI / referral sessions"
+msgstr ""
+
+#: src/components/nav-sidebar.tsx
+#: src/components/connections/connections-page.tsx includes/class-admin.php
+msgid "GA4 & Search Console"
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid ""
+"GA4 is connected. Add Search Console to unlock query & generative search "
+"insights — dashboard shows GA4 only for now."
+msgstr ""
+
+#: src/components/connections/property-picker-modal.tsx
+msgid "GA4 property"
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "GA4 property id is invalid."
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "GA4 property is not selected."
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "GSC CLICKS"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Get LLMagnet Pro →"
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "Google API request failed (HTTP %d)."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Google Analytics 4"
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Google Connect requires HTTPS for the WordPress admin return URL."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Google Connect return URL must be under wp-admin."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Google Connect return URL must match this WordPress site origin."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Google Search Console"
+msgstr ""
+
+#: includes/class-google-connections-tokens.php
+msgid ""
+"Google access expired and the LLMagnet broker refresh endpoint is not "
+"available yet. Disconnect and reconnect, or use direct OAuth "
+"(LLMAGNET_GOOGLE_CLIENT_ID / LLMAGNET_GOOGLE_CLIENT_SECRET) for development "
+"testing."
+msgstr ""
+
+#: includes/class-google-connections-tokens.php
+msgid ""
+"Google access expired. Disconnect and reconnect Search Console / GA4 to "
+"continue."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Google sign-in was cancelled or failed (%s)."
+msgstr ""
+
+#: includes/class-google-connections-tokens.php
+msgid "Google tokens are missing for this connection."
+msgstr ""
+
+#: src/components/connections/gsc-queries-table.tsx
+msgid "Impr."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid ""
+"Include an optional “Powered by LLMagnet” credit in report email footers "
+"(off by default)."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Invalid OAuth return URL for this site."
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "KPIs and charts appear here after at least one source is connected."
+msgstr ""
+
+#: src/components/multiple-image-selector.tsx
+msgid "LLM Response Images"
+msgstr ""
+
+#: src/components/overview.tsx src/components/pro-feature-notice.tsx
+msgid "LLMagnet Pro"
+msgstr ""
+
+#: includes/class-admin.php
+msgid "LLMagnet admin UI failed to load."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid ""
+"LLMagnet reads AI / referral traffic from GA4 and query / page insights from"
+" Search Console. Connect uses LLMagnet secure Google Connect — you sign in "
+"with Google; no Google Cloud project or OAuth secrets in wp-config."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid ""
+"LLMagnet reads AI / referral traffic from GA4 and query / page insights from"
+" Search Console. Local dev mode: direct Google OAuth via wp-config "
+"credentials."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid ""
+"LLMagnet secure Google Connect is temporarily unavailable. Try again in a "
+"few minutes."
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Last 28 days"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "Learn about Pro"
+msgstr ""
+
+#: includes/class-google-connections-sync.php
+msgid ""
+"Live GA4/GSC sync is inactive. Connect a source, choose a property, and "
+"ensure mock dashboard mode is off."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid ""
+"Local direct Google OAuth requires LLMAGNET_GOOGLE_CLIENT_ID and "
+"LLMAGNET_GOOGLE_CLIENT_SECRET in wp-config. Production sites use LLMagnet "
+"secure Google Connect automatically — no merchant credentials needed."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Missing OAuth response from Google."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Missing OAuth response from LLMagnet Connect."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Missing OAuth ticket."
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "No GA4 properties were found for this Google account."
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "No Search Console sites were found for this Google account."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "No live metrics cached yet. Use Refresh dashboard to sync from Google."
+msgstr ""
+
+#: src/components/connections/property-picker-modal.tsx
+msgid "No matching properties"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Not connected"
+msgstr ""
+
+#: src/components/connections/gsc-queries-table.tsx
+msgid "Note"
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "OAuth could not start"
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "OAuth session expired. Try connecting again."
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "OAuth source mismatch. Try connecting again."
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Other referrals"
+msgstr ""
+
+#: src/components/connections/property-picker-modal.tsx
+msgid ""
+"Pick the property or site LLMagnet should read. You can change this later."
+msgstr ""
+
+#: src/components/connections/gsc-queries-table.tsx
+msgid "Pos"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Pro add-on"
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Property ID and display name are required."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Queries, pages, generative search"
+msgstr ""
+
+#: src/components/connections/gsc-queries-table.tsx
+msgid "Query"
+msgstr ""
+
+#: includes/class-google-connections-tokens.php
+msgid "Reconnect Google to refresh expired tokens."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Redirecting…"
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "Refresh failed"
+msgstr ""
+
+#: includes/class-google-connections-tokens.php
+msgid "Refreshed tokens could not be saved."
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Refreshing…"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Sample metrics"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Scheduled email reports are part of LLMagnet Pro, a separate add-on."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Scheduled reports — daily, weekly, monthly or quarterly"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "Search Console"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Search Console panels stay hidden until connected"
+msgstr ""
+
+#: src/components/connections/property-picker-modal.tsx
+msgid "Search Console site"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Search Console · top queries"
+msgstr ""
+
+#: src/components/connections/property-picker-modal.tsx
+msgid "Search properties"
+msgstr ""
+
+#: src/components/product-of-week.tsx
+msgid ""
+"See which product AI bots viewed most this week, with per-bot visit counts."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Send a full analytics report to any recipients on demand"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Sessions"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Sessions from AI chat & assistant referrers"
+msgstr ""
+
+#: src/components/connections/gsc-queries-table.tsx
+msgid "Sort by clicks"
+msgstr ""
+
+#: src/components/connections/gsc-queries-table.tsx
+msgid "Sort by impressions"
+msgstr ""
+
+#: src/components/connections/gsc-queries-table.tsx
+msgid "Sort by position"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "TOP AI SOURCE"
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "TOP QUERY"
+msgstr ""
+
+#: includes/class-admin.php
+msgid ""
+"The React admin shell script did not start. Check the browser console and "
+"that plugin JS assets loaded."
+msgstr ""
+
+#: src/components/connections/api.ts
+msgid ""
+"The request timed out. Try again or check that WordPress REST is responding."
+msgstr ""
+
+#: src/components/connections/dashboard-panel.tsx
+msgid "Top landing pages"
+msgstr ""
+
+#: src/components/connections/connections-page.tsx
+msgid "Try again"
+msgstr ""
+
+#: src/components/connections/property-picker-modal.tsx
+msgid "Type to filter…"
+msgstr ""
+
+#: includes/class-google-connections.php
+msgid "Unknown connection source."
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "choose property"
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "flat vs prior period"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "h ago"
+msgstr ""
+
+#: includes/class-google-connections-api.php
+msgid "new vs prior period"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "not connected"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "synced"
+msgstr ""
+
+#: src/components/connections/connection-cards.tsx
+msgid "synced 1h ago"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid ""
+"Add llms-full.txt export, schema JSON-LD tools, and scheduled email reports."
+msgstr ""
+
+#: includes/class-mcp-oauth.php
+msgid "Allow connection"
+msgstr ""
+
+#: includes/class-mcp-oauth.php
+msgid "Also let it make changes (edit content and settings exposed via MCP)."
+msgstr ""
+
+#: includes/class-mcp-oauth.php
+msgid "Back to dashboard"
+msgstr ""
+
+#: src/components/onboarding-wizard.tsx
+msgid "Continue without sharing"
+msgstr ""
+
+#: includes/class-upgrade-notice.php
+msgid "LLMagnet updated"
+msgstr ""
+
+#: includes/class-mcp-oauth.php
+msgid "Read and write"
+msgstr ""
+
+#: includes/class-mcp-oauth.php
+msgid "Read only"
+msgstr ""
+
+#: src/components/onboarding-wizard.tsx
+msgid "Share usage data"
+msgstr ""
+
+#: includes/class-mcp-oauth.php
+msgid "This connection will be able to:"
+msgstr ""
+
+#: includes/class-mcp-oauth.php
+msgid "View your content, SEO and AI-visibility analytics. Recommended."
+msgstr ""
+
+#: includes/class-mcp-oauth.php
+msgid ""
+"You can revoke this connection anytime from the MCP & AI page in your "
+"dashboard."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Add your company logo to email reports."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid "Custom company logo on report emails"
+msgstr ""
+
+#: src/components/reports.tsx
+msgid ""
+"Event alerts are loading from LLMagnet Pro. Refresh if they do not appear."
+msgstr ""
+
+#: src/components/reports.tsx
+msgid ""
+"Event-driven alerts are included in LLMagnet Pro — install and activate the "
+"Pro plugin to enable them."
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "Setup %1$d/3 complete"
+msgstr ""
+
+#: src/reports-main.tsx
+msgid "Company logo on report emails on Ultra"
+msgstr ""
+
+#: src/reports-main.tsx
+msgid "Daily, weekly, monthly, or quarterly email reports"
+msgstr ""
+
+#: src/reports-main.tsx
+msgid ""
+"LLMagnet Pro sends weekly or monthly AI-traffic reports to your inbox and "
+"can alert you when something notable happens."
+msgstr ""
+
+#: src/reports-main.tsx
+msgid "Scheduled email reports"
+msgstr ""
+
+#: src/reports-main.tsx
+msgid "Send a full analytics report on demand"
+msgstr ""
+
+#: src/components/overview.tsx
+msgid ""
+"A physical robots.txt is on this site. Copy the llms.txt block into that "
+"file."
+msgstr ""
+
+#: includes/class-site-health.php
+msgid ""
+"Adding an llms.txt line to robots.txt helps AI crawlers discover the file. "
+"When a physical robots.txt is present, paste the snippet LLMagnet provides."
+msgstr ""
+
+#: includes/class-privacy.php
+msgid ""
+"Allow LLMagnet to email the site administrator about setup and first AI bot "
+"visits."
+msgstr ""
+
+#: includes/class-privacy.php
+msgid ""
+"Allow LLMagnet to load product news and notifications from an external feed."
+msgstr ""
+
+#: src/components/top-bar.tsx
+msgid "Allow and load"
+msgstr ""
+
+#: src/components/top-bar.tsx
+msgid ""
+"Approve to load these updates. We will remember this choice and will not ask"
+" again."
+msgstr ""
+
+#: src/components/top-bar.tsx
+msgid "Could not save your choice. Please try again."
+msgstr ""
+
+#: src/components/settings-form.tsx src/components/content-settings.tsx
+msgid "Delete plugin data (tables and options) on uninstall"
+msgstr ""
+
+#: src/components/system-information.tsx src/components/onboarding-wizard.tsx
+msgid "Emails to %s"
+msgstr ""
+
+#: includes/class-admin.php
+msgid "Error generating LLMS.txt. Please try again."
+msgstr ""
+
+#: src/components/content-settings.tsx
+msgid ""
+"Export full post bodies in a single llms-full.txt file for AI crawlers."
+msgstr ""
+
+#: includes/class-privacy.php
+msgid "LLMagnet consent and email log"
+msgstr ""
+
+#: includes/class-privacy.php
+msgid "Lifecycle email log entry"
+msgstr ""
+
+#: src/components/top-bar.tsx
+msgid "Load news from an external source?"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid ""
+"Load product news and notifications from the LLMagnet feed. Off by default "
+"until you approve the request from the notification bell."
+msgstr ""
+
+#: includes/class-privacy.php
+msgid "News and notification feed consent"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid "News and notifications"
+msgstr ""
+
+#: includes/class-promo-modal.php includes/class-news-feed.php
+msgid ""
+"News and notifications load from an external source only after you approve."
+msgstr ""
+
+#: src/components/top-bar.tsx
+msgid "Not now"
+msgstr ""
+
+#: includes/class-privacy.php
+msgid "Product email consent"
+msgstr ""
+
+#: src/components/system-information.tsx src/components/onboarding-wizard.tsx
+msgid "Product emails"
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid ""
+"Send plugin dashboard events (page views, settings changes, star ratings) to"
+" Mixpanel to help improve LLMagnet. We do not send your email or site URL. "
+"Off by default until you opt in."
+msgstr ""
+
+#: src/components/onboarding-wizard.tsx
+msgid ""
+"Send plugin dashboard events to Mixpanel so we can improve LLMagnet. We do "
+"not send your email or site URL."
+msgstr ""
+
+#: src/components/system-information.tsx
+msgid ""
+"Send setup and first-bot-visit emails to the WordPress admin address via "
+"LLMagnet’s email service. Turning this off unsubscribes that address. Off by"
+" default until you opt in."
+msgstr ""
+
+#: src/components/onboarding-wizard.tsx
+msgid ""
+"Setup and first-bot-visit emails. You can turn this off later under System "
+"Information."
+msgstr ""
+
+#: src/components/onboarding-wizard.tsx
+msgid ""
+"Two optional choices. Usage data is dashboard events only. Emails go to the "
+"site admin address. Nothing is collected from your visitors."
+msgstr ""
+
+#: includes/class-privacy.php
+msgid "Usage analytics consent"
+msgstr ""
+
+#: src/components/onboarding-wizard.tsx
+msgid "Usage data"
+msgstr ""
+
+#: src/components/top-bar.tsx
+msgid ""
+"We load product news and notifications from an external LLMagnet feed. This "
+"is a server-side request from your WordPress site. No site URL or admin "
+"email is sent."
+msgstr ""
+
+#: src/components/onboarding-wizard.tsx
+msgid ""
+"We're thrilled to have you here. LLMagnet helps AI assistants discover your "
+"WordPress site through llms.txt, bot analytics, and an agent-ready setup. "
+"Let's get you started."
+msgstr ""
+
+#: includes/class-privacy.php
+msgid "WordPress admin email"
+msgstr ""
+
+#: src/components/content-settings.tsx
+msgid "llms-full.txt has not been generated yet."
+msgstr ""
+
+#: src/components/overview.tsx
+msgid "robots.txt now includes the llms.txt reference."
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "The site could not be connected."
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "The site could not be disconnected."
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "LLMagnet account"
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "Connect this site to your LLMagnet account to see these AI bot visits there too, next to what AI answers say about your brand. Once connected, the site reports each AI bot visit to LLMagnet: the bot’s user agent, the page address without its query string, the response status, and the bot’s IP address, which LLMagnet uses to check the bot is real and then discards. Nothing about your visitors is sent."
+msgstr ""
+
+#. translators: %s: host name, e.g. app.llmagnet.com
+#: src/components/platform/platform-account-card.tsx
+msgid "Connected to %s"
+msgstr ""
+
+#. translators: %s: date and time
+#: src/components/platform/platform-account-card.tsx
+msgid "last report %s"
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "no report sent yet"
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "LLMagnet did not accept the last report. If the connection was removed or replaced in your LLMagnet account, disconnect here and connect again with a new code."
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "The last report did not reach LLMagnet. The visits are kept and sent again shortly."
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "This site serves cached pages. A bot that gets a cached page never reaches WordPress, so that visit is not counted here or in LLMagnet."
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "Disconnecting…"
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "LLMagnet stopped accepting this site’s reports, so the site stopped sending them. Connect again with a new code."
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "Connection code"
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "Connecting…"
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "Connect"
+msgstr ""
+
+#: src/components/platform/platform-account-card.tsx
+msgid "In your LLMagnet account open Site readiness → AI bots, choose WordPress plugin, and copy the connection code."
+msgstr ""
+
+#: includes/class-platform-connection.php
+msgid "This is not a connection code from LLMagnet. Copy it again from the AI bots tab in your LLMagnet account."
+msgstr ""
+
+#: includes/class-platform-connection.php
+msgid "This server cannot store the connection securely (OpenSSL is missing)."
+msgstr ""
+
+#: includes/class-platform-connection.php
+msgid "The database table for pending reports could not be created."
+msgstr ""
+
+#: includes/class-platform-connection.php
+msgid "LLMagnet did not accept this code. It may have been replaced: copy the current one from the AI bots tab in your LLMagnet account."
 msgstr ""

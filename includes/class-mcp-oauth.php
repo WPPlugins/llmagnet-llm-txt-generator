@@ -163,11 +163,10 @@ class MCP_OAuth {
 	/**
 	 * Explicitly configured public base origin for OAuth discovery, if any.
 	 *
-	 * This is the reliable knob for local-dev testing through a tunnel: set it
-	 * to the public URL (e.g. `https://abc123.ngrok-free.app`) and every
-	 * advertised OAuth URL uses it, independent of forwarded headers. Settable
-	 * via the `oauth_base_url` MCP setting or the `llmagnet_mcp_oauth_base_url`
-	 * filter.
+	 * Set this to the public origin when the site is reached through a reverse
+	 * proxy whose host differs from home_url(). Every advertised OAuth URL
+	 * then uses it, independent of forwarded headers. Settable via the
+	 * `oauth_base_url` MCP setting or the `llmagnet_mcp_oauth_base_url` filter.
 	 *
 	 * @return string Origin (scheme://host[:port], no trailing slash), or ''.
 	 */
@@ -200,15 +199,13 @@ class MCP_OAuth {
 	/**
 	 * Scheme + host the current request actually arrived on.
 	 *
-	 * The site's configured home/site URL is often a private dev host
-	 * (e.g. `https://llmagnet.local`) that the MCP client can't reach. When the
-	 * site is exposed through a tunnel / reverse proxy (ngrok, Cloudflare
-	 * Tunnel, Local "Live Link", …), the client reaches it on a different,
-	 * public host — so every advertised OAuth URL must use *that* host, or the
-	 * client will discover endpoints it can't reach. Prefers an explicitly
-	 * configured base, then forwarded host/proto headers, then the Host header.
+	 * The site's configured home/site URL may differ from the host the MCP
+	 * client actually reaches (reverse proxy, CDN, or mapped domain). Every
+	 * advertised OAuth URL must use that public host, or the client will
+	 * discover endpoints it can't reach. Prefers an explicitly configured
+	 * base, then forwarded host/proto headers, then the Host header.
 	 *
-	 * @return string Origin like `https://abc123.ngrok-free.app`, or '' when unavailable.
+	 * @return string Origin like `https://example.com`, or '' when unavailable.
 	 */
 	private static function request_origin() {
 		$configured = self::configured_base();
@@ -217,30 +214,34 @@ class MCP_OAuth {
 		}
 
 		$host = '';
-		if ( ! empty( $_SERVER['HTTP_X_FORWARDED_HOST'] ) ) {
-			$host = (string) wp_unslash( $_SERVER['HTTP_X_FORWARDED_HOST'] );
-			$host = trim( explode( ',', $host )[0] );
-		} elseif ( ! empty( $_SERVER['HTTP_HOST'] ) ) {
-			$host = (string) wp_unslash( $_SERVER['HTTP_HOST'] );
+		$from_forwarded = false;
+		if ( isset( $_SERVER['HTTP_X_FORWARDED_HOST'] ) ) {
+			$host = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_HOST'] ) );
+			$first = strtok( $host, ',' );
+			$host = is_string( $first ) ? trim( $first ) : '';
+			$from_forwarded = true;
+		} elseif ( isset( $_SERVER['HTTP_HOST'] ) ) {
+			$host = sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) );
 		}
-		$host = sanitize_text_field( $host );
 
-		// Strict allowlist of characters valid in a host[:port].
-		if ( '' === $host || ! preg_match( '/^[A-Za-z0-9.\-:]+$/', $host ) ) {
+		if ( '' === $host || ! preg_match( '/^[A-Za-z0-9.\-]+(:\d{1,5})?$/', $host ) ) {
 			return '';
 		}
 
 		$proto = '';
-		if ( ! empty( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) {
-			$proto = strtolower( trim( explode( ',', (string) wp_unslash( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) )[0] ) );
+		if ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) {
+			$raw_proto = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) );
+			$first_proto = strtok( $raw_proto, ',' );
+			$proto = is_string( $first_proto ) ? strtolower( trim( $first_proto ) ) : '';
+		}
+		if ( 'https' !== $proto && 'http' !== $proto ) {
+			$proto = '';
 		}
 		// A forwarded host without a proto hint means a public tunnel, which is
 		// always HTTPS for MCP clients; otherwise trust the local scheme.
-		if ( 'https' === $proto ) {
-			$scheme = 'https';
-		} elseif ( 'http' === $proto ) {
-			$scheme = 'http';
-		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_HOST'] ) ) {
+		if ( 'https' === $proto || 'http' === $proto ) {
+			$scheme = $proto;
+		} elseif ( $from_forwarded ) {
 			$scheme = 'https';
 		} else {
 			$scheme = is_ssl() ? 'https' : 'http';
@@ -319,12 +320,14 @@ class MCP_OAuth {
 		register_rest_route( self::REST_NAMESPACE, '/oauth/register', [
 			'methods'             => 'POST',
 			'callback'            => [ $this, 'handle_register' ],
+			// Public RFC 7591 registration. No prior token exists; per-IP rate limiting runs in is_register_rate_limited().
 			'permission_callback' => '__return_true',
 		] );
 
 		register_rest_route( self::REST_NAMESPACE, '/oauth/token', [
 			'methods'             => 'POST',
 			'callback'            => [ $this, 'handle_token' ],
+			// Public token endpoint (RFC 6749). The authorization code or refresh token is checked inside handle_token().
 			'permission_callback' => '__return_true',
 		] );
 	}
@@ -537,6 +540,9 @@ class MCP_OAuth {
 		$ip = '';
 		if ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
 			$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+			if ( ! is_string( $ip ) || false === filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+				$ip = '';
+			}
 		}
 		if ( '' === $ip ) {
 			$ip = 'unknown';
@@ -561,8 +567,7 @@ class MCP_OAuth {
 	 * @return void
 	 */
 	public function maybe_handle_authorize() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing check; the consent POST is nonce-verified below.
-		if ( ! isset( $_GET[ self::AUTHORIZE_QUERY_VAR ] ) || 'authorize' !== $_GET[ self::AUTHORIZE_QUERY_VAR ] ) {
+		if ( 'authorize' !== llmagnet_query_key( self::AUTHORIZE_QUERY_VAR ) ) {
 			return;
 		}
 
@@ -629,7 +634,9 @@ class MCP_OAuth {
 		$src = array_merge( $_GET, $_POST );
 
 		$get = static function ( $key ) use ( $src ) {
-			return isset( $src[ $key ] ) ? sanitize_text_field( wp_unslash( $src[ $key ] ) ) : '';
+			return ( isset( $src[ $key ] ) && is_scalar( $src[ $key ] ) )
+				? sanitize_text_field( wp_unslash( (string) $src[ $key ] ) )
+				: '';
 		};
 
 		$scope = $get( 'scope' );
@@ -655,7 +662,9 @@ class MCP_OAuth {
 	 */
 	private function process_consent( array $req, array $client ) {
 		// CSRF: the consent form carries a nonce tied to this client.
-		$nonce = isset( $_POST['llmagnet_oauth_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['llmagnet_oauth_nonce'] ) ) : '';
+		$nonce = ( isset( $_POST['llmagnet_oauth_nonce'] ) && is_scalar( $_POST['llmagnet_oauth_nonce'] ) )
+			? sanitize_text_field( wp_unslash( (string) $_POST['llmagnet_oauth_nonce'] ) )
+			: '';
 		if ( ! wp_verify_nonce( $nonce, 'llmagnet_oauth_consent_' . $req['client_id'] ) ) {
 			$this->render_error_page(
 				__( 'Session expired', 'llmagnet-llm-txt-generator' ),
@@ -663,13 +672,17 @@ class MCP_OAuth {
 			);
 		}
 
-		$decision = isset( $_POST['llmagnet_oauth_decision'] ) ? sanitize_text_field( wp_unslash( $_POST['llmagnet_oauth_decision'] ) ) : 'deny';
+		$decision = ( isset( $_POST['llmagnet_oauth_decision'] ) && is_scalar( $_POST['llmagnet_oauth_decision'] ) )
+			? sanitize_text_field( wp_unslash( (string) $_POST['llmagnet_oauth_decision'] ) )
+			: 'deny';
 		if ( 'approve' !== $decision ) {
 			$this->redirect_with_error( $req['redirect_uri'], 'access_denied', $req['state'] );
 		}
 
 		// Scope the user actually granted (chosen on the consent screen).
-		$granted_scope = isset( $_POST['llmagnet_oauth_scope'] ) ? sanitize_text_field( wp_unslash( $_POST['llmagnet_oauth_scope'] ) ) : 'read';
+		$granted_scope = ( isset( $_POST['llmagnet_oauth_scope'] ) && is_scalar( $_POST['llmagnet_oauth_scope'] ) )
+			? sanitize_text_field( wp_unslash( (string) $_POST['llmagnet_oauth_scope'] ) )
+			: 'read';
 		$granted_scope = ( 'write' === $granted_scope ) ? 'write' : 'read';
 
 		$code = $this->issue_code( [
